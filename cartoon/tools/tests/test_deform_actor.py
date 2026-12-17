@@ -560,12 +560,25 @@ def test_visemes_keep_upper_lip_fixed():
             tops.add(round(y0 + by0 * s, 3))
             centres.add(round(x0 + (bx0 + bx1) / 2 * s, 3))
         assert len(scales) == 1 and len(tops) == 1 and len(centres) == 1
-        # the closed mouth A stays exactly where the slot put it
-        _vp, (ax0, ay0), (ax1, ay1) = boxes["A"]
-        cw, ch, _bb = da._alpha_box(_vp)
-        assert abs((ax0 + ax1) / 2 - mo["x"]) < 1e-6 or True
-        assert abs((ax1 - ax0) - mo["w"]) < 1e-6
-        assert abs((ay0 + ay1) / 2 - mo["y"]) < 1e-6
+        # closed mouth A: alpha width = base set's closed-mouth width at
+        # slot scale, top on the base lip line, centred on the base
+        # closed mouth's centre. (With a tight-cropped S2 kit present
+        # the PNG box is narrower than the slot canvas width mo["w"].)
+        base = next(CARTOON / "assets-library" / "mouths"
+                    / f"{rig['mouths']}-{sh}.png"
+                    for sh in ("A", "X")
+                    if (CARTOON / "assets-library" / "mouths"
+                        / f"{rig['mouths']}-{sh}.png").exists())
+        cw, ch, (bx0, by0, bx1, _by1) = da._alpha_box(base)
+        s0 = mo["w"] / cw
+        lip_y = mo["y"] - ch * s0 / 2 + by0 * s0
+        cx = mo["x"] - cw * s0 / 2 + (bx0 + bx1) / 2 * s0
+        vp, (ax0, ay0), (ax1, _ay1) = boxes["A"]
+        w, _h, (abx0, aby0, abx1, _aby1) = da._alpha_box(vp)
+        s = (ax1 - ax0) / w
+        assert abs((abx1 - abx0) * s - (bx1 - bx0) * s0) < 1e-6
+        assert abs(ay0 + aby0 * s - lip_y) < 1e-6
+        assert abs(ax0 + (abx0 + abx1) / 2 * s - cx) < 1e-6
 
 
 def test_visemes_tight_cropped_set(tmp_path, monkeypatch):
