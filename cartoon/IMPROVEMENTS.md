@@ -359,3 +359,32 @@ Claims validated frame-by-frame on pilot-deform-v39.mp4 first.
   swap (fall -> sad) still a hard cut (no in-between art locked);
   separate-arm S4 layer not implemented; zoompan resampling softer
   than fc39 crop+scale on close-ups.
+
+## 2026-12-17 v40 mouth review (Tanvir: "lips shore jacche, haat e chole jay, biral er mouth bosei na")
+Checked on pilot-deform-v40.mp4 frames (8 fps face strips) first. All TRUE:
+- Lips jump: every viseme canvas was CENTRED on the slot, but the
+  mouth art sits at different heights inside the canvas (closed A low,
+  wide D fills it), so the upper lip jumped up/down on every shape.
+  Puchu's D/C rose over the nose (nose hidden in 3 of 16 frames).
+  Fix: deform_actor.viseme_boxes — one scale per set, every shape's
+  top edge on the closed mouth's lip line, centred on x (jaw drops,
+  upper lip fixed under the nose, TV mouth-chart rule). Works for
+  canvas sets and tight-cropped S2 cutouts.
+- Mouth on the hand: v39 added guessed slots on arif angry/confused
+  and puchu happy; on the facepalm drawing the slot is the hand, so a
+  laughing mouth was drawn over it (29.5-31.5 s). Rule now: lip-sync
+  only on the drawing the mouth set was measured on (mouths/anchors
+  front_png) or a slot marked "mouth_verified": true after an eye
+  check. Other drawings keep their own baked mouth.
+- Cat mouth: the locked S2 kits (mouths/<char>-s2-*.png, Tanvir lock
+  2026-12-17) were never wired; the rig still used the old yt02
+  sprites. The engine now picks mouths/<char>-s2-<shape>.png
+  automatically when present (fallback F->E, G->B, H->C, X<->A, then
+  the base set), placed by the same lip-line rule.
+- Missing cycle frames (art not synced) drop from cycles with a
+  warning instead of a KeyError.
+- Verified: Synfig single frames of pilot-v40.scene.json (Puchu A, B,
+  C, D, E at 3.4-4.2 s; Arif A-E at 0.4-0.7 s; facepalm 30.5 s): lip
+  line fixed, nose visible, no mouth on the hand. S2 kit itself NOT
+  verified here (PNG only on the VM) -> render-check on the VM.
+- Tests: 376 passed, 1 skipped (v39 art not on this PC).

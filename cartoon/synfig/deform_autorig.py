@@ -426,6 +426,15 @@ def library(hand, assets, cache_path):
         rig["species"] = ce.get("species", "human")
         rig["cycles"] = ce.get("cycles", {})
         rig["mouths"] = ce.get("mouths")
+        # viseme art set: explicit "mouth_set", else the locked S2 kit
+        # (mouths/<char>-s2-<shape>.png) when present, else the base set
+        ms = ce.get("mouth_set")
+        base = ce.get("mouths")
+        if not ms and base and any(
+                (assets / "mouths" / f"{base}-s2-{sh}.png").exists()
+                for sh in "AX"):
+            ms = f"{base}-s2"
+        rig["mouth_set"] = ms or base
         keys = list(ce.get("views", {})) + list(ce.get("expressions", []))
         if "front" not in rig["drawings"] and "front" not in keys:
             keys.insert(0, "front")
@@ -485,14 +494,20 @@ def library(hand, assets, cache_path):
                                       for k in gone))
             rig["drawings"] = {k: d for k, d in rig["drawings"].items()
                                if k not in gone}
-            cyc = {}
-            for name, frames in (rig.get("cycles") or {}).items():
-                frames = [f for f in frames if f in rig["drawings"]]
-                if len(frames) >= 2:
-                    cyc[name] = frames
-            rig["cycles"] = cyc
             if rig.get("default") not in rig["drawings"]:
                 rig["default"] = "front"
+        # cycles only over drawings that exist here (a _cast frame whose
+        # PNG is missing was skipped above); <2 frames = no cycle
+        cyc = {}
+        for name, frames in (rig.get("cycles") or {}).items():
+            frames = [f for f in frames if f in rig["drawings"]]
+            if len(frames) >= 2:
+                cyc[name] = frames
+            elif frames != (rig.get("cycles") or {}).get(name):
+                import warnings
+                warnings.warn(f"deform rig {char}: cycle {name!r} dropped "
+                              f"(missing frames)")
+        rig["cycles"] = cyc
         ce = cast.get(char, {})
         m = mouths.get(ce.get("mouths") or "")
         for key, d in rig["drawings"].items():
@@ -557,9 +572,18 @@ def library(hand, assets, cache_path):
     for char, rig in out.items():
         if char.startswith("_"):
             continue
+        mset = mouths.get(rig.get("mouths") or "") or {}
         for key, d in rig["drawings"].items():
             if d.get("faces", "front") != "front" or \
                     d.get("view", "front") in ("left", "right", "back"):
+                d.pop("mouth", None)
+            # lip-sync only where the slot is known to be the face: the
+            # drawing the mouth set was measured on, or a slot someone
+            # checked by eye ("mouth_verified": true). v40: a guessed
+            # slot on the facepalm drawing put a laughing mouth on the
+            # HAND covering the face.
+            if d.get("mouth") and not d.get("mouth_verified") and \
+                    d["source"] != mset.get("front_png"):
                 d.pop("mouth", None)
             if "size" not in d:      # framing validator bbox (opaque)
                 with Image.open(assets / d["source"]) as im:

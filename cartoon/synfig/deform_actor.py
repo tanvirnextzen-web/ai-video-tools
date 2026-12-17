@@ -37,6 +37,7 @@ copy and shows viseme mouths (mouths/<char>-A..X.png) on twos.
 Shadows: contact ellipse and a cast silhouette stay on the ground
 (shrink/fade with lift), cast away from the scene light.
 """
+import functools
 import hashlib
 import json
 import math
@@ -258,9 +259,71 @@ def mouthless_path(char, key):
     return p if p.exists() else None
 
 
+# a set without a shape borrows the nearest one (Preston Blair chart)
+VISEME_FALLBACK = {"F": "E", "G": "B", "H": "C", "X": "A", "A": "X"}
+
+
 def viseme_path(rig, shape):
-    p = ASSETS / "mouths" / f"{rig.get('mouths')}-{shape}.png"
-    return p if rig.get("mouths") and p.exists() else None
+    """Mouth art for a shape from the rig's set (locked S2 kit when
+    present), falling back to a near shape, then to the base set."""
+    for name in dict.fromkeys([rig.get("mouth_set"), rig.get("mouths")]):
+        if not name:
+            continue
+        for sh in (shape, VISEME_FALLBACK.get(shape)):
+            p = ASSETS / "mouths" / f"{name}-{sh}.png"
+            if sh and p.exists():
+                return p
+    return None
+
+
+@functools.lru_cache(maxsize=None)
+def _alpha_box(path):
+    """(canvas w, canvas h, opaque bbox) of a mouth sprite."""
+    with Image.open(path) as im:
+        a = im.convert("RGBA").getchannel("A")
+        return a.size[0], a.size[1], a.point(
+            lambda v: 255 if v >= 40 else 0).getbbox() or (0, 0, *a.size)
+
+
+def viseme_boxes(rig, mouth):
+    """{shape: (path, (x0, y0), (x1, y1))} in drawing px.
+
+    TV mouth chart: one scale for the whole set and the UPPER LIP fixed
+    under the nose; opening a mouth drops the jaw. The slot (x, y, w)
+    was measured with the base set's canvas centred at (x, y) and w =
+    canvas width; that fixes the closed mouth's lip line and width on
+    the face. Every shape of the active set (canvas or tight-cropped
+    PNGs alike) is scaled so its closed mouth has that width, and each
+    shape's top edge sits on that lip line, centred on x. v40 centred
+    every canvas instead: open shapes (drawn high in their canvas)
+    jumped up, and Puchu's wide mouth covered the nose."""
+    ref = None
+    for sh in ("A", "X"):
+        p = ASSETS / "mouths" / f"{rig.get('mouths')}-{sh}.png"
+        if p.exists():
+            ref = _alpha_box(p)
+            break
+    if ref is None:
+        return {}
+    cw, ch, (bx0, by0, bx1, by1) = ref
+    s0 = mouth["w"] / cw
+    lip_y = mouth["y"] - ch * s0 / 2 + by0 * s0
+    cx = mouth["x"] - cw * s0 / 2 + (bx0 + bx1) / 2 * s0
+    rest_w = (bx1 - bx0) * s0
+    # the active set's own closed mouth gives its scale
+    aref = viseme_path(rig, "A") or viseme_path(rig, "X")
+    _w, _h, (ax0, _ay0, ax1, _ay1) = _alpha_box(aref)
+    s = rest_w / max(1, ax1 - ax0)
+    out = {}
+    for shape in VISEMES:
+        vp = viseme_path(rig, shape)
+        if not vp:
+            continue
+        w, h, (x0, y0, x1, y1) = _alpha_box(vp)
+        left = cx - (x0 + x1) / 2 * s
+        top = lip_y - y0 * s
+        out[shape] = (vp, (left, top), (left + w * s, top + h * s))
+    return out
 
 
 # TV blink at 24fps: half, closed, closed, half (frames from blink start)
@@ -928,17 +991,13 @@ class DeformActor:
                                        f"{dkey}-mouthless",
                                        [(t, 1.0 if tk else 0.0) for t, tk
                                         in zip(times, talking)], W, H)
-                mo = d["mouth"]
-                for shape in VISEMES:
-                    vp = viseme_path(self.rig, shape)
-                    if not vp or not any(f["viseme"] == shape and tk
-                                         for f, tk in zip(frames, talking)):
+                for shape, (vp, (x0, y0), (x1, y1)) in viseme_boxes(
+                        self.rig, d["mouth"]).items():
+                    if not any(f["viseme"] == shape and tk
+                               for f, tk in zip(frames, talking)):
                         continue
-                    vw, vh = Image.open(vp).size
-                    mw = mo["w"]
-                    mh = mw * vh / vw
-                    vtl = self._loc(d, mo["x"] - mw / 2, mo["y"] - mh / 2)
-                    vbr = self._loc(d, mo["x"] + mw / 2, mo["y"] + mh / 2)
+                    vtl = self._loc(d, x0, y0)
+                    vbr = self._loc(d, x1, y1)
                     inner += self._overlay(
                         resolve, vp, vtl, vbr, f"{dkey}-mouth-{shape}",
                         [(t, 1.0 if tk and f["viseme"] == shape else 0.0)

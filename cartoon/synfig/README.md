@@ -155,7 +155,10 @@ Rules learned the hard way (v38): drawing swaps are hard cuts on the
 squash/stretch beat — never crossfade drawings (ghost + flash). Capsules
 must cover every opaque pixel: hand-tuned rigs are auto-grown by
 `deform_autorig.cover_art` with a warning. Mouth slots only on
-front-facing drawings. A drawing whose PNG is missing is dropped with a
+front-facing drawings, and only on the drawing the mouth set was measured
+on (or `"mouth_verified": true`); visemes hang from a fixed upper-lip
+line (`viseme_boxes`), never centred per shape. Locked S2 kits
+(`mouths/<char>-s2-*`) are used automatically. A drawing whose PNG is missing is dropped with a
 warning.
 
 Limits (verified): bones only bend art that exists. Arif's front arms
