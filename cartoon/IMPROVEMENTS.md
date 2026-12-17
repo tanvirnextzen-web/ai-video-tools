@@ -417,3 +417,16 @@ Frame-checked at 24 fps; all three confirmed, plus one the review missed.
   without a jump, lands by Puchu and rolls; nothing floats. Finger art
   is VM-only: hidden-after-release checked in the bake numbers.
 - Tests: 381 passed, 1 skipped.
+
+## 2026-12-17 v41 render (d1cb51b stone + lip-sync fixes)
+- Render InstaBox: Synfig 1441f, final 1280x720@24, 1440f, 60.0s,
+  20,160,845 bytes, md5 15d47bd7e46cbe6cd82db325c930fcf1
+  (md5-matched download). fc40 camera, silent audio track.
+- Ghost scan 1440f: 0 near-frozen, no dissolve mix frames.
+- Contact sheets stone 16-22 / fall / run / mouth closeups viewed:
+  stone flies in, held with grip, throw release rolls away, no
+  floating fingers; S2 mouths under nose, upper lip fixed, no mouth
+  on hand; fall grounded, run stride/gallop whole.
+- Tests: full suite exit 0. Audio OFF, not posted, not Gemini-sent.
+- Remaining: Arif thin/edge-on a few run frames; get-up swap hard
+  cut; separate-arm S4 layer not implemented.
