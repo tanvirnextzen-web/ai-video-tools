@@ -39,3 +39,5 @@ Character profile/model sheets must EXACTLY copy the format of Tanvir's supplied
 - 2026-12-17: Puchu S3 sheet (8 expressions + happy wave with tail) LOCKED by Tanvir. Cutouts expressions/puchu-s3-*.png; sad/scared/wave wired in _cast.
 - 2026-12-17: Arif S2 mouth kit (front A-X + 3/4 row) LOCKED by Tanvir. Cutouts mouths/arif-s2-*.png.
 - 2026-12-17: Puchu S2 mouth kit LOCKED by Tanvir. Cutouts mouths/puchu-s2-*.png.
+- 2026-12-17: Arif S5 walk cycle 8-frame LOCKED by Tanvir; walk cycle wired in _cast (replaces code-made walk-opp in cycle).
+- 2026-12-17: Arif S4 rig parts sheet LOCKED by Tanvir. Sheet parts-s4/arif/arif-S4-sheet.png.

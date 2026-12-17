@@ -26,6 +26,38 @@
     "walk-3": {
      "src": "candidates/poses/arif-walk-3.png",
      "faces": "right"
+    },
+    "walk-s5-1": {
+     "src": "characters/arif-walk-s5-1.png",
+     "faces": "right"
+    },
+    "walk-s5-2": {
+     "src": "characters/arif-walk-s5-2.png",
+     "faces": "right"
+    },
+    "walk-s5-3": {
+     "src": "characters/arif-walk-s5-3.png",
+     "faces": "right"
+    },
+    "walk-s5-4": {
+     "src": "characters/arif-walk-s5-4.png",
+     "faces": "right"
+    },
+    "walk-s5-5": {
+     "src": "characters/arif-walk-s5-5.png",
+     "faces": "right"
+    },
+    "walk-s5-6": {
+     "src": "characters/arif-walk-s5-6.png",
+     "faces": "right"
+    },
+    "walk-s5-7": {
+     "src": "characters/arif-walk-s5-7.png",
+     "faces": "right"
+    },
+    "walk-s5-8": {
+     "src": "characters/arif-walk-s5-8.png",
+     "faces": "right"
     }
    },
    "expressions": [
@@ -35,10 +67,14 @@
    ],
    "cycles": {
     "walk": [
-     "walk-1",
-     "walk-2",
-     "walk-1",
-     "walk-2"
+     "walk-s5-1",
+     "walk-s5-2",
+     "walk-s5-3",
+     "walk-s5-4",
+     "walk-s5-5",
+     "walk-s5-6",
+     "walk-s5-7",
+     "walk-s5-8"
     ],
     "run": [
      "walk-1",
