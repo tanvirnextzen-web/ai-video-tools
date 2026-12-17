@@ -1092,7 +1092,8 @@ class DeformTimeline:
         from .timeline import (prop_lifecycle, validate_lifecycle,
                                validate_mouth_gating,
                                validate_prop_entry_speed,
-                               validate_prop_spawn)
+                               validate_prop_spawn,
+                               validate_speaking_overlap)
         sc = self.scene
         props = sc.spec.get("props", [])
         baked = bool(sc.spec.get("timeline"))
@@ -1119,6 +1120,8 @@ class DeformTimeline:
                 self.errors += validate_prop_spawn(prop, fp, sc.width,
                                                    sc.height)
                 self.errors += validate_prop_entry_speed(prop, fp, sc.fps)
+            self.errors += validate_speaking_overlap(
+                sc.spec.get("actors", []))
             for ai in range(n):
                 self.errors += validate_mouth_gating(
                     sc.spec["actors"][ai],

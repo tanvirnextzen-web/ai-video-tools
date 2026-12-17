@@ -403,3 +403,14 @@ def test_arif_front_arms_stay_on_shirt():
     lim = RIGS["arif"]["drawings"]["front"]["limits"]
     for bone in ("armL", "armR", "foreL", "foreR"):
         assert max(abs(v) for v in lim[bone]) <= 6, bone
+
+
+def test_speaking_overlap_validator():
+    from synfig.timeline import validate_speaking_overlap
+    ok = [{"char": "arif", "speaking": [[0, 2]]},
+          {"char": "puchu", "speaking": [[2, 4]]}]
+    assert validate_speaking_overlap(ok) == []
+    bad = [{"char": "arif", "speaking": [[0, 3]]},
+           {"char": "puchu", "speaking": [[2, 4]]}]
+    errs = validate_speaking_overlap(bad)
+    assert len(errs) == 1 and "overlap" in errs[0]

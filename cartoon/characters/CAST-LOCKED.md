@@ -34,3 +34,8 @@ Character profile/model sheets must EXACTLY copy the format of Tanvir's supplied
 - করিম চাচা model sheet LOCKED 2026-12-13 (Tanvir): profile/karim-chacha/model-sheet.webp — demo format.
 - মিনি model sheet LOCKED 2026-12-13 (Tanvir): profile/mini/model-sheet.webp — demo format.
 - ALL 9 characters locked in demo model-sheet format 2026-12-13; single/*.png references replaced with locked sheets. Format rule: copy Tanvir demo exactly, no changes/creativity.
+
+- 2026-12-17: Arif S3 sheet (8 expressions + fall pose, Gemini magenta sheet) LOCKED by Tanvir. Cutouts: assets-library/expressions/arif-s3-*.png; sad/scared/fall wired in deform-rigs _cast.
+- 2026-12-17: Puchu S3 sheet (8 expressions + happy wave with tail) LOCKED by Tanvir. Cutouts expressions/puchu-s3-*.png; sad/scared/wave wired in _cast.
+- 2026-12-17: Arif S2 mouth kit (front A-X + 3/4 row) LOCKED by Tanvir. Cutouts mouths/arif-s2-*.png.
+- 2026-12-17: Puchu S2 mouth kit LOCKED by Tanvir. Cutouts mouths/puchu-s2-*.png.

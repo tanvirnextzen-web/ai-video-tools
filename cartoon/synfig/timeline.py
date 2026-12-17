@@ -254,6 +254,21 @@ def validate_mouth_gating(actor, faces, times):
     return errs
 
 
+def validate_speaking_overlap(actors):
+    """v39: two actors must never flap mouths at the same time.
+    Overlapping speaking windows = both mouths open together."""
+    errs = []
+    wins = []
+    for a in actors:
+        for w in a.get("speaking") or []:
+            wins.append((float(w[0]), float(w[1]), a.get("char")))
+    wins.sort()
+    for (s1, e1, c1), (s2, e2, c2) in zip(wins, wins[1:]):
+        if c1 != c2 and s2 < e1:
+            errs.append(f"speaking overlap: {c1} and {c2} both speak "
+                        f"at {s2:.2f}s")
+    return errs
+
 def look_target_turn(actor_x, target_x, strength=0.65):
     """Head-turn -1..1 toward a target x (acting beat lookTarget)."""
     dx = target_x - actor_x

@@ -272,3 +272,8 @@ Every Gemini claim checked on pilot-deform-v38.mp4 frames first.
 - Kept VM changes that were right: Puchu move-3 faces left (my earlier
   data was wrong), walk/run cycle phase sync, listener closed mouth,
   fall face priority, cast shadow without body rotation.
+
+## 2026-12-17 v39 start
+- git pull ff-only, commit 5f74c96 verified. Tests 363 passed + 4 skipped.
+- Arif S3 (8 expressions + fall) generated in Gemini dedicated chat, QA pass, LOCKED by Tanvir; cutouts in expressions/arif-s3-*.png, sad/scared/fall in _cast.
+- Speaking-overlap validator added (validate_speaking_overlap) + test.

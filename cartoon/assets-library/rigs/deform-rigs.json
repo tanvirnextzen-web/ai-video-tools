@@ -28,7 +28,11 @@
      "faces": "right"
     }
    },
-   "expressions": [],
+   "expressions": [
+    "sad",
+    "scared",
+    "fall"
+   ],
    "cycles": {
     "walk": [
      "walk-1",
@@ -94,7 +98,11 @@
      ]
     }
    },
-   "expressions": [],
+   "expressions": [
+    "sad",
+    "scared",
+    "wave"
+   ],
    "cycles": {
     "walk": [
      "move-1",
