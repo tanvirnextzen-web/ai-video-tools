@@ -47,6 +47,7 @@ from PIL import Image
 
 from . import deform, deform_autorig, deform_motions
 from .generate import PX_PER_UNIT, _group_layer, _import_layer
+from .timeline import is_grip
 
 CARTOON = Path(__file__).resolve().parent.parent
 ASSETS = CARTOON / "assets-library"
@@ -1150,6 +1151,30 @@ class DeformTimeline:
                 at.get("to", sc.duration + 1)):
             jx, jy = self.joint(int(at["actor"]), at["joint"], ti)
             x, y = jx + float(at.get("dx", 0)), jy + float(at.get("dy", 0))
+        elif at and is_grip(prop):
+            # fingers over a held prop live only while it is held
+            amount = 0.0
+        elif at:
+            # handoff blend: the flight path is authored in scene px but
+            # the hand is wherever the rig puts it (v40: path aimed at
+            # 800,455, hand at 683,546 -> 190px jump on catch and
+            # release). Ease the path onto the hand over the last
+            # `blend` s before the catch, off it over the first after
+            # the release, so a hold never starts or ends with a jump.
+            bl = float(at.get("blend", 0.5))
+            for edge, sign in (("from", 1), ("to", -1)):
+                te = float(at.get(edge, 0 if edge == "from"
+                                  else sc.duration + 1))
+                u = (te - t) / bl if sign > 0 else (t - te) / bl
+                if bl > 0 and 0 <= u < 1 and (sign < 0 or t < te):
+                    ei = self._ti_at(te)
+                    hx, hy = self.joint(int(at["actor"]), at["joint"], ei)
+                    hx += float(at.get("dx", 0))
+                    hy += float(at.get("dy", 0))
+                    px, py, *_r = sc.prop_state(base, self.times[ei])
+                    k = 1.0 - smooth(u)
+                    x += (hx - px) * k
+                    y += (hy - py) * k
         if "follow_actor" in prop:
             ai = int(prop["follow_actor"])
             if ai in self.actors:
@@ -1183,10 +1208,44 @@ class DeformTimeline:
             amount = tam * max(0.18, 1.0 - ha / 280.0)
         return x, y, scale, amount, angle
 
+    def _ti_at(self, t):
+        """First frame index at or after time t (clamped)."""
+        for i, ft in enumerate(self.times):
+            if ft >= t - 1e-6:
+                return i
+        return len(self.times) - 1
+
+    def _roll(self, pi, prop):
+        """"roll": true — the prop turns by the distance it travels on
+        the ground (angle = arc / radius, clockwise moving right) and
+        keeps its spin rate in the air (a thrown stone tumbles at the
+        speed it left the ground). Held = no spin; the angle it
+        reached stays. Adds onto any authored spin keys."""
+        w = float(prop.get("w", 56))
+        h = float(prop.get("h", w))
+        r = max(4.0, 0.5 * min(w, h))
+        ys = [float(p[2]) for p in prop.get("path", [])]
+        ground = float(prop.get("ground", max(ys) if ys
+                                else prop.get("y", 0)))
+        tol = max(6.0, 0.12 * h)
+        acc, omega, prev = 0.0, 0.0, None
+        for f in self.frames:
+            x, y, s, amount, ang, st = f["props"][pi]
+            if st == "attached" or amount <= 0 or prev is None:
+                omega = 0.0
+            elif y >= ground - tol:  # on the ground: rolls by distance
+                omega = math.degrees((x - prev) / r)
+            acc += omega
+            f["props"][pi] = (x, y, s, amount, ang + acc, st)
+            prev = x
+
     def bake(self):
         from .timeline import (prop_lifecycle, validate_lifecycle,
                                validate_mouth_gating,
                                validate_prop_entry_speed,
+                               validate_prop_slide,
+                               validate_handoff,
+                               validate_release_gesture,
                                validate_prop_spawn,
                                validate_speaking_overlap,
                                validate_framing)
@@ -1208,6 +1267,9 @@ class DeformTimeline:
                 fprops.append((x, y, s, amount, ang, state))
             faces = [sc.face_at(sc.spec["actors"][ai], t) for ai in range(n)]
             self.frames.append({"t": t, "props": fprops, "faces": faces})
+        for pi, prop in enumerate(props):
+            if prop.get("roll"):
+                self._roll(pi, prop)
         if baked:
             for pi, prop in enumerate(props):
                 if prop.get("follow_actor") in self.actors:
@@ -1216,6 +1278,10 @@ class DeformTimeline:
                 self.errors += validate_prop_spawn(prop, fp, sc.width,
                                                    sc.height)
                 self.errors += validate_prop_entry_speed(prop, fp, sc.fps)
+                self.errors += validate_prop_slide(prop, fp, sc.fps)
+                self.errors += validate_handoff(prop, fp)
+                self.errors += validate_release_gesture(
+                    prop, sc.spec.get("actors", []), sc.duration)
             self.errors += validate_speaking_overlap(
                 sc.spec.get("actors", []))
             for ai in range(n):

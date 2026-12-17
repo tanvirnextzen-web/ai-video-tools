@@ -161,6 +161,14 @@ line (`viseme_boxes`), never centred per shape. Locked S2 kits
 (`mouths/<char>-s2-*`) are used automatically. A drawing whose PNG is missing is dropped with a
 warning.
 
+Held props (v40 stone): a grip overlay (`"grip": true`, or an attached
+prop named `*finger*`/`*grip*`) shows only while held. Catch and release
+ease the flight path onto/off the real hand (`attach.blend`, default
+0.5 s), so a path aimed at the wrong spot never jumps. `"roll": true`
+turns a prop by the ground distance it covers. Bake fails on: a prop
+sliding >1.5× its width without turning, a >34 px path↔hand jump, and a
+release with no throw/shrug/startle starting 0.1–0.6 s before it.
+
 Limits (verified): bones only bend art that exists. Arif's front arms
 lie on his shirt, so >~6° bends stretch it (`limits` clamp) — big
 gestures are drawing swaps. Expressions are limited to the locked

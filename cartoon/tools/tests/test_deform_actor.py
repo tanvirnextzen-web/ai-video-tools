@@ -612,3 +612,104 @@ def test_visemes_tight_cropped_set(tmp_path, monkeypatch):
     assert abs((x1 - x0) - 50) < 1e-6               # base A width 100*0.5
     _vp, (x0, y0), (x1, y1) = boxes["D"]
     assert abs((x1 - x0) - 60) < 1e-6 and y1 - y0 == pytest.approx(40)
+
+
+# ---------------- v40 stone regressions (catch / hold / release) -------
+def test_grip_overlay_only_while_held():
+    from synfig.timeline import is_grip, validate_lifecycle
+    fingers = {"desc": "stone-fingers", "attach": {"from": 1, "to": 2},
+               "file": "assets-library/props/prop-stone-fingers.png"}
+    assert is_grip(fingers)
+    assert not is_grip({"desc": "stone", "attach": {"from": 1, "to": 2}})
+    assert not is_grip(dict(fingers, grip=False))
+    # a grip may be put away on release (attached -> hidden is legal)
+    fingers["lifecycle"] = [[0, "hidden"], [1, "attached"], [2, "hidden"]]
+    assert validate_lifecycle(fingers, 3) == []
+    # baked: visible while attached, gone the frame after the release
+    spec = _episode_spec(duration=3)
+    spec["props"] = [dict(fingers, x=600, y=640, w=40, h=40, z=6,
+                          path=[[1, 900, 300], [2, 900, 300], [3, 1100, 640]],
+                          attach={"actor": 0, "joint": "handR",
+                                  "from": 1, "to": 2},
+                          file="assets-library/props/prop-red-ball.png")]
+    sc = Scene(spec)
+    sc.to_sif()
+    am = [f["props"][0][3] for f in sc.baked.frames]
+    assert all(a == 1.0 for a in am[24:48]) and not any(am[48:])
+
+
+def test_handoff_blends_path_onto_hand():
+    """v40 17.55/21.55s: path aimed 190px off the hand = jump on catch
+    and release. The engine eases the path onto/off the real hand."""
+    spec = _episode_spec(duration=4)
+    spec["props"] = [{"file": "assets-library/props/prop-stone.png",
+                      "desc": "stone", "x": 0, "y": 0, "w": 60, "h": 45,
+                      "z": 5, "parabolic": True, "visible": [0.5, 4],
+                      "lifecycle": [[0, "hidden"], [0.5, "trajectory"],
+                                    [1.5, "attached"], [2.5, "trajectory"],
+                                    [3.5, "resting"]],
+                      "path": [[0.5, -40, 500], [1.5, 560, 420],
+                               [2.5, 560, 420], [3.5, 760, 640]],
+                      "attach": {"actor": 0, "joint": "handR",
+                                 "from": 1.5, "to": 2.5}}]
+    spec["actors"][0]["segments"] = [
+        {"motion": "catch", "start": 0, "end": 2.1},
+        {"motion": "throw", "start": 2.1, "end": 4}]
+    sc = Scene(spec)
+    sc.to_sif()
+    tl = sc.baked
+    assert not tl.errors, tl.errors
+    fp = [f["props"][0] for f in tl.frames]
+    steps = [((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2) ** 0.5
+             for a, b in zip(fp[13:], fp[14:]) if a[3] and b[3]]
+    assert max(steps) < 34
+    from synfig.timeline import validate_handoff
+    jump = [(1000, 200, 1, 1, 0, "trajectory"), (500, 450, 1, 1, 0, "attached")]
+    assert validate_handoff({"desc": "s", "attach": {"from": 0}}, jump)
+
+
+def test_slide_and_release_validators():
+    from synfig.timeline import validate_prop_slide, validate_release_gesture
+    glide = [(x * 20.0, 644, 1, 1.0, 0, "trajectory") for x in range(12)]
+    prop = {"desc": "stone", "w": 108}
+    assert validate_prop_slide(prop, glide)          # v40 16.0-16.45s
+    assert validate_prop_slide(dict(prop, roll=True), glide) == []
+    turning = [(x * 20.0, 644, 1, 1.0, x * 12.0, "trajectory")
+               for x in range(12)]
+    assert validate_prop_slide(prop, turning) == []
+    actors = [{"char": "arif", "segments": [
+        {"motion": "hold_stone", "start": 18, "end": 21},
+        {"motion": "hold_stone", "start": 21, "end": 24}]}]
+    held = {"desc": "stone", "attach": {"actor": 0, "from": 17.55,
+                                        "to": 21.55}}
+    assert validate_release_gesture(held, actors, 60)   # v40 21.55s
+    actors[0]["segments"][1] = {"motion": "throw", "start": 21.1, "end": 24}
+    assert validate_release_gesture(held, actors, 60) == []
+
+
+def test_roll_turns_by_ground_distance():
+    spec = _episode_spec(duration=3)
+    spec["props"] = [{"file": "assets-library/props/prop-stone.png",
+                      "desc": "stone", "x": 0, "y": 0, "w": 60, "h": 60,
+                      "z": 5, "roll": True, "arc_min": 0,
+                      "visible": [0.0, 3],
+                      "lifecycle": [[0, "trajectory"], [2, "resting"]],
+                      "path": [[0, 200, 640], [2, 200 + 30 * 3.14159, 640]]}]
+    sc = Scene(spec)
+    sc.to_sif()
+    ang = [f["props"][0][4] for f in sc.baked.frames]
+    assert abs(ang[48] - 180.0) < 12 and ang[48] > 0   # half turn, clockwise
+    assert abs(ang[-1] - ang[48]) < 1e-6               # resting: no spin
+
+
+def test_v40_stone_beat_scene_clean():
+    from synfig.timeline import is_grip
+    spec = json.loads((CARTOON / "episodes" / "pilot-synfig" /
+                       "pilot-v40.scene.json").read_text(encoding="utf-8"))
+    props = {p["desc"]: p for p in spec["props"]}
+    assert props["stone"]["roll"] and is_grip(props["stone-fingers"])
+    assert props["stone-fingers"]["visible"][1] == \
+        props["stone-fingers"]["attach"]["to"]
+    arif = spec["actors"][0]["segments"]
+    assert any(g["motion"] == "throw" and 20.95 <= g["start"] <= 21.45
+               for g in arif)

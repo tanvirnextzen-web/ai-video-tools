@@ -5,7 +5,9 @@ Scene edits: speaking windows get a 0.4s lead-in (mouth closed while
 the beat settles; throw line only after stand-up), Puchu clap/wave
 shortened to 0.9s then nod, fall get-up starts 41.15s, biscuit jar
 and red ball rest in plain sight from frame 0 (no edge pop-in;
-ball arcs to Puchu on the throw beat as before).
+ball arcs to Puchu on the throw beat as before). Stone beat (v40
+frame-check): thrown in on an arc into the catch, rolls on the ground,
+fingers overlay only while held, released by a throw at 21.1 s.
 Camera: fc40.txt = one zoompan over the wide render; per-beat fc39
 rects joined by 0.75s ease through the union rect (contains both
 beats' framing, so nobody half-cuts mid-move) instead of hard jumps.
@@ -40,6 +42,20 @@ def scene():
         else:
             segs.append(seg)
     puchu["segments"] = segs
+    # stone release (v40 Gemini/frame-check 21.55s): the stone fell out
+    # of a still 'hold_stone' hand -> a throw whose release (0.45s in)
+    # lands on attach.to, then talk. Engine validate_release_gesture.
+    asegs = []
+    for seg in arif["segments"]:
+        if seg["motion"] == "hold_stone" and seg["start"] == 21.0:
+            asegs.append(dict(seg, motion="throw", start=21.1, end=22.0,
+                              params=dict(seg["params"], dir=1)))
+            asegs.append(dict(seg, motion="talk", start=22.0))
+        elif seg["motion"] == "hold_stone" and seg["end"] == 21.0:
+            asegs.append(dict(seg, end=21.1))
+        else:
+            asegs.append(seg)
+    arif["segments"] = asegs
     for f in puchu["face"]:  # second open-mouth laugh hold -> neutral
         if f["expr"] == "laugh" and f["start"] >= 20.0 and f["start"] < 21.0:
             f["expr"] = "neutral"
@@ -66,6 +82,31 @@ def scene():
                             [52.0, 1005, 648], [60.0, 1005, 648]]
             prop["spin"] = [[0, 0], [42.2, 0], [43.5, -80],
                             [44.95, 60], [45.8, 110], [60.0, 110]]
+        if prop["desc"] == "stone":
+            # v40 16.0-17.5s: stone slid in on the ground without
+            # turning, then crept up Arif's leg into his hand. Now it is
+            # thrown in from off-screen left: rising arc to an apex,
+            # falling into the catching hand (catch impact 17.45s).
+            # Release = toss toward Puchu, bounce, roll to rest; the
+            # engine rolls it by distance ("roll"), no flat-leg hops.
+            # catch/release keys sit on the hand (~683,546); the engine
+            # handoff blend absorbs what differs on another rig.
+            prop["path"] = [[15.55, -95, 470], [16.45, 258, 330],
+                            [17.55, 676, 532], [21.55, 678, 535],
+                            [21.85, 760, 430], [22.3, 840, 648],
+                            [22.55, 856, 624], [22.8, 866, 648],
+                            [23.4, 880, 648], [24.4, 884, 648]]
+            prop["spin"] = [[0, 0]]
+            prop["roll"] = True
+            prop["arc_min"] = 0
+        if prop["desc"] == "stone-fingers":
+            # grip overlay: only while held, never flies with the stone
+            prop["grip"] = True
+            prop["visible"] = [17.55, 21.55]
+            prop["lifecycle"] = [[0, "hidden"], [17.55, "attached"],
+                                 [21.55, "hidden"]]
+            prop["path"] = [[17.55, 800, 430], [21.55, 805, 430]]
+            prop["spin"] = [[0, 0]]
     json.dump(spec, open(os.path.join(HERE, "pilot-v40.scene.json"), "w"),
               ensure_ascii=False, indent=1)
     return spec

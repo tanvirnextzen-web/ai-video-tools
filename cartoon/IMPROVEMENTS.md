@@ -388,3 +388,32 @@ Checked on pilot-deform-v40.mp4 frames (8 fps face strips) first. All TRUE:
   line fixed, nose visible, no mouth on the hand. S2 kit itself NOT
   verified here (PNG only on the VM) -> render-check on the VM.
 - Tests: 376 passed, 1 skipped (v39 art not on this PC).
+
+## 2026-12-17 v40 stone beat (agent: "stone pop 16.5/21.5 s + finger artifact real flaw")
+Frame-checked at 24 fps; all three confirmed, plus one the review missed.
+- Floating fingers (21.55-21.7 s): the stone-fingers grip overlay stayed
+  visible after the release and followed the stone's fall = a cut-off
+  hand flying. Engine: timeline.is_grip — a grip overlay ("grip": true,
+  or an attached prop named *finger*/*grip*) is drawn only while held;
+  attached -> hidden is legal for grips.
+- Stone slid in on the ground without turning (16.0-16.45 s), then
+  crept up Arif's leg into his hand. Engine: "roll": true turns a prop
+  by the ground distance (arc / radius, clockwise moving right) and
+  keeps the spin rate in the air; validate_prop_slide fails any prop
+  gliding > 1.5x its width without turning. v40 data: thrown in from
+  off-screen left on an arc into the catch.
+- Missed by the review: the flight path was aimed at 800,455 but the
+  hand is at ~683,546 -> 120-190 px jump on the catch (17.55 s) and the
+  release (21.55 s). Engine: handoff blend (attach "blend", default
+  0.5 s) eases the path onto / off the real hand, so any rig works;
+  validate_handoff fails a > 34 px jump between path and hand.
+- Stone dropped out of a still hand (hold_stone kept running).
+  validate_release_gesture: a release needs a throw/shrug/startle
+  starting 0.1-0.6 s before attach.to. v40 data: throw 21.1-22.0 s
+  (release at its 0.45 s impact), then talk.
+- v40 data lives in make_v40.py (regenerates pilot-v40.scene.json).
+- Verified: Synfig single frames 16.46, 17.5, 17.58, 21.54, 21.63,
+  21.75, 22.33, 23.0 s: stone flies in, lands in the hand, leaves it
+  without a jump, lands by Puchu and rolls; nothing floats. Finger art
+  is VM-only: hidden-after-release checked in the bake numbers.
+- Tests: 381 passed, 1 skipped.

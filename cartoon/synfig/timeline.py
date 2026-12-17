@@ -199,15 +199,33 @@ def prop_lifecycle(prop, t, duration):
     return "resting"
 
 
+def is_grip(prop):
+    """A grip overlay (fingers drawn over a held prop) exists only while
+    its prop is held: it must vanish on release, never fly with the
+    prop (v40 21.55s: fingers fell with the stone = a cut-off hand).
+    Explicit "grip": true/false wins; else an attached prop whose
+    desc/file names fingers or a grip."""
+    if "grip" in prop:
+        return bool(prop["grip"])
+    if not prop.get("attach"):
+        return False
+    name = (str(prop.get("desc", "")) + " "
+            + str(prop.get("file", "")).replace("\\", "/").split("/")[-1])
+    return "finger" in name.lower() or "grip" in name.lower()
+
+
 def validate_lifecycle(prop, duration, fps=24):
     """Return list of errors: illegal transitions / visible flicker."""
     errors, prev, toggles = [], None, 0
+    legal = dict(LEGAL)
+    if is_grip(prop):  # a grip overlay is put away on release
+        legal["attached"] = LEGAL["attached"] | {"hidden"}
     steps = int(duration * fps) + 1
     for i in range(steps):
         t = i / fps
         st = prop_lifecycle(prop, t, duration)
         if prev is not None and st != prev:
-            if st not in LEGAL.get(prev, set()):
+            if st not in legal.get(prev, set()):
                 errors.append(f"{prop.get('desc','prop')}: {prev}->{st} "
                               f"at {t:.2f}s illegal")
             if (prev == "hidden") != (st == "hidden"):
@@ -217,6 +235,90 @@ def validate_lifecycle(prop, duration, fps=24):
         errors.append(f"{prop.get('desc','prop')}: visibility toggles "
                       f"{toggles}x (flicker)")
     return errors
+
+
+def validate_prop_slide(prop, frames_props, fps=24):
+    """A prop travelling along the ground must turn as it goes: a stone
+    gliding 1.5x its width with no spin reads as dragged on a string
+    (v40 16.0-16.45s). Fix with "roll": true (engine rolls it by the
+    distance) or spin keys. Shadows, grips and rolled props exempt."""
+    if str(prop.get("desc", "")).startswith("shadow") or is_grip(prop) \
+            or prop.get("roll"):
+        return []
+    w = float(prop.get("w", 56))
+    run = None  # [start frame, distance, start angle]
+    prev = None
+    errs = []
+
+    def close(run, ang, fi):
+        if run and run[1] > 1.5 * w and abs(ang - run[2]) < 30:
+            errs.append(f"{prop.get('desc', 'prop')}: slides "
+                        f"{run[1]:.0f}px along the ground without "
+                        f"turning {run[0] / fps:.2f}-{fi / fps:.2f}s "
+                        f"(add \"roll\": true)")
+
+    for fi, (x, y, _s, amount, ang, state) in enumerate(frames_props):
+        flat = (prev is not None and state == "trajectory" and amount > 0
+                and prev[2] > 0 and abs(y - prev[1]) <= 1.5
+                and abs(x - prev[0]) > 0.5)
+        if flat:
+            if run is None:
+                run = [fi - 1, 0.0, prev[3]]
+            run[1] += abs(x - prev[0])
+        elif run is not None:
+            close(run, prev[3], fi - 1)
+            run = None
+        prev = (x, y, amount, ang)
+    if run is not None and prev is not None:
+        close(run, prev[3], len(frames_props) - 1)
+    return errs[:1]
+
+
+def validate_handoff(prop, frames_props, max_px=34.0):
+    """Catch and release must be continuous: the prop may not jump
+    between its flight path and the hand (v40 17.55s/21.55s: 190px)."""
+    if is_grip(prop) or not prop.get("attach"):
+        return []
+    for fi in range(1, len(frames_props)):
+        x0, y0, _s0, a0, _g0, s0 = frames_props[fi - 1]
+        x1, y1, _s1, a1, _g1, s1 = frames_props[fi]
+        if a0 > 0 and a1 > 0 and (s0 == "attached") != (s1 == "attached"):
+            d = math.hypot(x1 - x0, y1 - y0)
+            if d > max_px:
+                return [f"{prop.get('desc', 'prop')}: jumps {d:.0f}px "
+                        f"between path and hand at frame {fi} "
+                        f"({s0}->{s1})"]
+    return []
+
+
+RELEASE_MOTIONS = {"throw", "kick", "shrug", "startle", "fall", "jump",
+                   "hop", "spin", "point", "wave", "angry", "scared"}
+
+
+def validate_release_gesture(prop, actors, duration):
+    """Letting go of a held prop needs an action at the release: a
+    throw/shrug/startle starting just before it. v40 21.55s: the stone
+    dropped while Arif kept 'hold_stone' = it fell out of a still hand."""
+    at = prop.get("attach")
+    if not at or is_grip(prop):
+        return []
+    to = float(at.get("to", duration + 1))
+    if to >= duration - 0.05:
+        return []
+    ai = int(at.get("actor", 0))
+    if ai >= len(actors):
+        return []
+    segs = actors[ai].get("segments", [])
+    for g in segs:
+        st = float(g.get("start", 0))
+        if g.get("motion") in RELEASE_MOTIONS and to - 0.6 <= st <= to + 0.1:
+            return []
+    cur = next((g.get("motion") for g in segs
+                if float(g.get("start", 0)) <= to < float(g.get("end", 1e9))),
+               None)
+    return [f"{prop.get('desc', 'prop')}: released at {to:.2f}s while "
+            f"{actors[ai].get('char', 'actor')} keeps '{cur}' (start a "
+            f"throw/shrug/startle 0.1-0.6s before the release)"]
 
 
 def validate_prop_spawn(prop, frames_props, width, height):
