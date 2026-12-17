@@ -1,0 +1,31 @@
+{
+ "source": "assets-library/characters/puchu-front.png",
+ "box": [
+  116,
+  236,
+  186,
+  290
+ ],
+ "cx": 150.0,
+ "mouth_bbox": [
+  124,
+  243,
+  176,
+  278
+ ],
+ "closed": [
+  "A",
+  "X"
+ ],
+ "shapes": [
+  "B",
+  "C",
+  "D",
+  "E"
+ ],
+ "fallback": {
+  "F": "E",
+  "G": "B",
+  "H": "C"
+ }
+}

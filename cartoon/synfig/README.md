@@ -169,6 +169,11 @@ turns a prop by the ground distance it covers. Bake fails on: a prop
 sliding >1.5× its width without turning, a >34 px path↔hand jump, and a
 release with no throw/shrug/startle starting 0.1–0.6 s before it.
 
+Animal mouths: a drawing can carry `"mouth_kit": "<dir>"` made by
+`tools/make-cat-mouth-kit.py` from its own locked art (mouthless +
+B/C/D/E, full drawing size, laid 1:1). Closed = the kept ω line. Do not
+use the yt02 human viseme set or `mouthless/` blobs on Puchu.
+
 Limits (verified): bones only bend art that exists. Arif's front arms
 lie on his shirt, so >~6° bends stretch it (`limits` clamp) — big
 gestures are drawing swaps. Expressions are limited to the locked

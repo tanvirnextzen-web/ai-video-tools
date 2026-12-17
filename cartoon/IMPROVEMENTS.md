@@ -417,3 +417,27 @@ Frame-checked at 24 fps; all three confirmed, plus one the review missed.
   without a jump, lands by Puchu and rolls; nothing floats. Finger art
   is VM-only: hidden-after-release checked in the bake numbers.
 - Tests: 381 passed, 1 skipped.
+
+## 2026-12-17 Puchu cat mouth (Tanvir: "cat er mouth milteche na ... position eo nei")
+Root cause (code, not the locked art; the locked front has a correct cat
+"ω" mouth under the nose):
+- tools/make-mouthless.py (2026-12-14) filled Puchu's mouth with an
+  orange fur-colour blob: white muzzle, nose tip and the ω upper lip
+  erased.
+- mouths/puchu-A..X are yt02's generic human mouths (smile arc, teeth).
+- mouths/anchors.json puts the mouth at 0.5 x width = x 183.5; Puchu's
+  face is off-centre, nose/mouth at x ~150 -> mouth 32 px right of the
+  nose. The deform engine (mine) used all three on every frame,
+  listener included, so the locked mouth was never seen.
+Fix:
+- tools/make-cat-mouth-kit.py cuts a kit from the locked drawing only:
+  mouthless = open mouth erased below the ω line and refilled from the
+  muzzle around it (nose + ω kept = closed cat mouth); B/C/D/E = the
+  locked open mouth resampled per column, every column hanging from
+  the ω line (D = the locked mouth exactly). Full drawing size,
+  registered 1:1 like the blink lids: no anchors to drift.
+- Engine: drawing key "mouth_kit" (deform_actor.mouth_kit): A/X draw
+  nothing extra (ω), F->E, G->B, H->C; a kit cut from another source is
+  ignored with a warning.
+- Candidate: assets-library/candidates/mouth-kits/puchu-front (review.jpg).
+  NOT in the rig library until Tanvir locks it.

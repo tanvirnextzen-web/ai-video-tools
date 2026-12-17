@@ -41,6 +41,7 @@ import functools
 import hashlib
 import json
 import math
+import warnings
 from pathlib import Path
 
 from PIL import Image
@@ -258,6 +259,59 @@ def mouthless_path(char, key):
     ensure_drawing(char, key)
     p = _derived(char, key, "-mouthless")
     return p if p.exists() else None
+
+
+KIT_FALLBACK = {"F": "E", "G": "B", "H": "C"}
+KIT_CLOSED = ("A", "X")
+
+
+def mouth_kit(char, key):
+    """Registered mouth kit of a drawing, or None.
+
+    "mouth_kit": "<dir under assets-library>" written by
+    tools/make-cat-mouth-kit.py from THIS drawing's locked art:
+    mouthless.png + B/C/D/E.png, all the drawing's size, so they lay
+    over the art 1:1 like the blink lids (no anchors, cannot drift).
+    Closed shapes A/X draw nothing: the kept ω line is the closed
+    mouth. Ignored (warning) if built from another source or missing."""
+    d = load_rigs()[char]["drawings"][key]
+    k = d.get("mouth_kit")
+    if not k:
+        return None
+    kdir = ASSETS / k
+    try:
+        meta = json.loads((kdir / "kit.json").read_text())
+    except (OSError, ValueError):
+        warnings.warn(f"mouth kit {k} missing; {char}/{key} keeps "
+                      f"the viseme set")
+        return None
+    if Path(meta.get("source", "")).name != Path(d["source"]).name:
+        warnings.warn(f"mouth kit {k} was cut from {meta.get('source')}, "
+                      f"not {d['source']}; ignored")
+        return None
+    return kdir
+
+
+def kit_mouthless(char, key, kdir):
+    """Kit mouthless art with the drawing's clean ops (shadow erase)."""
+    d = load_rigs()[char]["drawings"][key]
+    out = _derived(char, key, "-kit-mouthless")
+    src = kdir / "mouthless.png"
+    if not out.exists() or out.stat().st_mtime < src.stat().st_mtime:
+        DERIVED.mkdir(parents=True, exist_ok=True)
+        _apply_clean(Image.open(src).convert("RGBA"),
+                     d.get("clean", [])).save(out)
+    return out
+
+
+def kit_shape(kdir, shape):
+    """Overlay PNG for a viseme from a kit; None = closed (ω only)."""
+    if shape in KIT_CLOSED:
+        return None
+    for sh in (shape, KIT_FALLBACK.get(shape)):
+        if sh and (kdir / f"{sh}.png").exists():
+            return kdir / f"{sh}.png"
+    return None
 
 
 # a set without a shape borrows the nearest one (Preston Blair chart)
@@ -980,11 +1034,35 @@ class DeformActor:
             tl, br = self._loc(d, 0, 0), self._loc(d, *size)
             # mouthless+viseme on EVERY frame: speaker flaps, listener
             # gets closed viseme A (baked smile never reads as talking)
-            talking = [f["drawing"] == dkey and bool(d.get("mouth"))
-                       for f in frames]
-            mless = mouthless_path(self.char, dkey) if any(talking) \
-                else None
-            if mless:
+            kit = mouth_kit(self.char, dkey)
+            talking = [f["drawing"] == dkey
+                       and bool(d.get("mouth") or kit) for f in frames]
+            if not any(talking):
+                mless = None
+            elif kit:
+                mless = kit_mouthless(self.char, dkey, kit)
+            else:
+                mless = mouthless_path(self.char, dkey)
+            if mless and kit:
+                # cut from this drawing: full-size overlays, 1:1
+                inner = self._overlay(resolve, art, tl, br, f"{dkey}-art",
+                                      [(t, 0.0 if tk else 1.0) for t, tk
+                                       in zip(times, talking)], W, H)
+                inner += self._overlay(resolve, mless, tl, br,
+                                       f"{dkey}-mouthless",
+                                       [(t, 1.0 if tk else 0.0) for t, tk
+                                        in zip(times, talking)], W, H)
+                by_png = {}
+                for f, tk in zip(frames, talking):
+                    kp = kit_shape(kit, f["viseme"]) if tk else None
+                    if kp:
+                        by_png.setdefault(kp, set()).add(f["viseme"])
+                for kp, shapes in by_png.items():
+                    inner += self._overlay(
+                        resolve, kp, tl, br, f"{dkey}-mouth-{kp.stem}",
+                        [(t, 1.0 if tk and f["viseme"] in shapes else 0.0)
+                         for t, f, tk in zip(times, frames, talking)], W, H)
+            elif mless:
                 inner = self._overlay(resolve, art, tl, br, f"{dkey}-art",
                                       [(t, 0.0 if tk else 1.0) for t, tk
                                        in zip(times, talking)], W, H)

@@ -713,3 +713,62 @@ def test_v40_stone_beat_scene_clean():
     arif = spec["actors"][0]["segments"]
     assert any(g["motion"] == "throw" and 20.95 <= g["start"] <= 21.45
                for g in arif)
+
+
+# ---------------- cat mouth kit (v40: "biral er mouth bosei na") -------
+def _kit_tool():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "make_cat_mouth_kit", CARTOON / "tools" / "make-cat-mouth-kit.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+@pytest.mark.skipif(not (da.ASSETS / "characters" / "puchu-front.png")
+                    .exists(), reason="locked Puchu art not on this machine")
+def test_cat_mouth_kit_keeps_nose_and_omega(tmp_path):
+    import numpy as np
+    kit = _kit_tool()
+    src = da.ASSETS / "characters" / "puchu-front.png"
+    kit.main(src, tmp_path, 116, 236, 186, 290, 150)
+    art = np.array(Image.open(src).convert("RGBA")).astype(int)
+    ml = np.array(Image.open(tmp_path / "mouthless.png")).astype(int)
+    lum = lambda a, x, y: a[y, x, :3].sum()  # noqa: E731
+    # ω line and philtrum stay ink; the nose is untouched
+    for x, y in ((140, 247), (160, 246), (150, 236), (175, 250)):
+        assert lum(ml, x, y) < 330, (x, y)
+    assert (ml[205:232] == art[205:232]).all()
+    # the open mouth is gone, refilled light (muzzle, not orange fur)
+    for x, y in ((150, 250), (150, 266), (140, 270)):
+        assert lum(ml, x, y) > 640 and ml[y, x, 2] > 190, (x, y)
+    # D = the locked mouth itself; every shape hangs from the ω line
+    d = np.array(Image.open(tmp_path / "D.png")).astype(int)
+    on = d[..., 3] == 255
+    assert on.sum() > 800 and (d[on][:, :3] == art[on][:, :3]).all()
+    for s in "BCE":
+        o = np.array(Image.open(tmp_path / f"{s}.png"))[..., 3]
+        assert o.shape == art.shape[:2]
+        cols = np.nonzero(o.max(0) > 128)[0]
+        for x in cols[3:-3]:
+            top = np.nonzero(o[:, x] > 128)[0].min()
+            assert lum(art, x, top - 2) < 330 or lum(art, x, top - 1) < 330
+    b = (np.array(Image.open(tmp_path / "B.png"))[..., 3] > 128).sum()
+    assert b < on.sum() * 0.6            # B is a slight opening
+
+
+def test_kit_shape_mapping_and_source_guard(tmp_path, monkeypatch):
+    for s in "BCDE":
+        Image.new("RGBA", (4, 4)).save(tmp_path / f"{s}.png")
+    assert da.kit_shape(tmp_path, "A") is None       # closed = ω only
+    assert da.kit_shape(tmp_path, "X") is None
+    assert da.kit_shape(tmp_path, "F").name == "E.png"
+    assert da.kit_shape(tmp_path, "H").name == "C.png"
+    Image.new("RGBA", (4, 4)).save(tmp_path / "mouthless.png")
+    (tmp_path / "kit.json").write_text(json.dumps(
+        {"source": "assets-library/characters/someone-else.png"}))
+    rigs = copy.deepcopy(da.load_rigs())
+    rigs["puchu"]["drawings"]["front"]["mouth_kit"] = str(tmp_path)
+    monkeypatch.setattr(da, "load_rigs", lambda: rigs)
+    with pytest.warns(UserWarning, match="ignored"):
+        assert da.mouth_kit("puchu", "front") is None
