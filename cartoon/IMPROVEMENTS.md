@@ -320,3 +320,42 @@ Every Gemini claim checked on pilot-deform-v38.mp4 frames first.
 - Remaining flaws: Arif thin/edge-on a few run frames; S3 sad/scared
   + Puchu wave wired but unused in beats; separate-arm S4 layer not
   implemented; camera zooms now gentler (864-1024 wide crops).
+
+## 2026-12-17 v40 (Gemini v39 = 74, v38 rescored 52 same reviewer)
+Claims validated frame-by-frame on pilot-deform-v39.mp4 first.
+- TRUE fall: drawing swapped at 39.29s and held to 42.0s, stand-up
+  was a hard cut to front. Fix: anticipation knee-bend crouch
+  (0-0.35s) -> accelerating topple -> impact squash pulse + settle
+  on locked S3 fall (drawing from 0.55s) -> push-up crouch -> sad
+  standing get-up (41.5s) with overshoot; fall contact shadow
+  widened/darkened, anchored at ground point.
+- PARTLY TRUE idle mouths: viseme was already A (closed) at
+  0.333/1.333/3.167/15.333/42.333, but speaking windows started at
+  beat start so flap began instantly. Fix: +0.4s speaking lead-in
+  every beat, throw line 42.6s (after stand-up). Puchu happy/wave
+  drawing held 18-21s -> clap 0.9s then nod, 2nd laugh hold neutral.
+- Shirt pull 17.5-21.5: hold_stone/catch authored 31/38deg relying
+  on the +-5/6 clamp. Now authored inside limits (5/6deg), rot 1.2.
+- TRUE prop pops: jar half-cut at right edge 26.5s, ball entered
+  half-cut 38.833s. Fix: both rest in plain sight from frame 0
+  (ball at 700,648, arcs to Puchu on throw; jar at 1082,637);
+  spawn validator exempts frame-0 presence, still catches pop-ins.
+- Run floating: bob 0.052 -> 0.032 of height, foot-plant squash
+  dip, cadence phase-warp +-~15%, 8-frame cycle follows warped
+  phase (was metronome step timer); contact shadow firmer.
+- Camera jumps: fc40.txt per-beat zoompan, 0.75s ease through the
+  union rect across each boundary (contains both beats; verified
+  0 half-cut frames over all 1441 baked boxes). One 1440-frame
+  nested expression exceeded ffmpeg's parser -> per-beat segments.
+- Render InstaBox: Synfig 1441f 8m38s, final 1280x720@24, 1440f,
+  60.0s, 20,081,170 bytes, md5 aab519b841f3a9d922e4c3c1b8f7530a
+  (md5-matched download). Ghost scan: min mix-ratio 0.217 (no
+  dissolve), 0 near-frozen. Contact sheets fall/run/misc viewed:
+  anticipation squash, grounded fall + shadow, sad get-up, run
+  feet planted, ball/jar continuous, idle mouths closed, hem clean.
+- Tests: 370 passed, 4 skipped. Audio OFF, not posted, not
+  Gemini-sent, not pushed.
+- Remaining: Arif thin/edge-on a few S5 run frames; get-up drawing
+  swap (fall -> sad) still a hard cut (no in-between art locked);
+  separate-arm S4 layer not implemented; zoompan resampling softer
+  than fc39 crop+scale on close-ups.

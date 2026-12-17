@@ -462,3 +462,54 @@ def test_v39_locked_fall_and_s5_run():
         [f"walk-s5-{i}" for i in range(1, 9)]
     assert RIGS["puchu"]["cycles"]["run"] == \
         [f"run-s5-{i}" for i in range(1, 5)]
+
+
+def test_v40_fall_inbetweens_and_mouth_lead():
+    """Gemini v39: fall needs anticipation/impact/get-up in-betweens;
+    speaking starts after a lead-in (closed mouth at beat start)."""
+    import json
+    from pathlib import Path
+    from synfig import deform_motions
+    ant = deform_motions.channels("fall", 0.1, 0.3, 3.0,
+                                  {"dir": -1, "duration": 2.15})
+    imp = deform_motions.channels("fall", 0.3, 0.9, 3.0,
+                                  {"dir": -1, "duration": 2.15})
+    up = deform_motions.channels("fall", 0.85, 2.55, 3.0,
+                                 {"dir": -1, "duration": 2.15})
+    assert ant["sy"] < 0.92            # knee-bend anticipation crouch
+    assert imp["sy"] < ant["sy"]       # impact squash deeper
+    assert abs(up["rot"]) < abs(imp["rot"])  # rising back upright
+    scene = json.loads((Path(__file__).resolve().parents[2] /
+                        "episodes/pilot-synfig/pilot-v40.scene.json")
+                       .read_text())
+    for a in scene["actors"]:
+        for s, _e in a["speaking"]:
+            assert s % 3 >= 0.35 or s == 42.6, (a["char"], s)
+    # jar + ball present from frame 0: no edge pop-in
+    for desc in ("biscuit-jar", "red-ball"):
+        prop = next(p for p in scene["props"] if p["desc"] == desc)
+        assert prop["visible"][0] == 0.0
+        assert prop["lifecycle"][0] == [0, "resting"]
+
+
+def test_v40_hold_stone_inside_shirt_limits():
+    from synfig import deform_motions
+    for tin in (0.5, 1.5, 2.5):
+        c = deform_motions.channels("hold_stone", tin / 3, tin, 3.0, {})
+        for bone in ("armL", "armR", "foreL", "foreR"):
+            assert abs(c["bones"][bone]) <= 6.5, (tin, bone)
+
+
+def test_v40_run_contact_and_spawn_at_start():
+    from synfig import deform_motions
+    from synfig.timeline import validate_prop_spawn
+    lifts = [deform_motions.channels("run", t / 3.34, t, 3.34,
+                                     {"freq": 3.0})["dy"]
+             for t in [i / 24 for i in range(80)]]
+    assert min(lifts) > -0.04          # was -0.052: floating read
+    prop = {"desc": "red-ball", "w": 64, "h": 64}
+    frames = [(700, 648, 1, 1.0, 0, "resting")] * 10
+    assert validate_prop_spawn(prop, frames, 1280, 720) == []
+    pop = [(700, 648, 1, 0.0, 0, "hidden"),
+           (700, 648, 1, 1.0, 0, "trajectory")]
+    assert validate_prop_spawn(prop, pop, 1280, 720)  # still caught

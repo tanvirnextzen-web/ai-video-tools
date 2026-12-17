@@ -96,18 +96,26 @@ def channels(name, u, tin, dur, params=None):
         # params phase: v29 Arif full run freq 3.0 + phase puts stride
         # extremes (sin=+1/-1/+1) on the 9/10/11s samples = true
         # alternate opposite-stride drawings, never same-stride alias.
-        ph = w * f * tin / 2 + float(p.get("phase", 0.0))
+        # v40 variable cadence: phase warp = stride rate breathes
+        # +-~15% instead of metronome-constant (Gemini v39 floating/
+        # mechanical run). Drawing sync reads the same warped phase.
+        ph = w * f * tin / 2 + float(p.get("phase", 0.0)) \
+            + (0.35 * math.sin(w * 0.45 * tin) if name == "run" else 0.0)
         c["cycle_phase"] = ph  # actor syncs cycle drawing to stride
         bob = abs(math.sin(ph))
         # v31 VISIBLE: v30 run bob/stride was sub-pixel at 1fps and
         # Arif was cropped by the 9-12s camera, so the redraw read as
         # "identical". Bigger airborne bob + lean + stride swing.
-        c["dy"] = -{"walk": 0.010, "run": 0.052, "sneak": 0.006}[name] \
+        # v40: run bob 0.052 -> 0.032 of height (24px lift read as
+        # floating, feet rarely planted); contact squash at bob~0
+        c["dy"] = -{"walk": 0.010, "run": 0.032, "sneak": 0.006}[name] \
             * k * bob * env
         lean = {"walk": 2.0, "run": 11.0, "sneak": 4.0}[name]
         c["rot"] = lean * k * env * float(p.get("dir", 1))
         c["sy"] = 1 - (0.03 if name == "sneak" else 0.012) * env \
             + 0.01 * k * env * math.cos(2 * ph)
+        if name == "run" and bob < 0.35:  # foot-plant weight dip
+            c["sy"] -= 0.022 * env * (1 - bob / 0.35)
         swing = {"walk": 7, "run": 16, "sneak": 7}[name] * k * env  # + drawing pose offset = stride (clamped by rig limits)
         B["legL"] = swing * math.sin(ph)
         B["legR"] = -swing * math.sin(ph)
@@ -166,35 +174,47 @@ def channels(name, u, tin, dur, params=None):
         q = _s(tin / 0.45) * _s((dur - tin) / 0.45)
         c["sy"], c["sx"] = 1 - 0.10 * q, 1 + 0.05 * q
     elif name == "fall":
+        # v40 in-betweens (Gemini v39: no weight/knee/impact/stand-up):
+        # anticipation knee-bend crouch -> topple -> impact squash +
+        # settle on locked S3 fall drawing -> push-up (still fall
+        # drawing, squash) -> stand (sad drawing, _pick) with overshoot.
         d = float(p.get("dir", 1))
         down = float(p.get("duration", min(dur, 2.6)))
-        if tin < 0.25:           # anticipation crouch + stumble
-            q=_s(tin/0.25); c["rot"]=-6*d*q; c["sy"]=1-0.10*q; c["sx"]=1+0.06*q
-            B["armL"],B["armR"]=-14*q,14*q
-        elif tin < 0.55:         # topple, arms flail then sprawl
-            q = (tin - 0.25) / 0.30
-            c["rot"] = d * (-6 + 16 * q * q)  # v34 sprawl drawing: ends rot 10, seated on ground
-            B["armL"],B["armR"]=-16*q,16*q; B["foreL"],B["foreR"]=-18*q,18*q
-        elif tin < down:         # on the ground sprawl, bounce once
-            st = _settle(tin - 0.55, 1.0, 1.7, 2.0, phase=-1.2)  # slow: still moving at 1fps samples
-            # v32: drawing itself is a seated sprawl (legs spread,
-            # support hand on ground); 33deg tilt made it read as
-            # kneeling. 19deg + squash = fallen, hem clean, leg
-            # bones stay 0 (hem-safe).
-            c["rot"] = d * (10 + 3 * st)
-            c["sy"] = 0.90 - 0.02 * st
-            c["sx"] = 1.05
-            B["armL"],B["armR"],B["foreL"],B["foreR"]=-8-2*st,8+2*st,-10,10
-            B["legL"],B["legR"]=0,0  # hem-safe: any leg spread pulled the shorts hem
+        if tin < 0.35:           # anticipation: knees bend, weight back
+            q = _s(tin / 0.35)
+            c["rot"] = -7 * d * q
+            c["sy"], c["sx"] = 1 - 0.13 * q, 1 + 0.07 * q
+            B["armL"], B["armR"] = -6 * q, 6 * q
+            B["head"] = -6 * q
+        elif tin < 0.75:         # topple: accelerating tip, arms flail
+            q = (tin - 0.35) / 0.40
+            c["rot"] = d * (-7 + 19 * q * q)
+            c["sy"] = 0.87 + 0.05 * q
+            c["sx"] = 1.07 - 0.03 * q
+            B["armL"], B["armR"] = -6 - 10 * q, 6 + 10 * q
+            B["foreL"], B["foreR"] = -16 * q, 16 * q
+            B["head"] = -6 + 10 * q
+        elif tin < down:         # impact squash, then grounded settle
+            st = _settle(tin - 0.75, 1.0, 1.7, 2.0, phase=-1.2)
+            imp = _bump(tin, 0.75, 1.15)  # hit squash pulse
+            c["rot"] = d * (12 + 3 * st)
+            c["sy"] = 0.92 - 0.10 * imp - 0.02 * st
+            c["sx"] = 1.04 + 0.07 * imp
+            B["armL"], B["armR"] = -8 - 2 * st, 8 + 2 * st
+            B["foreL"], B["foreR"] = -10, 10
+            B["legL"], B["legR"] = 0, 0  # hem-safe
             B["head"] = -12 + 6 * st
-            c["eyes"] = "closed" if tin > 0.8 else None
-        else:                    # get up
+            c["eyes"] = "closed" if tin > 1.0 else None
+        else:                    # get up: push-up crouch -> stand
             q = _s((tin - down) / max(0.2, dur - down))
-            c["rot"] = d * 10 * (1 - q)
-            c["sy"] = 0.90 + 0.10 * q
-            c["sx"] = 1.05 - 0.05 * q
-            B["armL"],B["armR"]=-18*(1-q),18*(1-q)
-        c["impact"] = 0.45
+            push = _bump(q, 0.0, 0.55)  # crouch depth mid-rise
+            c["rot"] = d * 12 * (1 - q)
+            c["sy"] = 0.92 + 0.08 * q - 0.10 * push
+            c["sx"] = 1.04 - 0.04 * q + 0.05 * push
+            B["armL"], B["armR"] = -14 * (1 - q), 14 * (1 - q)
+            B["foreL"], B["foreR"] = -12 * (1 - q), 12 * (1 - q)
+            B["head"] = -8 * (1 - q) + 4 * push
+        c["impact"] = 0.75
         c["hint"] = "shocked"
     elif name == "sleep":
         c["eyes"] = "closed"
@@ -323,10 +343,10 @@ def channels(name, u, tin, dur, params=None):
         # reach up/out toward incoming stone, absorb on contact
         q = _s(tin / 1.6)
         absorb = _settle(tin - 2.45, 1.0, 3.0, 7.0)
-        B["armR"] = 31 * q - 5 * absorb
-        B["foreR"] = 38 * q - 6 * absorb
-        B["armL"] = -22 * q
-        B["foreL"] = -26 * q
+        B["armR"] = 5 * q - 2 * absorb
+        B["foreR"] = 6 * q - 2 * absorb
+        B["armL"] = -5 * q
+        B["foreL"] = -6 * q
         B["head"] = -8 * q
         c["rot"] = 5 * q
         c["sy"] = 1 + 0.05 * q - 0.08 * absorb
@@ -338,12 +358,15 @@ def channels(name, u, tin, dur, params=None):
         # arm (v30: arm hung at side, stone floated beside the wrist
         # and the fix was invisible). Left arm gestures wide.
         q = _hold_in_out(tin, dur, 0.25, 0.25)
-        B["armR"] = 31 * q + 2 * math.sin(w * 1.1 * tin)
-        B["foreR"] = 38 * q + 3 * math.sin(w * 1.1 * tin - 0.5)
-        B["armL"] = -26 * q * math.sin(w * 0.9 * tin)
-        B["foreL"] = -32 * q * math.cos(w * 0.9 * tin)
+        # v40: angles authored INSIDE the +-5/6 shirt limits (was
+        # 31/38 relying on clamp = hem pull at the clamp edge);
+        # stone rides the hand joint, hem stays anchored.
+        B["armR"] = 5 * q + 1.0 * math.sin(w * 1.1 * tin)
+        B["foreR"] = 6 * q + 1.0 * math.sin(w * 1.1 * tin - 0.5)
+        B["armL"] = -5 * q * math.sin(w * 0.9 * tin)
+        B["foreL"] = -6 * q * math.cos(w * 0.9 * tin)
         B["head"] = 3 * q * math.sin(w * 0.9 * tin)
-        c["rot"] = 2.5 * q
+        c["rot"] = 1.2 * q
     elif name in ("kick", "throw"):
         # wind-up back, release forward, follow through
         d = float(p.get("dir", 1))

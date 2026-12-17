@@ -227,8 +227,10 @@ def validate_prop_spawn(prop, frames_props, width, height):
         return []
     w = float(prop.get("w", 56)); h = float(prop.get("h", w))
     prev_amount = 0.0
-    for x, y, _sc, amount, _ang, state in frames_props:
-        if amount > 0 and prev_amount == 0 and state != "attached":
+    for fi, (x, y, _sc, amount, _ang, state) in enumerate(frames_props):
+        # v40: present from frame 0 = scene continuity (ball/jar in
+        # plain sight), not a pop-in
+        if fi and amount > 0 and prev_amount == 0 and state != "attached":
             off = (x + w / 2 <= 0 or x - w / 2 >= width
                    or y + h / 2 <= 0 or y - h / 2 >= height)
             if not off:

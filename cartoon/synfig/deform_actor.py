@@ -599,7 +599,11 @@ class DeformActor:
             frames = cyc[name]
             i = self._seg_index(t)
             t0 = float(self.segments[i]["start"]) if i is not None else 0
-            if c.get("cycle_phase") is not None and len(frames) == 4:
+            if c.get("cycle_phase") is not None and len(frames) > 4:
+                # v40: 8-frame cycle follows the (cadence-warped)
+                # stride phase too, not a metronome step timer
+                k = frames[int(c["cycle_phase"] / 1.35) % len(frames)]
+            elif c.get("cycle_phase") is not None and len(frames) == 4:
                 # Sync drawing to stride phase: sin(ph)=+1 -> frame 2
                 # (opposite-stride pose), 0 -> passing frame, -1 ->
                 # frame 0. A free-running step timer paired extreme
@@ -617,11 +621,20 @@ class DeformActor:
         # 2. fall: dazed/shocked face wins over face track (never a
         # smiling/sleeping face while knocked down)
         i = self._seg_index(t)
-        if i is not None and self.segments[i]["motion"] == "fall" \
-                and t - float(self.segments[i]["start"]) > 0.25:
-            for dk in ("fall", "shocked", "confused", "angry"):
-                if dk in self.drawings:
-                    return dk, self.mirror, False
+        if i is not None and self.segments[i]["motion"] == "fall":
+            seg = self.segments[i]
+            tin = t - float(seg["start"])
+            down = float(seg.get("params", {}).get(
+                "duration", min(2.6, float(seg["end"]) - float(seg["start"]))))
+            # v40: fall drawing only from impact (0.55s, mid-topple
+            # squash beat) through push-up; before = standing
+            # anticipation/topple, after = sad standing get-up.
+            if 0.55 <= tin < down + 0.35:
+                for dk in ("fall", "shocked", "confused", "angry"):
+                    if dk in self.drawings:
+                        return dk, self.mirror, False
+            if tin >= down + 0.35 and "sad" in self.drawings:
+                return "sad", self.mirror, False
         # 3. expression drawing: face track, else the motion's hint
         for s, e, dk in self._expr_spans:
             if s <= t < e:
@@ -1020,6 +1033,8 @@ class DeformActor:
         cscales = []
         for t, f, a in zip(times, frames, air):
             lie = min(1.0, abs(f["rot"]) / 80.0)
+            if f["drawing"] == "fall":
+                lie = max(lie, 0.7)  # v40 grounded sprawl shadow
             s = csize * abs(f["sx"]) * (1 - 0.55 * a)
             s = max(s, 0.02)
             cscales.append((t, (s * (1 + 1.3 * lie), s * (1 + 0.3 * lie))))
@@ -1029,7 +1044,7 @@ class DeformActor:
             cscales,
             _static_group("ellipse", ell, W, H, scale=(1.0, 0.16))
             + _blur(0.12), W, H,
-            amounts=[(t, round(0.55 * (1 - 0.7 * a), 3))
+            amounts=[(t, round(0.62 * (1 - 0.55 * a), 3))
                      for t, a in zip(times, air)])
         return bones_all, cshadow + cast + actor
 
