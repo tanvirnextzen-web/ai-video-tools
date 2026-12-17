@@ -302,3 +302,21 @@ Every Gemini claim checked on pilot-deform-v38.mp4 frames first.
   beats don't use them; separate-arm S4 layer not implemented.
 - Tests: 366 passed, 4 skipped. GEMINI-V39-REQUEST.md written;
   Gemini scoring not sent yet (awaiting Tanvir).
+
+## 2026-12-17 v39 camera-crop fix (fc39, pre-Gemini)
+- Root cause: camera crop lived only in InstaBox fc32.txt; wide
+  framing passed but fall crop 864x486@(128,180) half-cut Puchu
+  (box to x=1078 vs crop right 992) and run crops clipped similarly.
+- Fix: episodes/pilot-synfig/fc39.txt now in repo — per-beat crops
+  sized/centred on baked actor-box unions, both actors fully inside
+  every beat (min margin 28px wide coords; fall 960x540@(278,150),
+  run 1024x576@(256,120)). validate_camera_crops() + regression test.
+- Re-render InstaBox full: Synfig 1441f 8m24s, final 1280x720@24,
+  1440f, 60.0s, 16,524,646 bytes, md5 bcf4f90b1014facfd93bbe04eb0d3e0d
+  (md5-matched download). Ghost scan 1440f lowest mix-ratio 0.253,
+  0 near-frozen. Fall 38.5-42 + run 8-12.5 24fps contact sheets:
+  Puchu whole, shoes/paws whole, no half-cut.
+- Tests: 367 passed, 4 skipped. Audio OFF, not posted, not Gemini-sent.
+- Remaining flaws: Arif thin/edge-on a few run frames; S3 sad/scared
+  + Puchu wave wired but unused in beats; separate-arm S4 layer not
+  implemented; camera zooms now gentler (864-1024 wide crops).

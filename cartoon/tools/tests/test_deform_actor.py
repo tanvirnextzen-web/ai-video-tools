@@ -428,6 +428,30 @@ def test_framing_validator():
     assert len(validate_framing(half, 1280, 720)) == 1
 
 
+def test_camera_crop_validator():
+    """fc32 regression: wide framing passed but the fall-beat crop
+    (864x486 at 128,180) half-cut Puchu (box to x=1078 > crop right
+    992). fc39 fall crop 960x540 at 278,150 contains both actors."""
+    import re
+    from pathlib import Path
+    from synfig.timeline import validate_camera_crops
+    fall = [(40.0, "arif", 437, 193, 757, 644),
+            (40.0, "puchu", 892, 348, 1078, 646)]
+    old = [(1280, 720, 0, 0)] * 13 + [(864, 486, 128, 180)]
+    errs = validate_camera_crops(fall, old)
+    assert len(errs) == 2 and any("puchu" in e for e in errs)
+    fc = Path(__file__).resolve().parents[2] / \
+        "episodes/pilot-synfig/fc39.txt"
+    crops = [(int(w), int(h), int(x), int(y)) for w, h, x, y in
+             re.findall(r"crop=(\d+):(\d+):(\d+):(\d+)",
+                        fc.read_text())]
+    assert len(crops) == 20
+    assert validate_camera_crops(fall, crops) == []
+    run = [(10.0, "arif", 307, 166, 783, 651),
+           (10.0, "puchu", 601, 313, 1231, 643)]
+    assert validate_camera_crops(run, crops) == []
+
+
 @needs_art
 def test_v39_locked_fall_and_s5_run():
     """Fall drawing = Tanvir-locked S3 art (not code-made candidate);

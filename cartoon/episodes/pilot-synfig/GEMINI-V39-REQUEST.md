@@ -20,8 +20,9 @@ What changed in v39 (all new art Tanvir-locked 2026-12-17):
    confused/fall).
 4. Mouths: viseme sprites front-facing only; speaking-overlap
    validator (both mouths never flap together); listener closed.
-5. Framing validator: nobody half-cut, feet/shoes not cut at frame
-   bottom (full 1280×720 render, v38 was a 960×540 preview).
+5. Framing validator + camera crops (fc39): nobody half-cut in any
+   beat, feet/shoes whole (full 1280×720 render, v38 was 960×540).
+   Fall/run crops widened so Puchu is fully in frame.
 6. Drawing swaps are hard cuts on the squash/stretch beat — no
    crossfade/dissolve ghost (v38 regression stays fixed).
 7. Arif front arm limits ±5/6° (no shirt-hem pull).

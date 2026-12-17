@@ -290,6 +290,30 @@ def validate_framing(boxes, width, height, margin=2.0):
     return errs
 
 
+def validate_camera_crops(boxes, crops, beat=3.0, margin=16.0):
+    """Camera-crop framing: crops[i] = (w, h, x, y) in wide-canvas px
+    for beat i (beat seconds each). Every actor box must lie fully
+    inside its beat's crop (with margin) or fully outside it — the
+    fc32 crop half-cut Puchu at the right edge in the fall beat even
+    though the wide framing passed. One error per actor/beat."""
+    errs, seen = [], set()
+    for t, char, x0, y0, x1, y1 in boxes:
+        i = min(int(t // beat), len(crops) - 1)
+        if (char, i) in seen:
+            continue
+        w, h, cx, cy = crops[i]
+        inside = (x0 >= cx + margin and y0 >= cy + margin and
+                  x1 <= cx + w - margin and y1 <= cy + h - margin)
+        outside = x1 <= cx or y1 <= cy or x0 >= cx + w or y0 >= cy + h
+        if not inside and not outside:
+            seen.add((char, i))
+            errs.append(
+                f"camera crop: {char} half-cut at {t:.2f}s "
+                f"box=({x0:.0f},{y0:.0f},{x1:.0f},{y1:.0f}) "
+                f"crop=({cx:.0f},{cy:.0f},{cx + w:.0f},{cy + h:.0f})")
+    return errs
+
+
 def look_target_turn(actor_x, target_x, strength=0.65):
     """Head-turn -1..1 toward a target x (acting beat lookTarget)."""
     dx = target_x - actor_x
