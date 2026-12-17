@@ -1,0 +1,30 @@
+[
+  {
+    "file": "ep05-gaye-phu-v2.mp4",
+    "frames": 1296,
+    "moving_pct": 100.0,
+    "mean_abs_diff_avg": 6.456,
+    "mean_abs_diff_min": 0.799,
+    "changed_pct_avg": 13.12,
+    "changed_pct_min": 1.823,
+    "longest_near_frozen_frames": 0,
+    "longest_near_frozen_sec": 0.0,
+    "longest_near_frozen_ends_at_sec": 0.0,
+    "magenta_ghost_px_max_per_sampled_frame": 0,
+    "magenta_ghost_px_avg": 0.0
+  },
+  {
+    "file": "ep05-gaye-phu.mp4",
+    "frames": 1296,
+    "moving_pct": 95.52,
+    "mean_abs_diff_avg": 3.586,
+    "mean_abs_diff_min": 0.0,
+    "changed_pct_avg": 7.3,
+    "changed_pct_min": 0.0,
+    "longest_near_frozen_frames": 40,
+    "longest_near_frozen_sec": 1.667,
+    "longest_near_frozen_ends_at_sec": 53.92,
+    "magenta_ghost_px_max_per_sampled_frame": 0,
+    "magenta_ghost_px_avg": 0.0
+  }
+]
