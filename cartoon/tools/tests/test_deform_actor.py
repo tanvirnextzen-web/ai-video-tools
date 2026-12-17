@@ -414,3 +414,27 @@ def test_speaking_overlap_validator():
            {"char": "puchu", "speaking": [[2, 4]]}]
     errs = validate_speaking_overlap(bad)
     assert len(errs) == 1 and "overlap" in errs[0]
+
+
+def test_framing_validator():
+    from synfig.timeline import validate_framing
+    ok = [(0.0, "arif", 100, 100, 300, 650),      # fully inside
+          (1.0, "arif", -400, 100, -10, 650)]     # fully outside
+    assert validate_framing(ok, 1280, 720) == []
+    shoe_cut = [(39.5, "arif", 100, 300, 400, 725)]   # feet below frame
+    errs = validate_framing(shoe_cut, 1280, 720)
+    assert len(errs) == 1 and "half-cut" in errs[0]
+    half = [(2.0, "puchu", 1200, 100, 1400, 600)]     # half in right edge
+    assert len(validate_framing(half, 1280, 720)) == 1
+
+
+@needs_art
+def test_v39_locked_fall_and_s5_run():
+    """Fall drawing = Tanvir-locked S3 art (not code-made candidate);
+    Arif run cycle = locked S5 stride frames."""
+    assert RIGS["arif"]["drawings"]["fall"]["source"] == \
+        "expressions/arif-fall.png"
+    assert RIGS["arif"]["cycles"]["run"] == \
+        [f"walk-s5-{i}" for i in range(1, 9)]
+    assert RIGS["puchu"]["cycles"]["run"] == \
+        [f"run-s5-{i}" for i in range(1, 5)]

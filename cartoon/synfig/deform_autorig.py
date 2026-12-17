@@ -227,10 +227,16 @@ def build(im, meta, anchors=None):
     species = meta.get("species", "human")
     view = meta.get("view", "front")
 
-    # feet: bottom of the main body, x = centre of the lowest rows
-    bot, topc = max(mys), min(mys)
+    # feet/art_h from ALL body cells: a run-stretch frame's legs can be
+    # a separate blob below the main body (Puchu run-s5-3: main blob
+    # ended 97px above the paws, so paws rendered below the frame)
+    bxs = [c[0] for c in body_cells]
+    bys = [c[1] for c in body_cells]
+    bx0, bx1 = min(bxs) * DOWN, (max(bxs) + 1) * DOWN
+    by0, by1 = min(bys) * DOWN, (max(bys) + 1) * DOWN
+    bot, topc = max(bys), min(bys)
     lim_low = bot - max(2, (bot - topc) // 40)
-    low = [c[0] for c in main if c[1] >= lim_low]
+    low = [c[0] for c in body_cells if c[1] >= lim_low]
     feet = [round((sum(low) / len(low) + 0.5) * DOWN), by1]
     height_px = by1 - by0
     art_h = height_px / float(meta.get("rel_h", 1.0))
@@ -555,6 +561,19 @@ def library(hand, assets, cache_path):
             if d.get("faces", "front") != "front" or \
                     d.get("view", "front") in ("left", "right", "back"):
                 d.pop("mouth", None)
+            if "size" not in d:      # framing validator bbox (opaque)
+                with Image.open(assets / d["source"]) as im:
+                    d["size"] = list(im.size)
+                    alpha = im.convert("RGBA").getchannel("A")
+                    d["bbox"] = list(alpha.getbbox() or (0, 0, *im.size))
+                    # opaque outline samples: rotated bbox corners
+                    # overestimate (transparent corners dip below ground)
+                    small = alpha.resize((max(1, im.size[0] // 16),
+                                          max(1, im.size[1] // 16)))
+                    d["outline"] = [[x * 16, y * 16]
+                                    for y in range(small.size[1])
+                                    for x in range(small.size[0])
+                                    if small.getpixel((x, y)) > 40]
     if changed:
         cache_path.parent.mkdir(parents=True, exist_ok=True)
         cache_path.write_text(json.dumps(cache), encoding="utf-8")

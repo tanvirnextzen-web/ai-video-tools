@@ -269,6 +269,27 @@ def validate_speaking_overlap(actors):
                         f"at {s2:.2f}s")
     return errs
 
+def validate_framing(boxes, width, height, margin=2.0):
+    """v39 framing: nobody half-cut. Each box is (t, char, x0, y0, x1, y1)
+    in canvas px. Fully inside (with margin) or fully outside is fine;
+    intersecting the frame while crossing an edge (incl. feet/shoes cut
+    at the bottom) is an error. One error per actor (first offence)."""
+    errs, seen = [], set()
+    for t, char, x0, y0, x1, y1 in boxes:
+        if char in seen:
+            continue
+        inside = (x0 >= margin and y0 >= margin and
+                  x1 <= width - margin and y1 <= height - margin)
+        outside = x1 <= 0 or y1 <= 0 or x0 >= width or y0 >= height
+        if not inside and not outside:
+            seen.add(char)
+            errs.append(
+                f"framing: {char} half-cut at {t:.2f}s "
+                f"box=({x0:.0f},{y0:.0f},{x1:.0f},{y1:.0f}) "
+                f"frame={width}x{height}")
+    return errs
+
+
 def look_target_turn(actor_x, target_x, strength=0.65):
     """Head-turn -1..1 toward a target x (acting beat lookTarget)."""
     dx = target_x - actor_x

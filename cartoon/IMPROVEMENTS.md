@@ -277,3 +277,28 @@ Every Gemini claim checked on pilot-deform-v38.mp4 frames first.
 - git pull ff-only, commit 5f74c96 verified. Tests 363 passed + 4 skipped.
 - Arif S3 (8 expressions + fall) generated in Gemini dedicated chat, QA pass, LOCKED by Tanvir; cutouts in expressions/arif-s3-*.png, sad/scared/fall in _cast.
 - Speaking-overlap validator added (validate_speaking_overlap) + test.
+
+## 2026-12-17 v39 render + own frame-check (not yet Gemini-scored)
+- Wiring fixes: hand-tuned code-made `arif/fall` drawing was overriding
+  the locked S3 fall expression — removed, fall now renders
+  `expressions/arif-fall.png`; Arif run cycle = locked S5 8-frame stride
+  (old walk-1/2 out); framing validator (`validate_framing`, nobody
+  half-cut / shoes not cut) wired into DeformTimeline bake + tests.
+- Autorig fix: feet/art_h from all body cells — Puchu run-s5-3 legs are
+  a separate blob 97px below the main body, paws rendered to y=730
+  (below 720 frame); now max bottom 652, framing errors [].
+- Render: InstaBox Synfig 1441f in 8m23s, final 1280x720@24, 1440f,
+  60.0s, 16,954,765 bytes, md5 af9dd906be54285e295b484943c15c4c
+  (md5-matched download). Silent audio track only; audio OFF, not posted.
+- Own frame-check: ghost scan all 1440f — lowest mix-ratio 0.252
+  (dissolve would be ~0), no ghost; largest jumps are the 3s camera
+  cuts; 0 near-frozen frames; both-talk frames 0. 24fps contact sheets
+  fall 38.5-42 / run 8-12.5 + swap strips 30s/39.25s viewed: fall both
+  shoes whole, no seam/garble; run S5 stride + gallop, shoes whole, no
+  hem pull, side mouths closed; hard-cut swaps, no double exposure.
+- Honest remaining flaws: camera crop (fc32) half-cuts Puchu at right
+  edge in fall beat 39-42s and parts of run; Arif reads thin/edge-on
+  for a few run frames; S3 sad/scared + Puchu wave wired but pilot
+  beats don't use them; separate-arm S4 layer not implemented.
+- Tests: 366 passed, 4 skipped. GEMINI-V39-REQUEST.md written;
+  Gemini scoring not sent yet (awaiting Tanvir).

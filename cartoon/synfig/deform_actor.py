@@ -812,6 +812,27 @@ class DeformActor:
         x, y = _rot(x, y, -f["rot"])
         return (f["x"] + x * PX_PER_UNIT, f["y"] - y * PX_PER_UNIT)
 
+    def bbox_px(self, fi):
+        """Canvas-px bbox of the whole drawing in frame fi (framing
+        validator: feet/shoes must not be cut, nobody half-cut)."""
+        f = self.frames[fi]
+        d = self.drawings[f["drawing"]]
+        corners = d.get("outline")
+        if not corners:
+            x0, y0, x1, y1 = d.get("bbox") or (0, 0, *d["size"])
+            corners = ((x0, y0), (x1, y0), (x0, y1), (x1, y1))
+        k = self.height / float(d["art_h"])
+        pts = []
+        for px, py in corners:
+            x, y = self._loc(d, px, py)
+            x, y = x * k * f["sx"] * f["msign"], y * k * f["sy"]
+            x, y = _rot(x, y, -f["rot"])
+            pts.append((f["x"] + x * PX_PER_UNIT,
+                        f["y"] - y * PX_PER_UNIT))
+        xs = [p[0] for p in pts]
+        ys = [p[1] for p in pts]
+        return min(xs), min(ys), max(xs), max(ys)
+
     # ---------- emit ----------
     def _bones(self, dkey, times, visible):
         d = self.drawings[dkey]
@@ -1093,7 +1114,8 @@ class DeformTimeline:
                                validate_mouth_gating,
                                validate_prop_entry_speed,
                                validate_prop_spawn,
-                               validate_speaking_overlap)
+                               validate_speaking_overlap,
+                               validate_framing)
         sc = self.scene
         props = sc.spec.get("props", [])
         baked = bool(sc.spec.get("timeline"))
@@ -1126,6 +1148,11 @@ class DeformTimeline:
                 self.errors += validate_mouth_gating(
                     sc.spec["actors"][ai],
                     [f["faces"][ai] for f in self.frames], self.times)
+            boxes = []
+            for ai, a in self.actors.items():
+                for ti, t in enumerate(self.times):
+                    boxes.append((t, a.char, *a.bbox_px(ti)))
+            self.errors += validate_framing(boxes, sc.width, sc.height)
         return self
 
     def _actor_json(self, ai, ti):
