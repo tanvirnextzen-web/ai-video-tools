@@ -97,10 +97,15 @@ def channels(name, u, tin, dur, params=None):
         # extremes (sin=+1/-1/+1) on the 9/10/11s samples = true
         # alternate opposite-stride drawings, never same-stride alias.
         # v40 variable cadence: phase warp = stride rate breathes
-        # +-~15% instead of metronome-constant (Gemini v39 floating/
+        # instead of metronome-constant (Gemini v39 floating/
         # mechanical run). Drawing sync reads the same warped phase.
+        # v42 (motion_skills): warp 0.35 -> 0.50 = stride rate
+        # breathes +-~15% at freq 3, and bob amplitude breathes with
+        # it (+-18%, phase-shifted) so no two strides lift alike;
+        # entry/exit anticipation+settle are scene segments (crouch
+        # before, crouch/idle after), env ramps 250ms ease in/out.
         ph = w * f * tin / 2 + float(p.get("phase", 0.0)) \
-            + (0.35 * math.sin(w * 0.45 * tin) if name == "run" else 0.0)
+            + (0.50 * math.sin(w * 0.45 * tin) if name == "run" else 0.0)
         c["cycle_phase"] = ph  # actor syncs cycle drawing to stride
         bob = abs(math.sin(ph))
         # v31 VISIBLE: v30 run bob/stride was sub-pixel at 1fps and
@@ -108,8 +113,10 @@ def channels(name, u, tin, dur, params=None):
         # "identical". Bigger airborne bob + lean + stride swing.
         # v40: run bob 0.052 -> 0.032 of height (24px lift read as
         # floating, feet rarely planted); contact squash at bob~0
-        c["dy"] = -{"walk": 0.010, "run": 0.032, "sneak": 0.006}[name] \
-            * k * bob * env
+        amp = {"walk": 0.010, "run": 0.032, "sneak": 0.006}[name]
+        if name == "run":
+            amp *= 1 + 0.18 * math.sin(w * 0.45 * tin + 1.3)
+        c["dy"] = -amp * k * bob * env
         lean = {"walk": 2.0, "run": 11.0, "sneak": 4.0}[name]
         c["rot"] = lean * k * env * float(p.get("dir", 1))
         c["sy"] = 1 - (0.03 if name == "sneak" else 0.012) * env \
@@ -174,47 +181,52 @@ def channels(name, u, tin, dur, params=None):
         q = _s(tin / 0.45) * _s((dur - tin) / 0.45)
         c["sy"], c["sx"] = 1 - 0.10 * q, 1 + 0.05 * q
     elif name == "fall":
-        # v40 in-betweens (Gemini v39: no weight/knee/impact/stand-up):
-        # anticipation knee-bend crouch -> topple -> impact squash +
-        # settle on locked S3 fall drawing -> push-up (still fall
-        # drawing, squash) -> stand (sad drawing, _pick) with overshoot.
+        # v40 in-betweens (Gemini v39: no weight/knee/impact/stand-up),
+        # v42 timing (motion_skills hero move): 300ms anticipation
+        # crouch ease-out -> 600ms accelerating topple (q^2.2, arms
+        # flail authored inside +-5/6 shirt limits) -> impact at
+        # 0.90s with overshoot squash pulse + settle on locked S3
+        # fall drawing (swap at 0.80s, on the squash beat, _pick)
+        # -> push-up in-between from `down` (fall drawing, crouch
+        # depth mid-rise) -> sad standing rise; down..end = 700ms
+        # get-up in the pilot (41.5 -> 42.2s).
         d = float(p.get("dir", 1))
         down = float(p.get("duration", min(dur, 2.6)))
-        if tin < 0.35:           # anticipation: knees bend, weight back
-            q = _s(tin / 0.35)
+        if tin < 0.30:           # anticipation: knees bend, weight back
+            q = _s(tin / 0.30)
             c["rot"] = -7 * d * q
             c["sy"], c["sx"] = 1 - 0.13 * q, 1 + 0.07 * q
-            B["armL"], B["armR"] = -6 * q, 6 * q
+            B["armL"], B["armR"] = -5 * q, 5 * q
             B["head"] = -6 * q
-        elif tin < 0.75:         # topple: accelerating tip, arms flail
-            q = (tin - 0.35) / 0.40
-            c["rot"] = d * (-7 + 19 * q * q)
-            c["sy"] = 0.87 + 0.05 * q
-            c["sx"] = 1.07 - 0.03 * q
-            B["armL"], B["armR"] = -6 - 10 * q, 6 + 10 * q
-            B["foreL"], B["foreR"] = -16 * q, 16 * q
+        elif tin < 0.90:         # topple: accelerating tip, arms flail
+            q = (tin - 0.30) / 0.60
+            c["rot"] = d * (-7 + 21 * q ** 2.2)
+            c["sy"] = 0.87 + 0.07 * q - 0.06 * _bump(q, 0.72, 1.0)
+            c["sx"] = 1.07 - 0.03 * q + 0.04 * _bump(q, 0.72, 1.0)
+            B["armL"], B["armR"] = -5, 5  # inside +-5/6 shirt limits
+            B["foreL"], B["foreR"] = -6 * q, 6 * q
             B["head"] = -6 + 10 * q
         elif tin < down:         # impact squash, then grounded settle
-            st = _settle(tin - 0.75, 1.0, 1.7, 2.0, phase=-1.2)
-            imp = _bump(tin, 0.75, 1.15)  # hit squash pulse
-            c["rot"] = d * (12 + 3 * st)
+            st = _settle(tin - 0.90, 1.0, 1.7, 2.0, phase=-1.2)
+            imp = _bump(tin, 0.90, 1.35)  # hit squash pulse
+            c["rot"] = d * (14 + 3 * st)
             c["sy"] = 0.92 - 0.10 * imp - 0.02 * st
             c["sx"] = 1.04 + 0.07 * imp
-            B["armL"], B["armR"] = -8 - 2 * st, 8 + 2 * st
-            B["foreL"], B["foreR"] = -10, 10
+            B["armL"], B["armR"] = -5, 5
+            B["foreL"], B["foreR"] = -6, 6
             B["legL"], B["legR"] = 0, 0  # hem-safe
             B["head"] = -12 + 6 * st
-            c["eyes"] = "closed" if tin > 1.0 else None
+            c["eyes"] = "closed" if tin > 1.15 else None
         else:                    # get up: push-up crouch -> stand
             q = _s((tin - down) / max(0.2, dur - down))
             push = _bump(q, 0.0, 0.55)  # crouch depth mid-rise
-            c["rot"] = d * 12 * (1 - q)
+            c["rot"] = d * 14 * (1 - q)
             c["sy"] = 0.92 + 0.08 * q - 0.10 * push
             c["sx"] = 1.04 - 0.04 * q + 0.05 * push
-            B["armL"], B["armR"] = -14 * (1 - q), 14 * (1 - q)
-            B["foreL"], B["foreR"] = -12 * (1 - q), 12 * (1 - q)
+            B["armL"], B["armR"] = -5 * (1 - q), 5 * (1 - q)
+            B["foreL"], B["foreR"] = -6 * (1 - q), 6 * (1 - q)
             B["head"] = -8 * (1 - q) + 4 * push
-        c["impact"] = 0.75
+        c["impact"] = 0.90
         c["hint"] = "shocked"
     elif name == "sleep":
         c["eyes"] = "closed"

@@ -744,10 +744,12 @@ class DeformActor:
             tin = t - float(seg["start"])
             down = float(seg.get("params", {}).get(
                 "duration", min(2.6, float(seg["end"]) - float(seg["start"]))))
-            # v40: fall drawing only from impact (0.55s, mid-topple
-            # squash beat) through push-up; before = standing
-            # anticipation/topple, after = sad standing get-up.
-            if 0.55 <= tin < down + 0.35:
+            # v40/v42: fall drawing only from late topple (0.80s,
+            # on the pre-impact squash beat; impact 0.90s) through
+            # push-up; before = standing anticipation/topple (300ms
+            # crouch + 600ms accelerating tip), after down+0.35 =
+            # sad standing rise (700ms get-up total in the pilot).
+            if 0.80 <= tin < down + 0.35:
                 for dk in ("fall", "shocked", "confused", "angry"):
                     if dk in self.drawings:
                         return dk, self.mirror, False

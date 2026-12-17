@@ -441,3 +441,43 @@ Fix:
   ignored with a warning.
 - Candidate: assets-library/candidates/mouth-kits/puchu-front (review.jpg).
   NOT in the rig library until Tanvir locks it.
+
+
+## 2026-12-17 v41 render (d1cb51b stone + lip-sync fixes)
+- Render InstaBox: Synfig 1441f, final 1280x720@24, 1440f, 60.0s,
+  20,160,845 bytes, md5 15d47bd7e46cbe6cd82db325c930fcf1
+  (md5-matched download). fc40 camera, silent audio track.
+- Ghost scan 1440f: 0 near-frozen, no dissolve mix frames.
+- Contact sheets stone 16-22 / fall / run / mouth closeups viewed:
+  stone flies in, held with grip, throw release rolls away, no
+  floating fingers; S2 mouths under nose, upper lip fixed, no mouth
+  on hand; fall grounded, run stride/gallop whole.
+- Tests: full suite exit 0. Audio OFF, not posted, not Gemini-sent.
+- Remaining: Arif thin/edge-on a few run frames; get-up swap hard
+  cut; separate-arm S4 layer not implemented.
+- 2026-12-17 Tanvir: next cartoon clip must use updated video skills (motion_skills timing/easing, impeccable anti-slop check, animated_short_episode_production) in pipeline, not just code updates.
+
+## 2026-12-17 v42 pilot (skills applied: motion/impeccable/animated_short)
+- Motion spec in make_v42.py header (ease-out entrances 240-400ms,
+  hero 500-800ms overshoot, stagger 60ms, primary+secondary+ambient,
+  restraint list in V42-AUDIT.md). Claims validated on v41 frames
+  first; v41 untouched as fallback.
+- Stone pop 16.5: was crop-edge entry ~390px/s at roof height.
+  Ease-out arc-in decelerating 547->205px/s, apex y350, ~8 partial
+  entry frames with shadow. Fall: 300ms anticipation + 600ms
+  accelerating topple, swap 39.80 squash beat, impact 39.9 overshoot
+  squash, 700ms push-up get-up 41.5-42.2 (throw/ball +0.2s).
+- Run: anticipation crouch 8.5 (Puchu +60ms), decelerate settle
+  11.7-12.0, cadence warp +-15%, bob amp +-18%. Tail clip 11.667:
+  Puchu travel 0.55->0.61 (+18px, box overlap 39->14px), back on hop.
+- Anti-slop audit V42-AUDIT.md P0-P3 on rendered frames: no chrome,
+  subject fill ok in cropped beats, wide beats sky-heavy (P1,
+  accepted), warm-on-warm contrast carried by outline/shadow (P2).
+- Render InstaBox (cleaned /data/deform): Synfig 1441f 8m29s, final
+  1280x720@24 1440f 60.0s 20,038,006B md5
+  7520ef4a1827c2e66479f9d4b84bfbca matched. Ghost scan 1440f:
+  0 near-frozen, min mix-ratio 0.217. Contact stone/run/fall/mouth
+  viewed. Tests 381 passed, 4 skipped. Audio OFF, not posted/pushed.
+- Remaining: Arif thin/edge-on few S5 frames; fall->sad swap still
+  hard cut (no in-between art); separate-arm S4 not implemented;
+  wide-beat sky + zoompan softness.
