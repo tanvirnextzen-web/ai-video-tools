@@ -481,7 +481,7 @@ def test_v40_fall_inbetweens_and_mouth_lead():
     from synfig import deform_motions
     ant = deform_motions.channels("fall", 0.1, 0.3, 3.0,
                                   {"dir": -1, "duration": 2.15})
-    imp = deform_motions.channels("fall", 0.3, 0.9, 3.0,
+    imp = deform_motions.channels("fall", 0.37, 1.12, 3.0,  # v42 impact 0.90s + squash pulse
                                   {"dir": -1, "duration": 2.15})
     up = deform_motions.channels("fall", 0.85, 2.55, 3.0,
                                  {"dir": -1, "duration": 2.15})
@@ -713,3 +713,72 @@ def test_v40_stone_beat_scene_clean():
     arif = spec["actors"][0]["segments"]
     assert any(g["motion"] == "throw" and 20.95 <= g["start"] <= 21.45
                for g in arif)
+
+
+# ---------------- v42 (motion_skills timing, stone/run/fall/tail) ----
+def test_v42_fall_hero_timing():
+    """300ms anticipation -> 600ms accelerating topple -> impact
+    overshoot squash at 0.90s; arm bones inside +-5/6 throughout."""
+    from synfig import deform_motions as dm
+    p = {"dir": -1, "duration": 2.5}
+    ant = dm.channels("fall", 0.1, 0.30, 3.2, p)
+    assert ant["sy"] < 0.90                    # crouch anticipation
+    rots = [abs(dm.channels("fall", t / 3.2, t, 3.2, p)["rot"])
+            for t in (0.45, 0.60, 0.75, 0.90)]
+    steps = [b - a for a, b in zip(rots, rots[1:])]
+    assert steps[0] < steps[1] < steps[2]      # accelerating topple
+    imp = dm.channels("fall", 0.35, 1.12, 3.2, p)
+    assert imp["sy"] < 0.88                    # impact squash pulse
+    up = dm.channels("fall", 0.9, 2.85, 3.2, p)   # push-up mid-rise
+    assert up["sy"] < 0.96 and abs(up["rot"]) < 14
+    for i in range(77):
+        c = dm.channels("fall", i / 76, i / 24, 3.2, p)
+        for bone, lim in (("armL", 5), ("armR", 5),
+                          ("foreL", 6), ("foreR", 6)):
+            assert abs(c["bones"].get(bone, 0)) <= lim + 1e-9
+
+
+def test_v42_run_cadence_and_bob_breathe():
+    """Stride rate and bob amplitude vary (no metronome run)."""
+    from synfig import deform_motions as dm
+    ph = [dm.channels("run", t / 2.9, t, 2.9,
+                      {"freq": 3.0, "phase": -1.634})["cycle_phase"]
+          for t in (i / 24 for i in range(70))]
+    rates = [b - a for a, b in zip(ph, ph[1:])]
+    assert max(rates) > 1.2 * min(rates)       # cadence breathes
+    lifts = [dm.channels("run", t / 2.9, t, 2.9, {"freq": 3.0})["dy"]
+             for t in (i / 24 for i in range(70))]
+    assert min(lifts) > -0.04                  # feet still plant
+
+
+def test_v42_scene_stone_run_fall_tail():
+    spec = json.loads((CARTOON / "episodes" / "pilot-synfig" /
+                       "pilot-v42.scene.json").read_text(encoding="utf-8"))
+    arif, puchu = spec["actors"]
+    seg = {(a["char"], s["motion"], s["start"]): s
+           for a in spec["actors"] for s in a["segments"]}
+    # run entry anticipation 300ms, Puchu staggered +60ms, settle out
+    assert seg[("arif", "crouch", 8.5)]["end"] == 8.8
+    assert seg[("puchu", "crouch", 8.56)]["end"] == 8.86
+    assert seg[("arif", "run", 8.8)]["end"] == 11.7
+    assert seg[("arif", "crouch", 11.7)]       # decelerate settle
+    assert seg[("puchu", "idle", 11.76)]["end"] == 12.0
+    # tail clip: Puchu leads +0.06 travel, eases back on the hop
+    assert seg[("puchu", "run", 8.86)]["dx_to"] == 0.61
+    assert seg[("puchu", "hop", 12.0)]["dx_from"] == 0.61
+    assert seg[("puchu", "hop", 12.0)]["dx_to"] == 0.55
+    # fall get-up: push-up 41.5 -> standing/throw 42.2 (700ms)
+    fall = seg[("arif", "fall", 39.0)]
+    assert fall["end"] == 42.2 and fall["params"]["duration"] == 2.5
+    assert seg[("arif", "throw", 42.2)]
+    # stone arc-in ease-out: offscreen start, decelerating keys,
+    # crop edge (x=256) crossed slowly enough for partial frames
+    stone = next(p for p in spec["props"] if p["desc"] == "stone")
+    path = [k for k in stone["path"] if k[0] <= 17.55]
+    assert path[0][1] + stone["w"] / 2 <= 0    # spawns offscreen
+    speeds = [(b[1] - a[1]) / (b[0] - a[0])
+              for a, b in zip(path, path[1:])]
+    assert speeds[0] > speeds[-1] * 2          # ease-out entry
+    cross = next(s for (a, b), s in zip(zip(path, path[1:]), speeds)
+                 if a[1] < 256 <= b[1])
+    assert cross < 360                         # ~8 partial frames
