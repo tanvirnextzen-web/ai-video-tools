@@ -1,0 +1,16 @@
+[
+  {
+    "file": "ep05-gaye-phu-v3.mp4",
+    "frames": 1296,
+    "moving_pct": 100.0,
+    "mean_abs_diff_avg": 7.384,
+    "mean_abs_diff_min": 0.828,
+    "changed_pct_avg": 14.99,
+    "changed_pct_min": 1.818,
+    "longest_near_frozen_frames": 0,
+    "longest_near_frozen_sec": 0.0,
+    "longest_near_frozen_ends_at_sec": 0.0,
+    "magenta_ghost_px_max_per_sampled_frame": 0,
+    "magenta_ghost_px_avg": 0.0
+  }
+]
