@@ -41,3 +41,4 @@ Character profile/model sheets must EXACTLY copy the format of Tanvir's supplied
 - 2026-12-17: Puchu S2 mouth kit LOCKED by Tanvir. Cutouts mouths/puchu-s2-*.png.
 - 2026-12-17: Arif S5 walk cycle 8-frame LOCKED by Tanvir; walk cycle wired in _cast (replaces code-made walk-opp in cycle).
 - 2026-12-17: Arif S4 rig parts sheet LOCKED by Tanvir. Sheet parts-s4/arif/arif-S4-sheet.png.
+- 2026-12-17 Puchu S5 locomotion + S4 rig parts LOCKED by Tanvir (Home Laptop Gemini, share-link import). S5 cutouts characters/puchu-walk-s5-1..4, puchu-run-s5-1..4, puchu-sit-s5, puchu-jump-s5; cycles wired. S4 sheet parts-s4/puchu/.

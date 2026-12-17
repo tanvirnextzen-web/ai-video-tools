@@ -53,6 +53,10 @@ const S1:React.FC=()=>{const f=useCurrentFrame();const{fps}=useVideoConfig();
    <div style={{fontSize:32,color:C.muted,marginTop:14}}>Every call. Bangla and mixed language.</div>
   </Card>
   <div style={{...rise(f,fps,55),marginTop:42,fontFamily:mono,fontSize:29,letterSpacing:3,color:C.muted}}>NO ONE PRESSES PLAY →</div>
+  <div style={{display:'flex',gap:24,marginTop:30,...rise(f,fps,70)}}>
+   <Card glow={C.rose} style={{flex:1,padding:'26px 30px'}}><div style={{fontFamily:mono,fontSize:22,letterSpacing:2,color:C.rose,fontWeight:700}}>OLD WAY</div><div style={{fontSize:35,fontWeight:800,color:C.text,marginTop:10}}>Sample and hope</div></Card>
+   <Card glow={C.emerald} style={{flex:1,padding:'26px 30px'}}><div style={{fontFamily:mono,fontSize:22,letterSpacing:2,color:C.emerald,fontWeight:700}}>NEW WAY</div><div style={{fontSize:35,fontWeight:800,color:C.text,marginTop:10}}>Score everything</div></Card>
+  </div>
  </AbsoluteFill>;};
 
 /* 2 Problem 210-420 */
@@ -69,6 +73,10 @@ const S2:React.FC=()=>{const f=useCurrentFrame();const{fps}=useVideoConfig();
    <Check text="CRM tool call fired late, unnoticed" color={C.amber} frame={f} fps={fps} delay={62}/>
    <Check text="Customer complained first" color={C.rose} frame={f} fps={fps} delay={79}/>
   </div>
+  <Card glow={C.rose} style={{marginTop:52,padding:'34px 40px',...rise(f,fps,105)}}>
+   <div style={{fontFamily:mono,fontSize:25,letterSpacing:3,color:C.rose,fontWeight:700}}>THE REAL COST</div>
+   <div style={{fontSize:40,color:C.text,fontWeight:600,marginTop:14,lineHeight:1.35}}>A complaint became our QA system. That is backwards.</div>
+  </Card>
  </AbsoluteFill>;};
 
 /* 3 Pipeline 420-750 */
@@ -104,10 +112,10 @@ const S4:React.FC=()=>{const f=useCurrentFrame();const{fps}=useVideoConfig();
       <div style={{height:16,borderRadius:8,width:`${w}%`,background:r.c,boxShadow:`0 0 14px ${r.c}66`}}/></div>
     </div>;})}
   </Card>
-  <div style={{display:'flex',gap:18,marginTop:40,justifyContent:'center',...rise(f,fps,130)}}>
+  <div style={{display:'flex',gap:18,marginTop:40,justifyContent:'center',...rise(f,fps,105)}}>
    <Pill color={C.emerald}>Score 90 · PASS</Pill><Pill color={C.rose}>Score 61 · HUMAN REVIEW</Pill>
   </div>
-  <div style={{...rise(f,fps,150),marginTop:38,fontSize:34,color:C.muted,textAlign:'center',lineHeight:1.4}}>A score without evidence is an opinion.<br/>Transcript stays beside every score.</div>
+  <div style={{...rise(f,fps,125),marginTop:38,fontSize:34,color:C.muted,textAlign:'center',lineHeight:1.4}}>A score without evidence is an opinion.<br/>Transcript stays beside every score.</div>
  </AbsoluteFill>;};
 
 /* 5 Decision + metrics 1020-1230 */
@@ -147,7 +155,11 @@ const S6:React.FC=()=>{const f=useCurrentFrame();const{fps}=useVideoConfig();
    <div style={{display:'flex',gap:16,marginTop:28}}><Pill color={C.rose}>Two tickets</Pill><Pill color={C.emerald}>Idempotency fix</Pill></div>
    <div style={{fontSize:34,color:C.muted,marginTop:28,lineHeight:1.4}}>One caller. Two tickets. The fix that killed it.</div>
   </Card>
-  <div style={{...rise(f,fps,44),marginTop:52,textAlign:'center'}}><Pill color={C.amber} style={{fontSize:38,padding:'20px 44px'}}>Follow for Part 3 →</Pill></div>
+  <Card glow={C.emerald} style={{marginTop:36,padding:'32px 40px',...rise(f,fps,34)}}>
+   <div style={{fontFamily:mono,fontSize:26,letterSpacing:4,color:C.emerald,fontWeight:700}}>TODAY'S RULE</div>
+   <div style={{fontSize:39,color:C.text,fontWeight:600,marginTop:14,lineHeight:1.35}}>Sample tiny. Score at scale. Humans review flags.</div>
+  </Card>
+  <div style={{...rise(f,fps,52),marginTop:48,textAlign:'center'}}><Pill color={C.amber} style={{fontSize:38,padding:'20px 44px'}}>Follow for Part 3 →</Pill></div>
   <div style={{...rise(f,fps,62),marginTop:48,fontFamily:mono,fontSize:28,letterSpacing:3,color:C.muted,textAlign:'center'}}>PRODUCTION VOICE AI · BANGLA FIRST</div>
  </AbsoluteFill>;};
 
