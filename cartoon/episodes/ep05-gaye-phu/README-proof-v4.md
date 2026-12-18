@@ -1,0 +1,2 @@
+# Proof 8s v4 — FINAL fix iteration (Gemini v3 66/100 flaws)
+Arif strong reaction (lean-in, anticipation crouch, jump recoil/track, mango eye-dart, laugh bounce, breathing up), mango stem snaps (stub+leaf burst, source gone, rest settle visible), jump eased arc + landing squash secondary bounce, head/ear/tail shear lag, eyelid blink motion (fade+scale, not swap), anchored calm grass tufts, mouth 36% face + feathered skin-integrated edge. Test ALL PASS, 192f frozen 0.
