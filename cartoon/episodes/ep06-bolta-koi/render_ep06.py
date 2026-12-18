@@ -184,7 +184,7 @@ def main():
     d.text(((W-tw)/2,78),txt,font=f,fill=(84,40,8))
     th.save(OUT/"thumbnail.png")
     (OUT/"prop-state.json").write_text(json.dumps(
-        {"table":PROP_TABLE,"frames":FRAME_PROPS[::24]},ensure_ascii=False,indent=1))
+        {"table":PROP_TABLE,"frames":FRAME_PROPS},ensure_ascii=False,indent=1))
     print("done",n)
 
 if __name__=="__main__": main()
