@@ -1,0 +1,1625 @@
+{
+ "table": [
+  [
+   "hook",
+   0,
+   5,
+   "ball bounces -> into basket (audience sees)",
+   "basket ground",
+   "leaf plant",
+   "fan off"
+  ],
+  [
+   "want",
+   5,
+   9,
+   "ball inside basket",
+   "ground",
+   "plant",
+   "off"
+  ],
+  [
+   "search1-leaf",
+   9,
+   17,
+   "ball inside basket",
+   "ground",
+   "lifted, nothing",
+   "off"
+  ],
+  [
+   "search2-fan",
+   17,
+   25,
+   "ball inside basket",
+   "ground",
+   "plant",
+   "behind checked"
+  ],
+  [
+   "search3-tree",
+   25,
+   32,
+   "ball inside basket",
+   "ground",
+   "plant",
+   "off"
+  ],
+  [
+   "reveal",
+   32,
+   42,
+   "basket tips, ball rolls out",
+   "tipped->upright",
+   "plant",
+   "off"
+  ],
+  [
+   "tag",
+   42,
+   49,
+   "ball caught by Puchu",
+   "ground",
+   "plant",
+   "off"
+  ],
+  [
+   "outro",
+   49,
+   52,
+   "end card",
+   "-",
+   "-",
+   "-"
+  ]
+ ],
+ "frames": [
+  {
+   "t": 0.0,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 0.25,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 0.5,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 0.75,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 1.0,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 1.25,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 1.5,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 1.75,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 2.0,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 2.25,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 2.5,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 2.75,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 3.0,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 3.25,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 3.5,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 3.75,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 4.0,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 4.25,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 4.5,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 4.75,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 5.0,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 5.25,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 5.5,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 5.75,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 6.0,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 6.25,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 6.5,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 6.75,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 7.0,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 7.25,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 7.5,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 7.75,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 8.0,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 8.25,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 8.5,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 8.75,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 9.0,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 9.25,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 9.5,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 9.75,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 10.0,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 10.25,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 10.5,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 10.75,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 11.0,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 11.25,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 11.5,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 11.75,
+   "prop": "leaf",
+   "state": "lifted",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 12.0,
+   "prop": "leaf",
+   "state": "lifted",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 12.25,
+   "prop": "leaf",
+   "state": "lifted",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 12.5,
+   "prop": "leaf",
+   "state": "lifted",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 12.75,
+   "prop": "leaf",
+   "state": "lifted",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 13.0,
+   "prop": "leaf",
+   "state": "lifted",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 13.25,
+   "prop": "leaf",
+   "state": "lifted",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 13.5,
+   "prop": "leaf",
+   "state": "lifted",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 13.75,
+   "prop": "leaf",
+   "state": "lifted",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 14.0,
+   "prop": "leaf",
+   "state": "lifted",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 14.25,
+   "prop": "leaf",
+   "state": "lifted",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 14.5,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 14.75,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 15.0,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 15.25,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 15.5,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 15.75,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 16.0,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 16.25,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 16.5,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 16.75,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 17.0,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 17.25,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 17.5,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 17.75,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 18.0,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 18.25,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 18.5,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 18.75,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 19.0,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 19.25,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 19.5,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 19.75,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 20.0,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 20.25,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 20.5,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 20.75,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 21.0,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 21.25,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 21.5,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 21.75,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 22.0,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 22.25,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 22.5,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 22.75,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 23.0,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 23.25,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 23.5,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 23.75,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 24.0,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 24.25,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 24.5,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 24.75,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 25.0,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 25.25,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 25.5,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 25.75,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 26.0,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 26.25,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 26.5,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 26.75,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 27.0,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 27.25,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 27.5,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 27.75,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 28.0,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 28.25,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 28.5,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 28.75,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 29.0,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 29.25,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 29.5,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 29.75,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 30.0,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 30.25,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 30.5,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 30.75,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 31.0,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 31.25,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 31.5,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 31.75,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 32.0,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 32.25,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 32.5,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 32.75,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 33.0,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 33.25,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 33.5,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 33.75,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 34.0,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 34.25,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 34.5,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 34.75,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 35.0,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 35.25,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 35.5,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 35.75,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 36.0,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 36.25,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 36.5,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 36.75,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 37.0,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 37.25,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 37.5,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 37.75,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 38.0,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 38.25,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 38.5,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 38.75,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 39.0,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 39.25,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 39.5,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 39.75,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 40.0,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 40.25,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 40.5,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 40.75,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 41.0,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 41.25,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 41.5,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 41.75,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 42.0,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 42.208,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 42.375,
+   "prop": "ball",
+   "state": "held",
+   "x": 300,
+   "y": 733.8
+  },
+  {
+   "t": 42.583,
+   "prop": "ball",
+   "state": "held",
+   "x": 300,
+   "y": 740.1
+  },
+  {
+   "t": 42.792,
+   "prop": "fan",
+   "state": "off",
+   "x": 140,
+   "y": 800
+  },
+  {
+   "t": 43.0,
+   "prop": "basket",
+   "state": "ground",
+   "x": 500,
+   "y": 1035
+  },
+  {
+   "t": 43.208,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 43.375,
+   "prop": "ball",
+   "state": "held",
+   "x": 300,
+   "y": 729.8
+  },
+  {
+   "t": 43.583,
+   "prop": "ball",
+   "state": "held",
+   "x": 300,
+   "y": 727.0
+  },
+  {
+   "t": 43.792,
+   "prop": "fan",
+   "state": "off",
+   "x": 140,
+   "y": 800
+  },
+  {
+   "t": 44.0,
+   "prop": "basket",
+   "state": "ground",
+   "x": 500,
+   "y": 1035
+  },
+  {
+   "t": 44.208,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 44.375,
+   "prop": "ball",
+   "state": "held",
+   "x": 300,
+   "y": 743.0
+  },
+  {
+   "t": 44.583,
+   "prop": "ball",
+   "state": "held",
+   "x": 300,
+   "y": 740.4
+  },
+  {
+   "t": 44.792,
+   "prop": "fan",
+   "state": "off",
+   "x": 140,
+   "y": 800
+  },
+  {
+   "t": 45.0,
+   "prop": "basket",
+   "state": "ground",
+   "x": 500,
+   "y": 1035
+  },
+  {
+   "t": 45.208,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 45.375,
+   "prop": "ball",
+   "state": "held",
+   "x": 300,
+   "y": 729.8
+  },
+  {
+   "t": 45.583,
+   "prop": "ball",
+   "state": "held",
+   "x": 300,
+   "y": 736.0
+  },
+  {
+   "t": 45.792,
+   "prop": "fan",
+   "state": "off",
+   "x": 140,
+   "y": 800
+  },
+  {
+   "t": 46.0,
+   "prop": "basket",
+   "state": "ground",
+   "x": 500,
+   "y": 1035
+  },
+  {
+   "t": 46.208,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 46.375,
+   "prop": "ball",
+   "state": "held",
+   "x": 300,
+   "y": 733.8
+  },
+  {
+   "t": 46.583,
+   "prop": "ball",
+   "state": "held",
+   "x": 300,
+   "y": 728.4
+  },
+  {
+   "t": 46.792,
+   "prop": "fan",
+   "state": "off",
+   "x": 140,
+   "y": 800
+  },
+  {
+   "t": 47.0,
+   "prop": "basket",
+   "state": "ground",
+   "x": 500,
+   "y": 1035
+  },
+  {
+   "t": 47.208,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 47.375,
+   "prop": "ball",
+   "state": "held",
+   "x": 300,
+   "y": 741.8
+  },
+  {
+   "t": 47.583,
+   "prop": "ball",
+   "state": "held",
+   "x": 300,
+   "y": 742.7
+  },
+  {
+   "t": 47.792,
+   "prop": "fan",
+   "state": "off",
+   "x": 140,
+   "y": 800
+  },
+  {
+   "t": 48.0,
+   "prop": "basket",
+   "state": "ground",
+   "x": 500,
+   "y": 1035
+  },
+  {
+   "t": 48.208,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 48.375,
+   "prop": "ball",
+   "state": "held",
+   "x": 300,
+   "y": 727.3
+  },
+  {
+   "t": 48.583,
+   "prop": "ball",
+   "state": "held",
+   "x": 300,
+   "y": 731.6
+  },
+  {
+   "t": 48.792,
+   "prop": "fan",
+   "state": "off",
+   "x": 140,
+   "y": 800
+  },
+  {
+   "t": 48.9,
+   "prop": "basket",
+   "state": "ground",
+   "x": 500,
+   "y": 1035
+  },
+  {
+   "t": 48.9,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 48.9,
+   "prop": "ball",
+   "state": "held",
+   "x": 300,
+   "y": 740.9
+  },
+  {
+   "t": 48.9,
+   "prop": "ball",
+   "state": "held",
+   "x": 300,
+   "y": 740.9
+  },
+  {
+   "t": 48.9,
+   "prop": "fan",
+   "state": "off",
+   "x": 140,
+   "y": 800
+  },
+  {
+   "t": 48.9,
+   "prop": "basket",
+   "state": "ground",
+   "x": 500,
+   "y": 1035
+  },
+  {
+   "t": 48.9,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 48.9,
+   "prop": "ball",
+   "state": "held",
+   "x": 300,
+   "y": 740.9
+  },
+  {
+   "t": 48.9,
+   "prop": "ball",
+   "state": "held",
+   "x": 300,
+   "y": 740.9
+  },
+  {
+   "t": 48.9,
+   "prop": "fan",
+   "state": "off",
+   "x": 140,
+   "y": 800
+  },
+  {
+   "t": 48.9,
+   "prop": "basket",
+   "state": "ground",
+   "x": 500,
+   "y": 1035
+  },
+  {
+   "t": 48.9,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 48.9,
+   "prop": "ball",
+   "state": "held",
+   "x": 300,
+   "y": 740.9
+  },
+  {
+   "t": 48.9,
+   "prop": "ball",
+   "state": "held",
+   "x": 300,
+   "y": 740.9
+  },
+  {
+   "t": 48.9,
+   "prop": "fan",
+   "state": "off",
+   "x": 140,
+   "y": 800
+  },
+  {
+   "t": 1,
+   "prop": "basket",
+   "state": "ground",
+   "x": 500,
+   "y": 1035
+  },
+  {
+   "t": 24,
+   "prop": "basket",
+   "state": "ground",
+   "x": 500,
+   "y": 1035
+  },
+  {
+   "t": 48.9,
+   "prop": "ball",
+   "state": "held",
+   "x": 300,
+   "y": 740.9
+  }
+ ]
+}
