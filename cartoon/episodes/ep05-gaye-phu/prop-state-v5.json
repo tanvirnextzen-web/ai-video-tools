@@ -1,0 +1,3805 @@
+{
+ "table": [
+  [
+   "hook",
+   0,
+   3,
+   "M1+M2+M3 hanging",
+   "off, locked set",
+   "ground",
+   "ground rest",
+   "plant"
+  ],
+  [
+   "want",
+   3,
+   14,
+   "M1+M2+M3 hanging",
+   "off",
+   "ground",
+   "ground rest",
+   "plant"
+  ],
+  [
+   "try1-handfan",
+   14,
+   22,
+   "M1+M2+M3 hanging",
+   "off",
+   "ground",
+   "held->dropped 16.5",
+   "plant"
+  ],
+  [
+   "try2-tablefan",
+   22,
+   32,
+   "M1+M2+M3 hanging",
+   "on 22.6+",
+   "ground->hat 26.6",
+   "ground rest",
+   "plant"
+  ],
+  [
+   "try3-leaf",
+   32,
+   44,
+   "hanging->fall 38.9/39.45/40.0->ground rest->M1 pickup 43.5",
+   "on till 40, then off",
+   "ground",
+   "ground rest",
+   "lift->sail->branch"
+  ],
+  [
+   "tag",
+   44,
+   51.5,
+   "M1 held, M2+M3 ground rest",
+   "off",
+   "ground",
+   "ground rest",
+   "branch"
+  ],
+  [
+   "outro",
+   51.5,
+   54,
+   "end card (no props)",
+   "-",
+   "-",
+   "-",
+   "-"
+  ]
+ ],
+ "samples": [
+  {
+   "t": 0.0,
+   "props": [
+    {
+     "t": 0.0,
+     "prop": "leaf",
+     "state": "plant",
+     "x": 640.0,
+     "y": 700.0,
+     "scale": 0.72
+    },
+    {
+     "t": 0.0,
+     "prop": "basket",
+     "state": "ground",
+     "x": 492.0,
+     "y": 1035.0,
+     "scale": 192.0
+    },
+    {
+     "t": 0.0,
+     "prop": "fan",
+     "state": "off",
+     "x": 140.0,
+     "y": 800.0,
+     "scale": 1.0
+    },
+    {
+     "t": 0.0,
+     "prop": "hand_fan",
+     "state": "ground",
+     "x": 282.0,
+     "y": 1005.0,
+     "scale": 1.0
+    },
+    {
+     "t": 0.0,
+     "prop": "M1",
+     "state": "hanging",
+     "x": 478.0,
+     "y": 436.0,
+     "scale": 46.0
+    },
+    {
+     "t": 0.0,
+     "prop": "M2",
+     "state": "hanging",
+     "x": 257.1,
+     "y": 432.2,
+     "scale": 34.0
+    },
+    {
+     "t": 0.0,
+     "prop": "M3",
+     "state": "hanging",
+     "x": 616.9,
+     "y": 405.7,
+     "scale": 32.0
+    }
+   ]
+  },
+  {
+   "t": 1.0,
+   "props": [
+    {
+     "t": 1.0,
+     "prop": "leaf",
+     "state": "plant",
+     "x": 640.0,
+     "y": 700.0,
+     "scale": 0.72
+    },
+    {
+     "t": 1.0,
+     "prop": "basket",
+     "state": "ground",
+     "x": 492.0,
+     "y": 1035.0,
+     "scale": 192.0
+    },
+    {
+     "t": 1.0,
+     "prop": "fan",
+     "state": "off",
+     "x": 140.0,
+     "y": 800.0,
+     "scale": 1.0
+    },
+    {
+     "t": 1.0,
+     "prop": "hand_fan",
+     "state": "ground",
+     "x": 282.0,
+     "y": 1005.0,
+     "scale": 1.0
+    },
+    {
+     "t": 1.0,
+     "prop": "M1",
+     "state": "hanging",
+     "x": 484.8,
+     "y": 435.4,
+     "scale": 46.0
+    },
+    {
+     "t": 1.0,
+     "prop": "M2",
+     "state": "hanging",
+     "x": 244.8,
+     "y": 433.6,
+     "scale": 34.0
+    },
+    {
+     "t": 1.0,
+     "prop": "M3",
+     "state": "hanging",
+     "x": 607.0,
+     "y": 404.4,
+     "scale": 32.0
+    }
+   ]
+  },
+  {
+   "t": 2.0,
+   "props": [
+    {
+     "t": 2.0,
+     "prop": "leaf",
+     "state": "plant",
+     "x": 640.0,
+     "y": 700.0,
+     "scale": 0.72
+    },
+    {
+     "t": 2.0,
+     "prop": "basket",
+     "state": "ground",
+     "x": 492.0,
+     "y": 1035.0,
+     "scale": 192.0
+    },
+    {
+     "t": 2.0,
+     "prop": "fan",
+     "state": "off",
+     "x": 140.0,
+     "y": 800.0,
+     "scale": 1.0
+    },
+    {
+     "t": 2.0,
+     "prop": "hand_fan",
+     "state": "ground",
+     "x": 282.0,
+     "y": 1005.0,
+     "scale": 1.0
+    },
+    {
+     "t": 2.0,
+     "prop": "M1",
+     "state": "hanging",
+     "x": 468.0,
+     "y": 433.9,
+     "scale": 46.0
+    },
+    {
+     "t": 2.0,
+     "prop": "M2",
+     "state": "hanging",
+     "x": 252.5,
+     "y": 434.0,
+     "scale": 34.0
+    },
+    {
+     "t": 2.0,
+     "prop": "M3",
+     "state": "hanging",
+     "x": 617.1,
+     "y": 406.4,
+     "scale": 32.0
+    }
+   ]
+  },
+  {
+   "t": 3.0,
+   "props": [
+    {
+     "t": 3.0,
+     "prop": "leaf",
+     "state": "plant",
+     "x": 640.0,
+     "y": 700.0,
+     "scale": 0.72
+    },
+    {
+     "t": 3.0,
+     "prop": "basket",
+     "state": "ground",
+     "x": 492.0,
+     "y": 1035.0,
+     "scale": 192.0
+    },
+    {
+     "t": 3.0,
+     "prop": "fan",
+     "state": "off",
+     "x": 140.0,
+     "y": 800.0,
+     "scale": 1.0
+    },
+    {
+     "t": 3.0,
+     "prop": "hand_fan",
+     "state": "ground",
+     "x": 282.0,
+     "y": 1005.0,
+     "scale": 1.0
+    },
+    {
+     "t": 3.0,
+     "prop": "M1",
+     "state": "hanging",
+     "x": 597.9,
+     "y": 356.2,
+     "scale": 42.0
+    },
+    {
+     "t": 3.0,
+     "prop": "M2",
+     "state": "hanging",
+     "x": 498.6,
+     "y": 337.2,
+     "scale": 34.0
+    },
+    {
+     "t": 3.0,
+     "prop": "M3",
+     "state": "hanging",
+     "x": 650.7,
+     "y": 391.7,
+     "scale": 30.0
+    }
+   ]
+  },
+  {
+   "t": 4.0,
+   "props": [
+    {
+     "t": 4.0,
+     "prop": "leaf",
+     "state": "plant",
+     "x": 640.0,
+     "y": 700.0,
+     "scale": 0.72
+    },
+    {
+     "t": 4.0,
+     "prop": "basket",
+     "state": "ground",
+     "x": 492.0,
+     "y": 1035.0,
+     "scale": 192.0
+    },
+    {
+     "t": 4.0,
+     "prop": "fan",
+     "state": "off",
+     "x": 140.0,
+     "y": 800.0,
+     "scale": 1.0
+    },
+    {
+     "t": 4.0,
+     "prop": "hand_fan",
+     "state": "ground",
+     "x": 282.0,
+     "y": 1005.0,
+     "scale": 1.0
+    },
+    {
+     "t": 4.0,
+     "prop": "M1",
+     "state": "hanging",
+     "x": 588.3,
+     "y": 358.2,
+     "scale": 42.0
+    },
+    {
+     "t": 4.0,
+     "prop": "M2",
+     "state": "hanging",
+     "x": 494.4,
+     "y": 335.6,
+     "scale": 34.0
+    },
+    {
+     "t": 4.0,
+     "prop": "M3",
+     "state": "hanging",
+     "x": 661.4,
+     "y": 391.9,
+     "scale": 30.0
+    }
+   ]
+  },
+  {
+   "t": 5.0,
+   "props": [
+    {
+     "t": 5.0,
+     "prop": "leaf",
+     "state": "plant",
+     "x": 640.0,
+     "y": 700.0,
+     "scale": 0.72
+    },
+    {
+     "t": 5.0,
+     "prop": "basket",
+     "state": "ground",
+     "x": 492.0,
+     "y": 1035.0,
+     "scale": 192.0
+    },
+    {
+     "t": 5.0,
+     "prop": "fan",
+     "state": "off",
+     "x": 140.0,
+     "y": 800.0,
+     "scale": 1.0
+    },
+    {
+     "t": 5.0,
+     "prop": "hand_fan",
+     "state": "ground",
+     "x": 282.0,
+     "y": 1005.0,
+     "scale": 1.0
+    },
+    {
+     "t": 5.0,
+     "prop": "M1",
+     "state": "hanging",
+     "x": 584.6,
+     "y": 359.6,
+     "scale": 42.0
+    },
+    {
+     "t": 5.0,
+     "prop": "M2",
+     "state": "hanging",
+     "x": 504.1,
+     "y": 334.5,
+     "scale": 34.0
+    },
+    {
+     "t": 5.0,
+     "prop": "M3",
+     "state": "hanging",
+     "x": 650.5,
+     "y": 391.0,
+     "scale": 30.0
+    }
+   ]
+  },
+  {
+   "t": 6.0,
+   "props": [
+    {
+     "t": 6.0,
+     "prop": "leaf",
+     "state": "plant",
+     "x": 640.0,
+     "y": 700.0,
+     "scale": 0.72
+    },
+    {
+     "t": 6.0,
+     "prop": "basket",
+     "state": "ground",
+     "x": 492.0,
+     "y": 1035.0,
+     "scale": 192.0
+    },
+    {
+     "t": 6.0,
+     "prop": "fan",
+     "state": "off",
+     "x": 140.0,
+     "y": 800.0,
+     "scale": 1.0
+    },
+    {
+     "t": 6.0,
+     "prop": "hand_fan",
+     "state": "ground",
+     "x": 282.0,
+     "y": 1005.0,
+     "scale": 1.0
+    },
+    {
+     "t": 6.0,
+     "prop": "M1",
+     "state": "hanging",
+     "x": 599.7,
+     "y": 360.0,
+     "scale": 42.0
+    },
+    {
+     "t": 6.0,
+     "prop": "M2",
+     "state": "hanging",
+     "x": 490.4,
+     "y": 336.5,
+     "scale": 34.0
+    },
+    {
+     "t": 6.0,
+     "prop": "M3",
+     "state": "hanging",
+     "x": 661.6,
+     "y": 389.3,
+     "scale": 30.0
+    }
+   ]
+  },
+  {
+   "t": 7.0,
+   "props": [
+    {
+     "t": 7.0,
+     "prop": "leaf",
+     "state": "plant",
+     "x": 640.0,
+     "y": 700.0,
+     "scale": 0.72
+    },
+    {
+     "t": 7.0,
+     "prop": "basket",
+     "state": "ground",
+     "x": 492.0,
+     "y": 1035.0,
+     "scale": 192.0
+    },
+    {
+     "t": 7.0,
+     "prop": "fan",
+     "state": "off",
+     "x": 140.0,
+     "y": 800.0,
+     "scale": 1.0
+    },
+    {
+     "t": 7.0,
+     "prop": "hand_fan",
+     "state": "ground",
+     "x": 282.0,
+     "y": 1005.0,
+     "scale": 1.0
+    },
+    {
+     "t": 7.0,
+     "prop": "M1",
+     "state": "hanging",
+     "x": 581.1,
+     "y": 359.2,
+     "scale": 42.0
+    },
+    {
+     "t": 7.0,
+     "prop": "M2",
+     "state": "hanging",
+     "x": 506.0,
+     "y": 337.8,
+     "scale": 34.0
+    },
+    {
+     "t": 7.0,
+     "prop": "M3",
+     "state": "hanging",
+     "x": 650.3,
+     "y": 388.9,
+     "scale": 30.0
+    }
+   ]
+  },
+  {
+   "t": 8.0,
+   "props": [
+    {
+     "t": 8.0,
+     "prop": "leaf",
+     "state": "plant",
+     "x": 640.0,
+     "y": 700.0,
+     "scale": 0.72
+    },
+    {
+     "t": 8.0,
+     "prop": "basket",
+     "state": "ground",
+     "x": 492.0,
+     "y": 1035.0,
+     "scale": 192.0
+    },
+    {
+     "t": 8.0,
+     "prop": "fan",
+     "state": "off",
+     "x": 140.0,
+     "y": 800.0,
+     "scale": 1.0
+    },
+    {
+     "t": 8.0,
+     "prop": "hand_fan",
+     "state": "ground",
+     "x": 282.0,
+     "y": 1005.0,
+     "scale": 1.0
+    },
+    {
+     "t": 8.0,
+     "prop": "M1",
+     "state": "hanging",
+     "x": 593.4,
+     "y": 357.5,
+     "scale": 42.0
+    },
+    {
+     "t": 8.0,
+     "prop": "M2",
+     "state": "hanging",
+     "x": 490.8,
+     "y": 337.9,
+     "scale": 34.0
+    },
+    {
+     "t": 8.0,
+     "prop": "M3",
+     "state": "hanging",
+     "x": 661.7,
+     "y": 390.8,
+     "scale": 30.0
+    }
+   ]
+  },
+  {
+   "t": 9.0,
+   "props": [
+    {
+     "t": 9.0,
+     "prop": "leaf",
+     "state": "plant",
+     "x": 640.0,
+     "y": 700.0,
+     "scale": 0.72
+    },
+    {
+     "t": 9.0,
+     "prop": "basket",
+     "state": "ground",
+     "x": 492.0,
+     "y": 1035.0,
+     "scale": 192.0
+    },
+    {
+     "t": 9.0,
+     "prop": "fan",
+     "state": "off",
+     "x": 140.0,
+     "y": 800.0,
+     "scale": 1.0
+    },
+    {
+     "t": 9.0,
+     "prop": "hand_fan",
+     "state": "ground",
+     "x": 282.0,
+     "y": 1005.0,
+     "scale": 1.0
+    },
+    {
+     "t": 9.0,
+     "prop": "M1",
+     "state": "hanging",
+     "x": 593.8,
+     "y": 356.6,
+     "scale": 42.0
+    },
+    {
+     "t": 9.0,
+     "prop": "M2",
+     "state": "hanging",
+     "x": 503.3,
+     "y": 337.0,
+     "scale": 34.0
+    },
+    {
+     "t": 9.0,
+     "prop": "M3",
+     "state": "hanging",
+     "x": 650.2,
+     "y": 391.9,
+     "scale": 30.0
+    }
+   ]
+  },
+  {
+   "t": 10.0,
+   "props": [
+    {
+     "t": 10.0,
+     "prop": "leaf",
+     "state": "plant",
+     "x": 640.0,
+     "y": 700.0,
+     "scale": 0.72
+    },
+    {
+     "t": 10.0,
+     "prop": "basket",
+     "state": "ground",
+     "x": 492.0,
+     "y": 1035.0,
+     "scale": 192.0
+    },
+    {
+     "t": 10.0,
+     "prop": "fan",
+     "state": "off",
+     "x": 140.0,
+     "y": 800.0,
+     "scale": 1.0
+    },
+    {
+     "t": 10.0,
+     "prop": "hand_fan",
+     "state": "ground",
+     "x": 282.0,
+     "y": 1005.0,
+     "scale": 1.0
+    },
+    {
+     "t": 10.0,
+     "prop": "M1",
+     "state": "hanging",
+     "x": 580.9,
+     "y": 358.6,
+     "scale": 42.0
+    },
+    {
+     "t": 10.0,
+     "prop": "M2",
+     "state": "hanging",
+     "x": 495.4,
+     "y": 335.2,
+     "scale": 34.0
+    },
+    {
+     "t": 10.0,
+     "prop": "M3",
+     "state": "hanging",
+     "x": 661.9,
+     "y": 391.9,
+     "scale": 30.0
+    }
+   ]
+  },
+  {
+   "t": 11.0,
+   "props": [
+    {
+     "t": 11.0,
+     "prop": "leaf",
+     "state": "plant",
+     "x": 640.0,
+     "y": 700.0,
+     "scale": 0.72
+    },
+    {
+     "t": 11.0,
+     "prop": "basket",
+     "state": "ground",
+     "x": 492.0,
+     "y": 1035.0,
+     "scale": 192.0
+    },
+    {
+     "t": 11.0,
+     "prop": "fan",
+     "state": "off",
+     "x": 140.0,
+     "y": 800.0,
+     "scale": 1.0
+    },
+    {
+     "t": 11.0,
+     "prop": "hand_fan",
+     "state": "ground",
+     "x": 282.0,
+     "y": 1005.0,
+     "scale": 1.0
+    },
+    {
+     "t": 11.0,
+     "prop": "M1",
+     "state": "hanging",
+     "x": 599.5,
+     "y": 359.8,
+     "scale": 42.0
+    },
+    {
+     "t": 11.0,
+     "prop": "M2",
+     "state": "hanging",
+     "x": 497.5,
+     "y": 335.0,
+     "scale": 34.0
+    },
+    {
+     "t": 11.0,
+     "prop": "M3",
+     "state": "hanging",
+     "x": 650.1,
+     "y": 390.7,
+     "scale": 30.0
+    }
+   ]
+  },
+  {
+   "t": 12.0,
+   "props": [
+    {
+     "t": 12.0,
+     "prop": "leaf",
+     "state": "plant",
+     "x": 640.0,
+     "y": 700.0,
+     "scale": 0.72
+    },
+    {
+     "t": 12.0,
+     "prop": "basket",
+     "state": "ground",
+     "x": 492.0,
+     "y": 1035.0,
+     "scale": 192.0
+    },
+    {
+     "t": 12.0,
+     "prop": "fan",
+     "state": "off",
+     "x": 140.0,
+     "y": 800.0,
+     "scale": 1.0
+    },
+    {
+     "t": 12.0,
+     "prop": "hand_fan",
+     "state": "ground",
+     "x": 282.0,
+     "y": 1005.0,
+     "scale": 1.0
+    },
+    {
+     "t": 12.0,
+     "prop": "M1",
+     "state": "hanging",
+     "x": 585.0,
+     "y": 359.9,
+     "scale": 42.0
+    },
+    {
+     "t": 12.0,
+     "prop": "M2",
+     "state": "hanging",
+     "x": 501.5,
+     "y": 336.8,
+     "scale": 34.0
+    },
+    {
+     "t": 12.0,
+     "prop": "M3",
+     "state": "hanging",
+     "x": 661.9,
+     "y": 388.8,
+     "scale": 30.0
+    }
+   ]
+  },
+  {
+   "t": 13.0,
+   "props": [
+    {
+     "t": 13.0,
+     "prop": "leaf",
+     "state": "plant",
+     "x": 640.0,
+     "y": 700.0,
+     "scale": 0.72
+    },
+    {
+     "t": 13.0,
+     "prop": "basket",
+     "state": "ground",
+     "x": 492.0,
+     "y": 1035.0,
+     "scale": 192.0
+    },
+    {
+     "t": 13.0,
+     "prop": "fan",
+     "state": "off",
+     "x": 140.0,
+     "y": 800.0,
+     "scale": 1.0
+    },
+    {
+     "t": 13.0,
+     "prop": "hand_fan",
+     "state": "ground",
+     "x": 282.0,
+     "y": 1005.0,
+     "scale": 1.0
+    },
+    {
+     "t": 13.0,
+     "prop": "M1",
+     "state": "hanging",
+     "x": 587.9,
+     "y": 358.9,
+     "scale": 42.0
+    },
+    {
+     "t": 13.0,
+     "prop": "M2",
+     "state": "hanging",
+     "x": 492.0,
+     "y": 337.9,
+     "scale": 34.0
+    },
+    {
+     "t": 13.0,
+     "prop": "M3",
+     "state": "hanging",
+     "x": 650.0,
+     "y": 389.3,
+     "scale": 30.0
+    }
+   ]
+  },
+  {
+   "t": 14.0,
+   "props": [
+    {
+     "t": 14.0,
+     "prop": "leaf",
+     "state": "plant",
+     "x": 640.0,
+     "y": 700.0,
+     "scale": 0.72
+    },
+    {
+     "t": 14.0,
+     "prop": "basket",
+     "state": "ground",
+     "x": 492.0,
+     "y": 1035.0,
+     "scale": 192.0
+    },
+    {
+     "t": 14.0,
+     "prop": "fan",
+     "state": "off",
+     "x": 140.0,
+     "y": 800.0,
+     "scale": 1.0
+    },
+    {
+     "t": 14.0,
+     "prop": "M1",
+     "state": "hanging",
+     "x": 608.2,
+     "y": 347.1,
+     "scale": 40.0
+    },
+    {
+     "t": 14.0,
+     "prop": "M2",
+     "state": "hanging",
+     "x": 519.6,
+     "y": 329.8,
+     "scale": 34.0
+    },
+    {
+     "t": 14.0,
+     "prop": "M3",
+     "state": "hanging",
+     "x": 664.0,
+     "y": 385.1,
+     "scale": 30.0
+    },
+    {
+     "t": 14.0,
+     "prop": "hand_fan",
+     "state": "ground",
+     "x": 282.0,
+     "y": 1005.0,
+     "scale": 1.0
+    }
+   ]
+  },
+  {
+   "t": 15.0,
+   "props": [
+    {
+     "t": 15.0,
+     "prop": "leaf",
+     "state": "plant",
+     "x": 640.0,
+     "y": 700.0,
+     "scale": 0.72
+    },
+    {
+     "t": 15.0,
+     "prop": "basket",
+     "state": "ground",
+     "x": 492.0,
+     "y": 1035.0,
+     "scale": 192.0
+    },
+    {
+     "t": 15.0,
+     "prop": "fan",
+     "state": "off",
+     "x": 140.0,
+     "y": 800.0,
+     "scale": 1.0
+    },
+    {
+     "t": 15.0,
+     "prop": "M1",
+     "state": "hanging",
+     "x": 590.1,
+     "y": 347.1,
+     "scale": 40.0
+    },
+    {
+     "t": 15.0,
+     "prop": "M2",
+     "state": "hanging",
+     "x": 504.0,
+     "y": 328.7,
+     "scale": 34.0
+    },
+    {
+     "t": 15.0,
+     "prop": "M3",
+     "state": "hanging",
+     "x": 652.0,
+     "y": 385.9,
+     "scale": 30.0
+    },
+    {
+     "t": 15.0,
+     "prop": "hand_fan",
+     "state": "held",
+     "x": 332.0,
+     "y": 832.0,
+     "scale": 1.0
+    }
+   ]
+  },
+  {
+   "t": 16.0,
+   "props": [
+    {
+     "t": 16.0,
+     "prop": "leaf",
+     "state": "plant",
+     "x": 640.0,
+     "y": 700.0,
+     "scale": 0.72
+    },
+    {
+     "t": 16.0,
+     "prop": "basket",
+     "state": "ground",
+     "x": 492.0,
+     "y": 1035.0,
+     "scale": 192.0
+    },
+    {
+     "t": 16.0,
+     "prop": "fan",
+     "state": "off",
+     "x": 140.0,
+     "y": 800.0,
+     "scale": 1.0
+    },
+    {
+     "t": 16.0,
+     "prop": "M1",
+     "state": "hanging",
+     "x": 606.4,
+     "y": 348.9,
+     "scale": 40.0
+    },
+    {
+     "t": 16.0,
+     "prop": "M2",
+     "state": "hanging",
+     "x": 519.2,
+     "y": 326.7,
+     "scale": 34.0
+    },
+    {
+     "t": 16.0,
+     "prop": "M3",
+     "state": "hanging",
+     "x": 664.0,
+     "y": 385.7,
+     "scale": 30.0
+    },
+    {
+     "t": 16.0,
+     "prop": "hand_fan",
+     "state": "held",
+     "x": 332.0,
+     "y": 832.0,
+     "scale": 1.0
+    }
+   ]
+  },
+  {
+   "t": 16.7,
+   "props": [
+    {
+     "t": 16.7,
+     "prop": "leaf",
+     "state": "plant",
+     "x": 640.0,
+     "y": 700.0,
+     "scale": 0.72
+    },
+    {
+     "t": 16.7,
+     "prop": "basket",
+     "state": "ground",
+     "x": 492.0,
+     "y": 1035.0,
+     "scale": 192.0
+    },
+    {
+     "t": 16.7,
+     "prop": "fan",
+     "state": "off",
+     "x": 140.0,
+     "y": 800.0,
+     "scale": 1.0
+    },
+    {
+     "t": 16.7,
+     "prop": "M1",
+     "state": "hanging",
+     "x": 606.9,
+     "y": 349.4,
+     "scale": 40.0
+    },
+    {
+     "t": 16.7,
+     "prop": "M2",
+     "state": "hanging",
+     "x": 512.8,
+     "y": 329.6,
+     "scale": 34.0
+    },
+    {
+     "t": 16.7,
+     "prop": "M3",
+     "state": "hanging",
+     "x": 654.8,
+     "y": 382.5,
+     "scale": 30.0
+    },
+    {
+     "t": 16.7,
+     "prop": "hand_fan",
+     "state": "held",
+     "x": 322.1,
+     "y": 866.2,
+     "scale": 1.0
+    }
+   ]
+  },
+  {
+   "t": 17.0,
+   "props": [
+    {
+     "t": 17.0,
+     "prop": "leaf",
+     "state": "plant",
+     "x": 640.0,
+     "y": 700.0,
+     "scale": 0.72
+    },
+    {
+     "t": 17.0,
+     "prop": "basket",
+     "state": "ground",
+     "x": 492.0,
+     "y": 1035.0,
+     "scale": 192.0
+    },
+    {
+     "t": 17.0,
+     "prop": "fan",
+     "state": "off",
+     "x": 140.0,
+     "y": 800.0,
+     "scale": 1.0
+    },
+    {
+     "t": 17.0,
+     "prop": "M1",
+     "state": "hanging",
+     "x": 600.4,
+     "y": 349.9,
+     "scale": 40.0
+    },
+    {
+     "t": 17.0,
+     "prop": "M2",
+     "state": "hanging",
+     "x": 506.7,
+     "y": 327.4,
+     "scale": 34.0
+    },
+    {
+     "t": 17.0,
+     "prop": "M3",
+     "state": "hanging",
+     "x": 652.0,
+     "y": 384.4,
+     "scale": 30.0
+    },
+    {
+     "t": 17.0,
+     "prop": "hand_fan",
+     "state": "ground",
+     "x": 282.0,
+     "y": 1005.0,
+     "scale": 1.0
+    }
+   ]
+  },
+  {
+   "t": 18.0,
+   "props": [
+    {
+     "t": 18.0,
+     "prop": "leaf",
+     "state": "plant",
+     "x": 640.0,
+     "y": 700.0,
+     "scale": 0.72
+    },
+    {
+     "t": 18.0,
+     "prop": "basket",
+     "state": "ground",
+     "x": 492.0,
+     "y": 1035.0,
+     "scale": 192.0
+    },
+    {
+     "t": 18.0,
+     "prop": "fan",
+     "state": "off",
+     "x": 140.0,
+     "y": 800.0,
+     "scale": 1.0
+    },
+    {
+     "t": 18.0,
+     "prop": "M1",
+     "state": "hanging",
+     "x": 593.0,
+     "y": 349.8,
+     "scale": 40.0
+    },
+    {
+     "t": 18.0,
+     "prop": "M2",
+     "state": "hanging",
+     "x": 514.6,
+     "y": 329.1,
+     "scale": 34.0
+    },
+    {
+     "t": 18.0,
+     "prop": "M3",
+     "state": "hanging",
+     "x": 664.0,
+     "y": 382.4,
+     "scale": 30.0
+    },
+    {
+     "t": 18.0,
+     "prop": "hand_fan",
+     "state": "ground",
+     "x": 282.0,
+     "y": 1005.0,
+     "scale": 1.0
+    }
+   ]
+  },
+  {
+   "t": 19.0,
+   "props": [
+    {
+     "t": 19.0,
+     "prop": "leaf",
+     "state": "plant",
+     "x": 640.0,
+     "y": 700.0,
+     "scale": 0.72
+    },
+    {
+     "t": 19.0,
+     "prop": "basket",
+     "state": "ground",
+     "x": 492.0,
+     "y": 1035.0,
+     "scale": 192.0
+    },
+    {
+     "t": 19.0,
+     "prop": "fan",
+     "state": "off",
+     "x": 140.0,
+     "y": 800.0,
+     "scale": 1.0
+    },
+    {
+     "t": 19.0,
+     "prop": "M1",
+     "state": "hanging",
+     "x": 610.0,
+     "y": 348.6,
+     "scale": 40.0
+    },
+    {
+     "t": 19.0,
+     "prop": "M2",
+     "state": "hanging",
+     "x": 512.5,
+     "y": 330.0,
+     "scale": 34.0
+    },
+    {
+     "t": 19.0,
+     "prop": "M3",
+     "state": "hanging",
+     "x": 652.1,
+     "y": 383.7,
+     "scale": 30.0
+    },
+    {
+     "t": 19.0,
+     "prop": "hand_fan",
+     "state": "ground",
+     "x": 282.0,
+     "y": 1005.0,
+     "scale": 1.0
+    }
+   ]
+  },
+  {
+   "t": 20.0,
+   "props": [
+    {
+     "t": 20.0,
+     "prop": "leaf",
+     "state": "plant",
+     "x": 640.0,
+     "y": 700.0,
+     "scale": 0.72
+    },
+    {
+     "t": 20.0,
+     "prop": "basket",
+     "state": "ground",
+     "x": 492.0,
+     "y": 1035.0,
+     "scale": 192.0
+    },
+    {
+     "t": 20.0,
+     "prop": "fan",
+     "state": "off",
+     "x": 140.0,
+     "y": 800.0,
+     "scale": 1.0
+    },
+    {
+     "t": 20.0,
+     "prop": "M1",
+     "state": "hanging",
+     "x": 592.3,
+     "y": 346.7,
+     "scale": 40.0
+    },
+    {
+     "t": 20.0,
+     "prop": "M2",
+     "state": "hanging",
+     "x": 508.5,
+     "y": 329.7,
+     "scale": 34.0
+    },
+    {
+     "t": 20.0,
+     "prop": "M3",
+     "state": "hanging",
+     "x": 663.9,
+     "y": 385.3,
+     "scale": 30.0
+    },
+    {
+     "t": 20.0,
+     "prop": "hand_fan",
+     "state": "ground",
+     "x": 282.0,
+     "y": 1005.0,
+     "scale": 1.0
+    }
+   ]
+  },
+  {
+   "t": 21.0,
+   "props": [
+    {
+     "t": 21.0,
+     "prop": "leaf",
+     "state": "plant",
+     "x": 640.0,
+     "y": 700.0,
+     "scale": 0.72
+    },
+    {
+     "t": 21.0,
+     "prop": "basket",
+     "state": "ground",
+     "x": 492.0,
+     "y": 1035.0,
+     "scale": 192.0
+    },
+    {
+     "t": 21.0,
+     "prop": "fan",
+     "state": "off",
+     "x": 140.0,
+     "y": 800.0,
+     "scale": 1.0
+    },
+    {
+     "t": 21.0,
+     "prop": "M1",
+     "state": "hanging",
+     "x": 601.3,
+     "y": 347.5,
+     "scale": 40.0
+    },
+    {
+     "t": 21.0,
+     "prop": "M2",
+     "state": "hanging",
+     "x": 518.0,
+     "y": 328.3,
+     "scale": 34.0
+    },
+    {
+     "t": 21.0,
+     "prop": "M3",
+     "state": "hanging",
+     "x": 652.2,
+     "y": 386.0,
+     "scale": 30.0
+    },
+    {
+     "t": 21.0,
+     "prop": "hand_fan",
+     "state": "ground",
+     "x": 282.0,
+     "y": 1005.0,
+     "scale": 1.0
+    }
+   ]
+  },
+  {
+   "t": 22.0,
+   "props": [
+    {
+     "t": 22.0,
+     "prop": "leaf",
+     "state": "plant",
+     "x": 640.0,
+     "y": 700.0,
+     "scale": 0.72
+    },
+    {
+     "t": 22.0,
+     "prop": "fan",
+     "state": "off",
+     "x": 140.0,
+     "y": 800.0,
+     "scale": 1.0
+    },
+    {
+     "t": 22.0,
+     "prop": "hand_fan",
+     "state": "ground",
+     "x": 282.0,
+     "y": 1005.0,
+     "scale": 1.0
+    },
+    {
+     "t": 22.0,
+     "prop": "M1",
+     "state": "hanging",
+     "x": 610.7,
+     "y": 345.2,
+     "scale": 40.0
+    },
+    {
+     "t": 22.0,
+     "prop": "M2",
+     "state": "hanging",
+     "x": 510.5,
+     "y": 322.3,
+     "scale": 34.0
+    },
+    {
+     "t": 22.0,
+     "prop": "M3",
+     "state": "hanging",
+     "x": 665.8,
+     "y": 383.5,
+     "scale": 30.0
+    },
+    {
+     "t": 22.0,
+     "prop": "basket",
+     "state": "ground",
+     "x": 492.0,
+     "y": 1035.0,
+     "scale": 192.0
+    }
+   ]
+  },
+  {
+   "t": 23.0,
+   "props": [
+    {
+     "t": 23.0,
+     "prop": "leaf",
+     "state": "plant",
+     "x": 640.0,
+     "y": 700.0,
+     "scale": 0.72
+    },
+    {
+     "t": 23.0,
+     "prop": "fan",
+     "state": "on",
+     "x": 140.0,
+     "y": 800.0,
+     "scale": 1.0
+    },
+    {
+     "t": 23.0,
+     "prop": "hand_fan",
+     "state": "ground",
+     "x": 282.0,
+     "y": 1005.0,
+     "scale": 1.0
+    },
+    {
+     "t": 23.0,
+     "prop": "M1",
+     "state": "hanging",
+     "x": 595.2,
+     "y": 346.0,
+     "scale": 40.0
+    },
+    {
+     "t": 23.0,
+     "prop": "M2",
+     "state": "hanging",
+     "x": 526.0,
+     "y": 323.8,
+     "scale": 34.0
+    },
+    {
+     "t": 23.0,
+     "prop": "M3",
+     "state": "hanging",
+     "x": 654.3,
+     "y": 382.1,
+     "scale": 30.0
+    },
+    {
+     "t": 23.0,
+     "prop": "basket",
+     "state": "ground",
+     "x": 492.0,
+     "y": 1035.0,
+     "scale": 192.0
+    }
+   ]
+  },
+  {
+   "t": 24.0,
+   "props": [
+    {
+     "t": 24.0,
+     "prop": "leaf",
+     "state": "plant",
+     "x": 640.0,
+     "y": 700.0,
+     "scale": 0.72
+    },
+    {
+     "t": 24.0,
+     "prop": "fan",
+     "state": "on",
+     "x": 140.0,
+     "y": 800.0,
+     "scale": 1.0
+    },
+    {
+     "t": 24.0,
+     "prop": "hand_fan",
+     "state": "ground",
+     "x": 282.0,
+     "y": 1005.0,
+     "scale": 1.0
+    },
+    {
+     "t": 24.0,
+     "prop": "M1",
+     "state": "hanging",
+     "x": 613.7,
+     "y": 345.6,
+     "scale": 40.0
+    },
+    {
+     "t": 24.0,
+     "prop": "M2",
+     "state": "hanging",
+     "x": 510.8,
+     "y": 325.4,
+     "scale": 34.0
+    },
+    {
+     "t": 24.0,
+     "prop": "M3",
+     "state": "hanging",
+     "x": 665.6,
+     "y": 380.0,
+     "scale": 30.0
+    },
+    {
+     "t": 24.0,
+     "prop": "basket",
+     "state": "ground",
+     "x": 492.0,
+     "y": 1035.0,
+     "scale": 192.0
+    }
+   ]
+  },
+  {
+   "t": 25.0,
+   "props": [
+    {
+     "t": 25.0,
+     "prop": "leaf",
+     "state": "plant",
+     "x": 640.0,
+     "y": 700.0,
+     "scale": 0.72
+    },
+    {
+     "t": 25.0,
+     "prop": "fan",
+     "state": "on",
+     "x": 140.0,
+     "y": 800.0,
+     "scale": 1.0
+    },
+    {
+     "t": 25.0,
+     "prop": "hand_fan",
+     "state": "ground",
+     "x": 282.0,
+     "y": 1005.0,
+     "scale": 1.0
+    },
+    {
+     "t": 25.0,
+     "prop": "M1",
+     "state": "hanging",
+     "x": 602.0,
+     "y": 344.2,
+     "scale": 40.0
+    },
+    {
+     "t": 25.0,
+     "prop": "M2",
+     "state": "hanging",
+     "x": 523.4,
+     "y": 326.0,
+     "scale": 34.0
+    },
+    {
+     "t": 25.0,
+     "prop": "M3",
+     "state": "hanging",
+     "x": 654.5,
+     "y": 382.1,
+     "scale": 30.0
+    },
+    {
+     "t": 25.0,
+     "prop": "basket",
+     "state": "ground",
+     "x": 492.0,
+     "y": 1035.0,
+     "scale": 192.0
+    }
+   ]
+  },
+  {
+   "t": 26.0,
+   "props": [
+    {
+     "t": 26.0,
+     "prop": "leaf",
+     "state": "plant",
+     "x": 640.0,
+     "y": 700.0,
+     "scale": 0.72
+    },
+    {
+     "t": 26.0,
+     "prop": "fan",
+     "state": "on",
+     "x": 140.0,
+     "y": 800.0,
+     "scale": 1.0
+    },
+    {
+     "t": 26.0,
+     "prop": "hand_fan",
+     "state": "ground",
+     "x": 282.0,
+     "y": 1005.0,
+     "scale": 1.0
+    },
+    {
+     "t": 26.0,
+     "prop": "M1",
+     "state": "hanging",
+     "x": 600.8,
+     "y": 342.2,
+     "scale": 40.0
+    },
+    {
+     "t": 26.0,
+     "prop": "M2",
+     "state": "hanging",
+     "x": 515.3,
+     "y": 325.5,
+     "scale": 34.0
+    },
+    {
+     "t": 26.0,
+     "prop": "M3",
+     "state": "hanging",
+     "x": 665.4,
+     "y": 383.5,
+     "scale": 30.0
+    },
+    {
+     "t": 26.0,
+     "prop": "basket",
+     "state": "ground",
+     "x": 492.0,
+     "y": 1035.0,
+     "scale": 192.0
+    }
+   ]
+  },
+  {
+   "t": 26.7,
+   "props": [
+    {
+     "t": 26.7,
+     "prop": "leaf",
+     "state": "plant",
+     "x": 640.0,
+     "y": 700.0,
+     "scale": 0.72
+    },
+    {
+     "t": 26.7,
+     "prop": "fan",
+     "state": "on",
+     "x": 140.0,
+     "y": 800.0,
+     "scale": 1.0
+    },
+    {
+     "t": 26.7,
+     "prop": "hand_fan",
+     "state": "ground",
+     "x": 282.0,
+     "y": 1005.0,
+     "scale": 1.0
+    },
+    {
+     "t": 26.7,
+     "prop": "M1",
+     "state": "hanging",
+     "x": 614.5,
+     "y": 345.8,
+     "scale": 40.0
+    },
+    {
+     "t": 26.7,
+     "prop": "M2",
+     "state": "hanging",
+     "x": 511.9,
+     "y": 323.1,
+     "scale": 34.0
+    },
+    {
+     "t": 26.7,
+     "prop": "M3",
+     "state": "hanging",
+     "x": 659.1,
+     "y": 382.7,
+     "scale": 30.0
+    },
+    {
+     "t": 26.7,
+     "prop": "basket",
+     "state": "hat",
+     "x": 493.6,
+     "y": 911.8,
+     "scale": 194.118
+    }
+   ]
+  },
+  {
+   "t": 27.0,
+   "props": [
+    {
+     "t": 27.0,
+     "prop": "leaf",
+     "state": "plant",
+     "x": 640.0,
+     "y": 700.0,
+     "scale": 0.72
+    },
+    {
+     "t": 27.0,
+     "prop": "fan",
+     "state": "on",
+     "x": 140.0,
+     "y": 800.0,
+     "scale": 1.0
+    },
+    {
+     "t": 27.0,
+     "prop": "hand_fan",
+     "state": "ground",
+     "x": 282.0,
+     "y": 1005.0,
+     "scale": 1.0
+    },
+    {
+     "t": 27.0,
+     "prop": "M1",
+     "state": "hanging",
+     "x": 614.2,
+     "y": 343.9,
+     "scale": 40.0
+    },
+    {
+     "t": 27.0,
+     "prop": "M2",
+     "state": "hanging",
+     "x": 517.6,
+     "y": 324.0,
+     "scale": 34.0
+    },
+    {
+     "t": 27.0,
+     "prop": "M3",
+     "state": "hanging",
+     "x": 654.7,
+     "y": 384.0,
+     "scale": 30.0
+    },
+    {
+     "t": 27.0,
+     "prop": "basket",
+     "state": "hat",
+     "x": 495.0,
+     "y": 795.4,
+     "scale": 195.995
+    }
+   ]
+  },
+  {
+   "t": 28.0,
+   "props": [
+    {
+     "t": 28.0,
+     "prop": "leaf",
+     "state": "plant",
+     "x": 640.0,
+     "y": 700.0,
+     "scale": 0.72
+    },
+    {
+     "t": 28.0,
+     "prop": "fan",
+     "state": "on",
+     "x": 140.0,
+     "y": 800.0,
+     "scale": 1.0
+    },
+    {
+     "t": 28.0,
+     "prop": "hand_fan",
+     "state": "ground",
+     "x": 282.0,
+     "y": 1005.0,
+     "scale": 1.0
+    },
+    {
+     "t": 28.0,
+     "prop": "M1",
+     "state": "hanging",
+     "x": 595.6,
+     "y": 345.4,
+     "scale": 40.0
+    },
+    {
+     "t": 28.0,
+     "prop": "M2",
+     "state": "hanging",
+     "x": 521.4,
+     "y": 322.1,
+     "scale": 34.0
+    },
+    {
+     "t": 28.0,
+     "prop": "M3",
+     "state": "hanging",
+     "x": 665.2,
+     "y": 383.3,
+     "scale": 30.0
+    },
+    {
+     "t": 28.0,
+     "prop": "basket",
+     "state": "hat",
+     "x": 495.0,
+     "y": 812.7,
+     "scale": 196.0
+    }
+   ]
+  },
+  {
+   "t": 29.0,
+   "props": [
+    {
+     "t": 29.0,
+     "prop": "leaf",
+     "state": "plant",
+     "x": 640.0,
+     "y": 700.0,
+     "scale": 0.72
+    },
+    {
+     "t": 29.0,
+     "prop": "fan",
+     "state": "on",
+     "x": 140.0,
+     "y": 800.0,
+     "scale": 1.0
+    },
+    {
+     "t": 29.0,
+     "prop": "hand_fan",
+     "state": "ground",
+     "x": 282.0,
+     "y": 1005.0,
+     "scale": 1.0
+    },
+    {
+     "t": 29.0,
+     "prop": "M1",
+     "state": "hanging",
+     "x": 609.7,
+     "y": 346.0,
+     "scale": 40.0
+    },
+    {
+     "t": 29.0,
+     "prop": "M2",
+     "state": "hanging",
+     "x": 512.1,
+     "y": 324.2,
+     "scale": 34.0
+    },
+    {
+     "t": 29.0,
+     "prop": "M3",
+     "state": "hanging",
+     "x": 655.0,
+     "y": 381.7,
+     "scale": 30.0
+    },
+    {
+     "t": 29.0,
+     "prop": "basket",
+     "state": "hat",
+     "x": 495.0,
+     "y": 813.0,
+     "scale": 196.0
+    }
+   ]
+  },
+  {
+   "t": 30.0,
+   "props": [
+    {
+     "t": 30.0,
+     "prop": "leaf",
+     "state": "plant",
+     "x": 640.0,
+     "y": 700.0,
+     "scale": 0.72
+    },
+    {
+     "t": 30.0,
+     "prop": "fan",
+     "state": "on",
+     "x": 140.0,
+     "y": 800.0,
+     "scale": 1.0
+    },
+    {
+     "t": 30.0,
+     "prop": "hand_fan",
+     "state": "ground",
+     "x": 282.0,
+     "y": 1005.0,
+     "scale": 1.0
+    },
+    {
+     "t": 30.0,
+     "prop": "M1",
+     "state": "hanging",
+     "x": 607.5,
+     "y": 345.4,
+     "scale": 40.0
+    },
+    {
+     "t": 30.0,
+     "prop": "M2",
+     "state": "hanging",
+     "x": 525.5,
+     "y": 325.6,
+     "scale": 34.0
+    },
+    {
+     "t": 30.0,
+     "prop": "M3",
+     "state": "hanging",
+     "x": 664.9,
+     "y": 380.4,
+     "scale": 30.0
+    },
+    {
+     "t": 30.0,
+     "prop": "basket",
+     "state": "hat",
+     "x": 495.0,
+     "y": 813.0,
+     "scale": 196.0
+    }
+   ]
+  },
+  {
+   "t": 31.0,
+   "props": [
+    {
+     "t": 31.0,
+     "prop": "leaf",
+     "state": "plant",
+     "x": 640.0,
+     "y": 700.0,
+     "scale": 0.72
+    },
+    {
+     "t": 31.0,
+     "prop": "fan",
+     "state": "on",
+     "x": 140.0,
+     "y": 800.0,
+     "scale": 1.0
+    },
+    {
+     "t": 31.0,
+     "prop": "hand_fan",
+     "state": "ground",
+     "x": 282.0,
+     "y": 1005.0,
+     "scale": 1.0
+    },
+    {
+     "t": 31.0,
+     "prop": "M1",
+     "state": "hanging",
+     "x": 596.6,
+     "y": 343.9,
+     "scale": 40.0
+    },
+    {
+     "t": 31.0,
+     "prop": "M2",
+     "state": "hanging",
+     "x": 510.0,
+     "y": 326.0,
+     "scale": 34.0
+    },
+    {
+     "t": 31.0,
+     "prop": "M3",
+     "state": "hanging",
+     "x": 655.3,
+     "y": 382.4,
+     "scale": 30.0
+    },
+    {
+     "t": 31.0,
+     "prop": "basket",
+     "state": "hat",
+     "x": 495.0,
+     "y": 813.0,
+     "scale": 196.0
+    }
+   ]
+  },
+  {
+   "t": 32.0,
+   "props": [
+    {
+     "t": 32.0,
+     "prop": "basket",
+     "state": "ground",
+     "x": 492.0,
+     "y": 1035.0,
+     "scale": 192.0
+    },
+    {
+     "t": 32.0,
+     "prop": "fan",
+     "state": "off",
+     "x": 140.0,
+     "y": 800.0,
+     "scale": 1.0
+    },
+    {
+     "t": 32.0,
+     "prop": "hand_fan",
+     "state": "ground",
+     "x": 282.0,
+     "y": 1005.0,
+     "scale": 1.0
+    },
+    {
+     "t": 32.0,
+     "prop": "leaf",
+     "state": "lift",
+     "x": 640.0,
+     "y": 700.0,
+     "scale": 0.72
+    },
+    {
+     "t": 32.0,
+     "prop": "M1",
+     "state": "hanging",
+     "x": 586.8,
+     "y": 412.0,
+     "scale": 44.0
+    },
+    {
+     "t": 32.0,
+     "prop": "M2",
+     "state": "hanging",
+     "x": 489.5,
+     "y": 388.0,
+     "scale": 34.0
+    },
+    {
+     "t": 32.0,
+     "prop": "M3",
+     "state": "hanging",
+     "x": 647.2,
+     "y": 438.0,
+     "scale": 30.0
+    }
+   ]
+  },
+  {
+   "t": 32.5,
+   "props": [
+    {
+     "t": 32.5,
+     "prop": "basket",
+     "state": "ground",
+     "x": 492.0,
+     "y": 1035.0,
+     "scale": 192.0
+    },
+    {
+     "t": 32.5,
+     "prop": "fan",
+     "state": "on",
+     "x": 140.0,
+     "y": 800.0,
+     "scale": 1.0
+    },
+    {
+     "t": 32.5,
+     "prop": "hand_fan",
+     "state": "ground",
+     "x": 282.0,
+     "y": 1005.0,
+     "scale": 1.0
+    },
+    {
+     "t": 32.5,
+     "prop": "leaf",
+     "state": "lift",
+     "x": 456.0,
+     "y": 694.9,
+     "scale": 0.87
+    },
+    {
+     "t": 32.5,
+     "prop": "M1",
+     "state": "hanging",
+     "x": 579.8,
+     "y": 412.0,
+     "scale": 44.0
+    },
+    {
+     "t": 32.5,
+     "prop": "M2",
+     "state": "hanging",
+     "x": 502.1,
+     "y": 388.0,
+     "scale": 34.0
+    },
+    {
+     "t": 32.5,
+     "prop": "M3",
+     "state": "hanging",
+     "x": 646.4,
+     "y": 438.0,
+     "scale": 30.0
+    }
+   ]
+  },
+  {
+   "t": 33.0,
+   "props": [
+    {
+     "t": 33.0,
+     "prop": "basket",
+     "state": "ground",
+     "x": 492.0,
+     "y": 1035.0,
+     "scale": 192.0
+    },
+    {
+     "t": 33.0,
+     "prop": "fan",
+     "state": "on",
+     "x": 140.0,
+     "y": 800.0,
+     "scale": 1.0
+    },
+    {
+     "t": 33.0,
+     "prop": "hand_fan",
+     "state": "ground",
+     "x": 282.0,
+     "y": 1005.0,
+     "scale": 1.0
+    },
+    {
+     "t": 33.0,
+     "prop": "leaf",
+     "state": "sail",
+     "x": 272.0,
+     "y": 680.0,
+     "scale": 1.02
+    },
+    {
+     "t": 33.0,
+     "prop": "M1",
+     "state": "hanging",
+     "x": 566.7,
+     "y": 412.0,
+     "scale": 44.0
+    },
+    {
+     "t": 33.0,
+     "prop": "M2",
+     "state": "hanging",
+     "x": 498.3,
+     "y": 388.0,
+     "scale": 34.0
+    },
+    {
+     "t": 33.0,
+     "prop": "M3",
+     "state": "hanging",
+     "x": 659.0,
+     "y": 438.0,
+     "scale": 30.0
+    }
+   ]
+  },
+  {
+   "t": 34.0,
+   "props": [
+    {
+     "t": 34.0,
+     "prop": "basket",
+     "state": "ground",
+     "x": 492.0,
+     "y": 1035.0,
+     "scale": 192.0
+    },
+    {
+     "t": 34.0,
+     "prop": "fan",
+     "state": "on",
+     "x": 140.0,
+     "y": 800.0,
+     "scale": 1.0
+    },
+    {
+     "t": 34.0,
+     "prop": "hand_fan",
+     "state": "ground",
+     "x": 282.0,
+     "y": 1005.0,
+     "scale": 1.0
+    },
+    {
+     "t": 34.0,
+     "prop": "leaf",
+     "state": "sail",
+     "x": 312.2,
+     "y": 327.6,
+     "scale": 1.06
+    },
+    {
+     "t": 34.0,
+     "prop": "M1",
+     "state": "hanging",
+     "x": 577.4,
+     "y": 412.0,
+     "scale": 44.0
+    },
+    {
+     "t": 34.0,
+     "prop": "M2",
+     "state": "hanging",
+     "x": 482.2,
+     "y": 388.0,
+     "scale": 34.0
+    },
+    {
+     "t": 34.0,
+     "prop": "M3",
+     "state": "hanging",
+     "x": 642.7,
+     "y": 438.0,
+     "scale": 30.0
+    }
+   ]
+  },
+  {
+   "t": 35.0,
+   "props": [
+    {
+     "t": 35.0,
+     "prop": "basket",
+     "state": "ground",
+     "x": 492.0,
+     "y": 1035.0,
+     "scale": 192.0
+    },
+    {
+     "t": 35.0,
+     "prop": "fan",
+     "state": "on",
+     "x": 140.0,
+     "y": 800.0,
+     "scale": 1.0
+    },
+    {
+     "t": 35.0,
+     "prop": "hand_fan",
+     "state": "ground",
+     "x": 282.0,
+     "y": 1005.0,
+     "scale": 1.0
+    },
+    {
+     "t": 35.0,
+     "prop": "leaf",
+     "state": "sail",
+     "x": 250.0,
+     "y": 272.4,
+     "scale": 1.06
+    },
+    {
+     "t": 35.0,
+     "prop": "M1",
+     "state": "hanging",
+     "x": 577.6,
+     "y": 412.0,
+     "scale": 44.0
+    },
+    {
+     "t": 35.0,
+     "prop": "M2",
+     "state": "hanging",
+     "x": 502.8,
+     "y": 388.0,
+     "scale": 34.0
+    },
+    {
+     "t": 35.0,
+     "prop": "M3",
+     "state": "hanging",
+     "x": 661.4,
+     "y": 438.0,
+     "scale": 30.0
+    }
+   ]
+  },
+  {
+   "t": 36.0,
+   "props": [
+    {
+     "t": 36.0,
+     "prop": "basket",
+     "state": "ground",
+     "x": 492.0,
+     "y": 1035.0,
+     "scale": 192.0
+    },
+    {
+     "t": 36.0,
+     "prop": "fan",
+     "state": "on",
+     "x": 140.0,
+     "y": 800.0,
+     "scale": 1.0
+    },
+    {
+     "t": 36.0,
+     "prop": "hand_fan",
+     "state": "ground",
+     "x": 282.0,
+     "y": 1005.0,
+     "scale": 1.0
+    },
+    {
+     "t": 36.0,
+     "prop": "leaf",
+     "state": "sail",
+     "x": 398.0,
+     "y": 251.4,
+     "scale": 1.06
+    },
+    {
+     "t": 36.0,
+     "prop": "M1",
+     "state": "hanging",
+     "x": 569.5,
+     "y": 412.0,
+     "scale": 44.0
+    },
+    {
+     "t": 36.0,
+     "prop": "M2",
+     "state": "hanging",
+     "x": 482.6,
+     "y": 388.0,
+     "scale": 34.0
+    },
+    {
+     "t": 36.0,
+     "prop": "M3",
+     "state": "hanging",
+     "x": 644.3,
+     "y": 438.0,
+     "scale": 30.0
+    }
+   ]
+  },
+  {
+   "t": 37.0,
+   "props": [
+    {
+     "t": 37.0,
+     "prop": "basket",
+     "state": "ground",
+     "x": 492.0,
+     "y": 1035.0,
+     "scale": 192.0
+    },
+    {
+     "t": 37.0,
+     "prop": "fan",
+     "state": "on",
+     "x": 140.0,
+     "y": 800.0,
+     "scale": 1.0
+    },
+    {
+     "t": 37.0,
+     "prop": "hand_fan",
+     "state": "ground",
+     "x": 282.0,
+     "y": 1005.0,
+     "scale": 1.0
+    },
+    {
+     "t": 37.0,
+     "prop": "leaf",
+     "state": "sail",
+     "x": 409.7,
+     "y": 234.9,
+     "scale": 1.06
+    },
+    {
+     "t": 37.0,
+     "prop": "M1",
+     "state": "hanging",
+     "x": 582.3,
+     "y": 412.0,
+     "scale": 44.0
+    },
+    {
+     "t": 37.0,
+     "prop": "M2",
+     "state": "hanging",
+     "x": 500.0,
+     "y": 388.0,
+     "scale": 34.0
+    },
+    {
+     "t": 37.0,
+     "prop": "M3",
+     "state": "hanging",
+     "x": 658.5,
+     "y": 438.0,
+     "scale": 30.0
+    }
+   ]
+  },
+  {
+   "t": 38.0,
+   "props": [
+    {
+     "t": 38.0,
+     "prop": "basket",
+     "state": "ground",
+     "x": 492.0,
+     "y": 1035.0,
+     "scale": 192.0
+    },
+    {
+     "t": 38.0,
+     "prop": "fan",
+     "state": "on",
+     "x": 140.0,
+     "y": 800.0,
+     "scale": 1.0
+    },
+    {
+     "t": 38.0,
+     "prop": "hand_fan",
+     "state": "ground",
+     "x": 282.0,
+     "y": 1005.0,
+     "scale": 1.0
+    },
+    {
+     "t": 38.0,
+     "prop": "leaf",
+     "state": "sail",
+     "x": 439.4,
+     "y": 255.0,
+     "scale": 1.06
+    },
+    {
+     "t": 38.0,
+     "prop": "M1",
+     "state": "hanging",
+     "x": 572.1,
+     "y": 412.0,
+     "scale": 44.0
+    },
+    {
+     "t": 38.0,
+     "prop": "M2",
+     "state": "hanging",
+     "x": 489.5,
+     "y": 388.0,
+     "scale": 34.0
+    },
+    {
+     "t": 38.0,
+     "prop": "M3",
+     "state": "hanging",
+     "x": 650.2,
+     "y": 438.0,
+     "scale": 30.0
+    }
+   ]
+  },
+  {
+   "t": 39.0,
+   "props": [
+    {
+     "t": 39.0,
+     "prop": "basket",
+     "state": "ground",
+     "x": 492.0,
+     "y": 1035.0,
+     "scale": 192.0
+    },
+    {
+     "t": 39.0,
+     "prop": "fan",
+     "state": "on",
+     "x": 140.0,
+     "y": 800.0,
+     "scale": 1.0
+    },
+    {
+     "t": 39.0,
+     "prop": "hand_fan",
+     "state": "ground",
+     "x": 282.0,
+     "y": 1005.0,
+     "scale": 1.0
+    },
+    {
+     "t": 39.0,
+     "prop": "leaf",
+     "state": "branch",
+     "x": 468.0,
+     "y": 299.6,
+     "scale": 0.95
+    },
+    {
+     "t": 39.0,
+     "prop": "M1",
+     "state": "falling",
+     "x": 566.6,
+     "y": 418.9,
+     "scale": 44.0
+    },
+    {
+     "t": 39.0,
+     "prop": "M2",
+     "state": "hanging",
+     "x": 505.1,
+     "y": 388.0,
+     "scale": 34.0
+    },
+    {
+     "t": 39.0,
+     "prop": "M3",
+     "state": "hanging",
+     "x": 665.8,
+     "y": 438.0,
+     "scale": 30.0
+    }
+   ]
+  },
+  {
+   "t": 39.1,
+   "props": [
+    {
+     "t": 39.1,
+     "prop": "basket",
+     "state": "ground",
+     "x": 492.0,
+     "y": 1035.0,
+     "scale": 192.0
+    },
+    {
+     "t": 39.1,
+     "prop": "fan",
+     "state": "on",
+     "x": 140.0,
+     "y": 800.0,
+     "scale": 1.0
+    },
+    {
+     "t": 39.1,
+     "prop": "hand_fan",
+     "state": "ground",
+     "x": 282.0,
+     "y": 1005.0,
+     "scale": 1.0
+    },
+    {
+     "t": 39.1,
+     "prop": "leaf",
+     "state": "branch",
+     "x": 468.0,
+     "y": 300.3,
+     "scale": 0.95
+    },
+    {
+     "t": 39.1,
+     "prop": "M1",
+     "state": "falling",
+     "x": 541.2,
+     "y": 439.4,
+     "scale": 44.0
+    },
+    {
+     "t": 39.1,
+     "prop": "M2",
+     "state": "hanging",
+     "x": 494.9,
+     "y": 388.0,
+     "scale": 34.0
+    },
+    {
+     "t": 39.1,
+     "prop": "M3",
+     "state": "hanging",
+     "x": 655.2,
+     "y": 438.0,
+     "scale": 30.0
+    }
+   ]
+  },
+  {
+   "t": 39.7,
+   "props": [
+    {
+     "t": 39.7,
+     "prop": "basket",
+     "state": "ground",
+     "x": 492.0,
+     "y": 1035.0,
+     "scale": 192.0
+    },
+    {
+     "t": 39.7,
+     "prop": "fan",
+     "state": "on",
+     "x": 140.0,
+     "y": 800.0,
+     "scale": 1.0
+    },
+    {
+     "t": 39.7,
+     "prop": "hand_fan",
+     "state": "ground",
+     "x": 282.0,
+     "y": 1005.0,
+     "scale": 1.0
+    },
+    {
+     "t": 39.7,
+     "prop": "leaf",
+     "state": "branch",
+     "x": 468.0,
+     "y": 305.1,
+     "scale": 0.95
+    },
+    {
+     "t": 39.7,
+     "prop": "M1",
+     "state": "bounce",
+     "x": 326.1,
+     "y": 709.4,
+     "scale": 44.0
+    },
+    {
+     "t": 39.7,
+     "prop": "M2",
+     "state": "falling",
+     "x": 484.2,
+     "y": 439.4,
+     "scale": 34.0
+    },
+    {
+     "t": 39.7,
+     "prop": "M3",
+     "state": "hanging",
+     "x": 656.6,
+     "y": 438.0,
+     "scale": 30.0
+    }
+   ]
+  },
+  {
+   "t": 40.0,
+   "props": [
+    {
+     "t": 40.0,
+     "prop": "basket",
+     "state": "ground",
+     "x": 492.0,
+     "y": 1035.0,
+     "scale": 192.0
+    },
+    {
+     "t": 40.0,
+     "prop": "fan",
+     "state": "off",
+     "x": 140.0,
+     "y": 800.0,
+     "scale": 1.0
+    },
+    {
+     "t": 40.0,
+     "prop": "hand_fan",
+     "state": "ground",
+     "x": 282.0,
+     "y": 1005.0,
+     "scale": 1.0
+    },
+    {
+     "t": 40.0,
+     "prop": "leaf",
+     "state": "branch",
+     "x": 468.0,
+     "y": 304.3,
+     "scale": 0.95
+    },
+    {
+     "t": 40.0,
+     "prop": "M1",
+     "state": "bounce",
+     "x": 302.4,
+     "y": 862.2,
+     "scale": 44.0
+    },
+    {
+     "t": 40.0,
+     "prop": "M2",
+     "state": "bounce",
+     "x": 502.7,
+     "y": 526.5,
+     "scale": 34.0
+    },
+    {
+     "t": 40.0,
+     "prop": "M3",
+     "state": "falling",
+     "x": 652.0,
+     "y": 438.0,
+     "scale": 30.0
+    }
+   ]
+  },
+  {
+   "t": 40.2,
+   "props": [
+    {
+     "t": 40.2,
+     "prop": "basket",
+     "state": "ground",
+     "x": 492.0,
+     "y": 1035.0,
+     "scale": 192.0
+    },
+    {
+     "t": 40.2,
+     "prop": "fan",
+     "state": "off",
+     "x": 140.0,
+     "y": 800.0,
+     "scale": 1.0
+    },
+    {
+     "t": 40.2,
+     "prop": "hand_fan",
+     "state": "ground",
+     "x": 282.0,
+     "y": 1005.0,
+     "scale": 1.0
+    },
+    {
+     "t": 40.2,
+     "prop": "leaf",
+     "state": "branch",
+     "x": 468.0,
+     "y": 302.5,
+     "scale": 0.95
+    },
+    {
+     "t": 40.2,
+     "prop": "M1",
+     "state": "bounce",
+     "x": 300.0,
+     "y": 977.4,
+     "scale": 44.0
+    },
+    {
+     "t": 40.2,
+     "prop": "M2",
+     "state": "bounce",
+     "x": 535.8,
+     "y": 663.5,
+     "scale": 34.0
+    },
+    {
+     "t": 40.2,
+     "prop": "M3",
+     "state": "falling",
+     "x": 620.7,
+     "y": 459.5,
+     "scale": 30.0
+    }
+   ]
+  },
+  {
+   "t": 41.0,
+   "props": [
+    {
+     "t": 41.0,
+     "prop": "basket",
+     "state": "ground",
+     "x": 492.0,
+     "y": 1035.0,
+     "scale": 192.0
+    },
+    {
+     "t": 41.0,
+     "prop": "fan",
+     "state": "off",
+     "x": 140.0,
+     "y": 800.0,
+     "scale": 1.0
+    },
+    {
+     "t": 41.0,
+     "prop": "hand_fan",
+     "state": "ground",
+     "x": 282.0,
+     "y": 1005.0,
+     "scale": 1.0
+    },
+    {
+     "t": 41.0,
+     "prop": "leaf",
+     "state": "branch",
+     "x": 468.0,
+     "y": 299.8,
+     "scale": 0.95
+    },
+    {
+     "t": 41.0,
+     "prop": "M1",
+     "state": "ground",
+     "x": 300.0,
+     "y": 1003.0,
+     "scale": 44.0
+    },
+    {
+     "t": 41.0,
+     "prop": "M2",
+     "state": "ground",
+     "x": 560.0,
+     "y": 1003.0,
+     "scale": 34.0
+    },
+    {
+     "t": 41.0,
+     "prop": "M3",
+     "state": "bounce",
+     "x": 640.9,
+     "y": 802.7,
+     "scale": 30.0
+    }
+   ]
+  },
+  {
+   "t": 41.5,
+   "props": [
+    {
+     "t": 41.5,
+     "prop": "basket",
+     "state": "ground",
+     "x": 492.0,
+     "y": 1035.0,
+     "scale": 192.0
+    },
+    {
+     "t": 41.5,
+     "prop": "fan",
+     "state": "off",
+     "x": 140.0,
+     "y": 800.0,
+     "scale": 1.0
+    },
+    {
+     "t": 41.5,
+     "prop": "hand_fan",
+     "state": "ground",
+     "x": 282.0,
+     "y": 1005.0,
+     "scale": 1.0
+    },
+    {
+     "t": 41.5,
+     "prop": "leaf",
+     "state": "branch",
+     "x": 468.0,
+     "y": 304.4,
+     "scale": 0.95
+    },
+    {
+     "t": 41.5,
+     "prop": "M1",
+     "state": "ground",
+     "x": 300.0,
+     "y": 1003.0,
+     "scale": 44.0
+    },
+    {
+     "t": 41.5,
+     "prop": "M2",
+     "state": "ground",
+     "x": 560.0,
+     "y": 1003.0,
+     "scale": 34.0
+    },
+    {
+     "t": 41.5,
+     "prop": "M3",
+     "state": "ground",
+     "x": 648.0,
+     "y": 1003.0,
+     "scale": 30.0
+    }
+   ]
+  },
+  {
+   "t": 42.0,
+   "props": [
+    {
+     "t": 42.0,
+     "prop": "basket",
+     "state": "ground",
+     "x": 492.0,
+     "y": 1035.0,
+     "scale": 192.0
+    },
+    {
+     "t": 42.0,
+     "prop": "fan",
+     "state": "off",
+     "x": 140.0,
+     "y": 800.0,
+     "scale": 1.0
+    },
+    {
+     "t": 42.0,
+     "prop": "hand_fan",
+     "state": "ground",
+     "x": 282.0,
+     "y": 1005.0,
+     "scale": 1.0
+    },
+    {
+     "t": 42.0,
+     "prop": "leaf",
+     "state": "branch",
+     "x": 468.0,
+     "y": 304.0,
+     "scale": 0.95
+    },
+    {
+     "t": 42.0,
+     "prop": "M1",
+     "state": "ground",
+     "x": 300.0,
+     "y": 1003.0,
+     "scale": 44.0
+    },
+    {
+     "t": 42.0,
+     "prop": "M2",
+     "state": "ground",
+     "x": 560.0,
+     "y": 1003.0,
+     "scale": 34.0
+    },
+    {
+     "t": 42.0,
+     "prop": "M3",
+     "state": "ground",
+     "x": 648.0,
+     "y": 1003.0,
+     "scale": 30.0
+    }
+   ]
+  },
+  {
+   "t": 43.0,
+   "props": [
+    {
+     "t": 43.0,
+     "prop": "basket",
+     "state": "ground",
+     "x": 492.0,
+     "y": 1035.0,
+     "scale": 192.0
+    },
+    {
+     "t": 43.0,
+     "prop": "fan",
+     "state": "off",
+     "x": 140.0,
+     "y": 800.0,
+     "scale": 1.0
+    },
+    {
+     "t": 43.0,
+     "prop": "hand_fan",
+     "state": "ground",
+     "x": 282.0,
+     "y": 1005.0,
+     "scale": 1.0
+    },
+    {
+     "t": 43.0,
+     "prop": "leaf",
+     "state": "branch",
+     "x": 468.0,
+     "y": 300.1,
+     "scale": 0.95
+    },
+    {
+     "t": 43.0,
+     "prop": "M1",
+     "state": "ground",
+     "x": 300.0,
+     "y": 1003.0,
+     "scale": 44.0
+    },
+    {
+     "t": 43.0,
+     "prop": "M2",
+     "state": "ground",
+     "x": 560.0,
+     "y": 1003.0,
+     "scale": 34.0
+    },
+    {
+     "t": 43.0,
+     "prop": "M3",
+     "state": "ground",
+     "x": 648.0,
+     "y": 1003.0,
+     "scale": 30.0
+    }
+   ]
+  },
+  {
+   "t": 43.7,
+   "props": [
+    {
+     "t": 43.7,
+     "prop": "basket",
+     "state": "ground",
+     "x": 492.0,
+     "y": 1035.0,
+     "scale": 192.0
+    },
+    {
+     "t": 43.7,
+     "prop": "fan",
+     "state": "off",
+     "x": 140.0,
+     "y": 800.0,
+     "scale": 1.0
+    },
+    {
+     "t": 43.7,
+     "prop": "hand_fan",
+     "state": "ground",
+     "x": 282.0,
+     "y": 1005.0,
+     "scale": 1.0
+    },
+    {
+     "t": 43.7,
+     "prop": "leaf",
+     "state": "branch",
+     "x": 468.0,
+     "y": 305.2,
+     "scale": 0.95
+    },
+    {
+     "t": 43.7,
+     "prop": "M1",
+     "state": "pickup",
+     "x": 332.4,
+     "y": 930.5,
+     "scale": 44.0
+    },
+    {
+     "t": 43.7,
+     "prop": "M2",
+     "state": "ground",
+     "x": 560.0,
+     "y": 1003.0,
+     "scale": 34.0
+    },
+    {
+     "t": 43.7,
+     "prop": "M3",
+     "state": "ground",
+     "x": 648.0,
+     "y": 1003.0,
+     "scale": 30.0
+    }
+   ]
+  },
+  {
+   "t": 44.0,
+   "props": [
+    {
+     "t": 44.0,
+     "prop": "basket",
+     "state": "ground",
+     "x": 492.0,
+     "y": 1035.0,
+     "scale": 192.0
+    },
+    {
+     "t": 44.0,
+     "prop": "fan",
+     "state": "off",
+     "x": 140.0,
+     "y": 800.0,
+     "scale": 1.0
+    },
+    {
+     "t": 44.0,
+     "prop": "hand_fan",
+     "state": "ground",
+     "x": 282.0,
+     "y": 1005.0,
+     "scale": 1.0
+    },
+    {
+     "t": 44.0,
+     "prop": "leaf",
+     "state": "branch",
+     "x": 468.0,
+     "y": 299.1,
+     "scale": 0.95
+    },
+    {
+     "t": 44.0,
+     "prop": "M2",
+     "state": "ground",
+     "x": 560.0,
+     "y": 1003.0,
+     "scale": 34.0
+    },
+    {
+     "t": 44.0,
+     "prop": "M3",
+     "state": "ground",
+     "x": 648.0,
+     "y": 1003.0,
+     "scale": 30.0
+    },
+    {
+     "t": 44.0,
+     "prop": "M1",
+     "state": "held",
+     "x": 391.5,
+     "y": 797.0,
+     "scale": 42.0
+    }
+   ]
+  },
+  {
+   "t": 44.2,
+   "props": [
+    {
+     "t": 44.2,
+     "prop": "basket",
+     "state": "ground",
+     "x": 492.0,
+     "y": 1035.0,
+     "scale": 192.0
+    },
+    {
+     "t": 44.2,
+     "prop": "fan",
+     "state": "off",
+     "x": 140.0,
+     "y": 800.0,
+     "scale": 1.0
+    },
+    {
+     "t": 44.2,
+     "prop": "hand_fan",
+     "state": "ground",
+     "x": 282.0,
+     "y": 1005.0,
+     "scale": 1.0
+    },
+    {
+     "t": 44.2,
+     "prop": "leaf",
+     "state": "branch",
+     "x": 468.0,
+     "y": 299.2,
+     "scale": 0.95
+    },
+    {
+     "t": 44.2,
+     "prop": "M2",
+     "state": "ground",
+     "x": 560.0,
+     "y": 1003.0,
+     "scale": 34.0
+    },
+    {
+     "t": 44.2,
+     "prop": "M3",
+     "state": "ground",
+     "x": 648.0,
+     "y": 1003.0,
+     "scale": 30.0
+    },
+    {
+     "t": 44.2,
+     "prop": "M1",
+     "state": "held",
+     "x": 389.5,
+     "y": 797.0,
+     "scale": 42.0
+    }
+   ]
+  },
+  {
+   "t": 45.0,
+   "props": [
+    {
+     "t": 45.0,
+     "prop": "basket",
+     "state": "ground",
+     "x": 492.0,
+     "y": 1035.0,
+     "scale": 192.0
+    },
+    {
+     "t": 45.0,
+     "prop": "fan",
+     "state": "off",
+     "x": 140.0,
+     "y": 800.0,
+     "scale": 1.0
+    },
+    {
+     "t": 45.0,
+     "prop": "hand_fan",
+     "state": "ground",
+     "x": 282.0,
+     "y": 1005.0,
+     "scale": 1.0
+    },
+    {
+     "t": 45.0,
+     "prop": "leaf",
+     "state": "branch",
+     "x": 468.0,
+     "y": 304.9,
+     "scale": 0.95
+    },
+    {
+     "t": 45.0,
+     "prop": "M2",
+     "state": "ground",
+     "x": 560.0,
+     "y": 1003.0,
+     "scale": 34.0
+    },
+    {
+     "t": 45.0,
+     "prop": "M3",
+     "state": "ground",
+     "x": 648.0,
+     "y": 1003.0,
+     "scale": 30.0
+    },
+    {
+     "t": 45.0,
+     "prop": "M1",
+     "state": "held",
+     "x": 338.0,
+     "y": 645.5,
+     "scale": 42.0
+    }
+   ]
+  },
+  {
+   "t": 46.0,
+   "props": [
+    {
+     "t": 46.0,
+     "prop": "basket",
+     "state": "ground",
+     "x": 492.0,
+     "y": 1035.0,
+     "scale": 192.0
+    },
+    {
+     "t": 46.0,
+     "prop": "fan",
+     "state": "off",
+     "x": 140.0,
+     "y": 800.0,
+     "scale": 1.0
+    },
+    {
+     "t": 46.0,
+     "prop": "hand_fan",
+     "state": "ground",
+     "x": 282.0,
+     "y": 1005.0,
+     "scale": 1.0
+    },
+    {
+     "t": 46.0,
+     "prop": "leaf",
+     "state": "branch",
+     "x": 468.0,
+     "y": 299.2,
+     "scale": 0.95
+    },
+    {
+     "t": 46.0,
+     "prop": "M2",
+     "state": "ground",
+     "x": 560.0,
+     "y": 1003.0,
+     "scale": 34.0
+    },
+    {
+     "t": 46.0,
+     "prop": "M3",
+     "state": "ground",
+     "x": 648.0,
+     "y": 1003.0,
+     "scale": 30.0
+    },
+    {
+     "t": 46.0,
+     "prop": "M1",
+     "state": "held",
+     "x": 354.5,
+     "y": 669.1,
+     "scale": 42.0
+    }
+   ]
+  },
+  {
+   "t": 47.0,
+   "props": [
+    {
+     "t": 47.0,
+     "prop": "basket",
+     "state": "ground",
+     "x": 492.0,
+     "y": 1035.0,
+     "scale": 192.0
+    },
+    {
+     "t": 47.0,
+     "prop": "fan",
+     "state": "off",
+     "x": 140.0,
+     "y": 800.0,
+     "scale": 1.0
+    },
+    {
+     "t": 47.0,
+     "prop": "hand_fan",
+     "state": "ground",
+     "x": 282.0,
+     "y": 1005.0,
+     "scale": 1.0
+    },
+    {
+     "t": 47.0,
+     "prop": "leaf",
+     "state": "branch",
+     "x": 468.0,
+     "y": 304.8,
+     "scale": 0.95
+    },
+    {
+     "t": 47.0,
+     "prop": "M2",
+     "state": "ground",
+     "x": 560.0,
+     "y": 1003.0,
+     "scale": 34.0
+    },
+    {
+     "t": 47.0,
+     "prop": "M3",
+     "state": "ground",
+     "x": 648.0,
+     "y": 1003.0,
+     "scale": 30.0
+    },
+    {
+     "t": 47.0,
+     "prop": "M1",
+     "state": "held",
+     "x": 391.4,
+     "y": 797.0,
+     "scale": 42.0
+    }
+   ]
+  },
+  {
+   "t": 48.0,
+   "props": [
+    {
+     "t": 48.0,
+     "prop": "basket",
+     "state": "ground",
+     "x": 492.0,
+     "y": 1035.0,
+     "scale": 192.0
+    },
+    {
+     "t": 48.0,
+     "prop": "fan",
+     "state": "off",
+     "x": 140.0,
+     "y": 800.0,
+     "scale": 1.0
+    },
+    {
+     "t": 48.0,
+     "prop": "hand_fan",
+     "state": "ground",
+     "x": 282.0,
+     "y": 1005.0,
+     "scale": 1.0
+    },
+    {
+     "t": 48.0,
+     "prop": "leaf",
+     "state": "branch",
+     "x": 468.0,
+     "y": 299.3,
+     "scale": 0.95
+    },
+    {
+     "t": 48.0,
+     "prop": "M2",
+     "state": "ground",
+     "x": 560.0,
+     "y": 1003.0,
+     "scale": 34.0
+    },
+    {
+     "t": 48.0,
+     "prop": "M3",
+     "state": "ground",
+     "x": 648.0,
+     "y": 1003.0,
+     "scale": 30.0
+    },
+    {
+     "t": 48.0,
+     "prop": "M1",
+     "state": "held",
+     "x": 388.0,
+     "y": 797.0,
+     "scale": 42.0
+    }
+   ]
+  },
+  {
+   "t": 49.0,
+   "props": [
+    {
+     "t": 49.0,
+     "prop": "basket",
+     "state": "ground",
+     "x": 492.0,
+     "y": 1035.0,
+     "scale": 192.0
+    },
+    {
+     "t": 49.0,
+     "prop": "fan",
+     "state": "off",
+     "x": 140.0,
+     "y": 800.0,
+     "scale": 1.0
+    },
+    {
+     "t": 49.0,
+     "prop": "hand_fan",
+     "state": "ground",
+     "x": 282.0,
+     "y": 1005.0,
+     "scale": 1.0
+    },
+    {
+     "t": 49.0,
+     "prop": "leaf",
+     "state": "branch",
+     "x": 468.0,
+     "y": 304.7,
+     "scale": 0.95
+    },
+    {
+     "t": 49.0,
+     "prop": "M2",
+     "state": "ground",
+     "x": 560.0,
+     "y": 1003.0,
+     "scale": 34.0
+    },
+    {
+     "t": 49.0,
+     "prop": "M3",
+     "state": "ground",
+     "x": 648.0,
+     "y": 1003.0,
+     "scale": 30.0
+    },
+    {
+     "t": 49.0,
+     "prop": "M1",
+     "state": "held",
+     "x": 396.6,
+     "y": 797.0,
+     "scale": 42.0
+    }
+   ]
+  },
+  {
+   "t": 50.0,
+   "props": [
+    {
+     "t": 50.0,
+     "prop": "basket",
+     "state": "ground",
+     "x": 492.0,
+     "y": 1035.0,
+     "scale": 192.0
+    },
+    {
+     "t": 50.0,
+     "prop": "fan",
+     "state": "off",
+     "x": 140.0,
+     "y": 800.0,
+     "scale": 1.0
+    },
+    {
+     "t": 50.0,
+     "prop": "hand_fan",
+     "state": "ground",
+     "x": 282.0,
+     "y": 1005.0,
+     "scale": 1.0
+    },
+    {
+     "t": 50.0,
+     "prop": "leaf",
+     "state": "branch",
+     "x": 468.0,
+     "y": 299.4,
+     "scale": 0.95
+    },
+    {
+     "t": 50.0,
+     "prop": "M2",
+     "state": "ground",
+     "x": 560.0,
+     "y": 1003.0,
+     "scale": 34.0
+    },
+    {
+     "t": 50.0,
+     "prop": "M3",
+     "state": "ground",
+     "x": 648.0,
+     "y": 1003.0,
+     "scale": 30.0
+    },
+    {
+     "t": 50.0,
+     "prop": "M1",
+     "state": "held",
+     "x": 391.4,
+     "y": 797.0,
+     "scale": 42.0
+    }
+   ]
+  },
+  {
+   "t": 51.0,
+   "props": [
+    {
+     "t": 51.0,
+     "prop": "basket",
+     "state": "ground",
+     "x": 492.0,
+     "y": 1035.0,
+     "scale": 192.0
+    },
+    {
+     "t": 51.0,
+     "prop": "fan",
+     "state": "off",
+     "x": 140.0,
+     "y": 800.0,
+     "scale": 1.0
+    },
+    {
+     "t": 51.0,
+     "prop": "hand_fan",
+     "state": "ground",
+     "x": 282.0,
+     "y": 1005.0,
+     "scale": 1.0
+    },
+    {
+     "t": 51.0,
+     "prop": "leaf",
+     "state": "branch",
+     "x": 468.0,
+     "y": 304.6,
+     "scale": 0.95
+    },
+    {
+     "t": 51.0,
+     "prop": "M2",
+     "state": "ground",
+     "x": 560.0,
+     "y": 1003.0,
+     "scale": 34.0
+    },
+    {
+     "t": 51.0,
+     "prop": "M3",
+     "state": "ground",
+     "x": 648.0,
+     "y": 1003.0,
+     "scale": 30.0
+    },
+    {
+     "t": 51.0,
+     "prop": "M1",
+     "state": "held",
+     "x": 388.0,
+     "y": 797.0,
+     "scale": 42.0
+    }
+   ]
+  },
+  {
+   "t": 52.0,
+   "props": []
+  },
+  {
+   "t": 53.0,
+   "props": []
+  }
+ ]
+}
