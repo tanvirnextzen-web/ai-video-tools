@@ -44175,6 +44175,321 @@
    "y": 150
   },
   {
+   "t": 1.0,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 1.0,
+   "prop": "basket",
+   "state": "ground",
+   "x": 500,
+   "y": 1035
+  },
+  {
+   "t": 1.0,
+   "prop": "fan",
+   "state": "off",
+   "x": 140,
+   "y": 800
+  },
+  {
+   "t": 1.0,
+   "prop": "shadow",
+   "state": "following",
+   "x": 385.0,
+   "y": 1035
+  },
+  {
+   "t": 1.0,
+   "prop": "sun",
+   "state": "shining",
+   "x": 610,
+   "y": 150
+  },
+  {
+   "t": 4.0,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 4.0,
+   "prop": "basket",
+   "state": "ground",
+   "x": 500,
+   "y": 1035
+  },
+  {
+   "t": 4.0,
+   "prop": "fan",
+   "state": "off",
+   "x": 140,
+   "y": 800
+  },
+  {
+   "t": 4.0,
+   "prop": "shadow",
+   "state": "following",
+   "x": 385.0,
+   "y": 1035
+  },
+  {
+   "t": 4.0,
+   "prop": "sun",
+   "state": "shining",
+   "x": 610,
+   "y": 150
+  },
+  {
+   "t": 4.0,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 4.0,
+   "prop": "basket",
+   "state": "ground",
+   "x": 500,
+   "y": 1035
+  },
+  {
+   "t": 4.0,
+   "prop": "fan",
+   "state": "off",
+   "x": 140,
+   "y": 800
+  },
+  {
+   "t": 4.0,
+   "prop": "shadow",
+   "state": "following",
+   "x": 385.0,
+   "y": 1035
+  },
+  {
+   "t": 4.0,
+   "prop": "sun",
+   "state": "shining",
+   "x": 610,
+   "y": 150
+  },
+  {
+   "t": 5.8,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 5.8,
+   "prop": "basket",
+   "state": "ground",
+   "x": 500,
+   "y": 1035
+  },
+  {
+   "t": 5.8,
+   "prop": "fan",
+   "state": "off",
+   "x": 140,
+   "y": 800
+  },
+  {
+   "t": 5.8,
+   "prop": "shadow",
+   "state": "following",
+   "x": 385.0,
+   "y": 1035
+  },
+  {
+   "t": 5.8,
+   "prop": "sun",
+   "state": "shining",
+   "x": 610,
+   "y": 150
+  },
+  {
+   "t": 7.5,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 7.5,
+   "prop": "basket",
+   "state": "ground",
+   "x": 500,
+   "y": 1035
+  },
+  {
+   "t": 7.5,
+   "prop": "fan",
+   "state": "off",
+   "x": 140,
+   "y": 800
+  },
+  {
+   "t": 7.5,
+   "prop": "shadow",
+   "state": "following",
+   "x": 385.0,
+   "y": 1035
+  },
+  {
+   "t": 7.5,
+   "prop": "sun",
+   "state": "shining",
+   "x": 610,
+   "y": 150
+  },
+  {
+   "t": 20.0,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 20.0,
+   "prop": "basket",
+   "state": "ground",
+   "x": 500,
+   "y": 1035
+  },
+  {
+   "t": 20.0,
+   "prop": "fan",
+   "state": "off",
+   "x": 140,
+   "y": 800
+  },
+  {
+   "t": 20.0,
+   "prop": "shadow",
+   "state": "hiding",
+   "x": 605.0,
+   "y": 1035
+  },
+  {
+   "t": 20.0,
+   "prop": "sun",
+   "state": "shining",
+   "x": 610,
+   "y": 150
+  },
+  {
+   "t": 28.0,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 28.0,
+   "prop": "basket",
+   "state": "ground",
+   "x": 500,
+   "y": 1035
+  },
+  {
+   "t": 28.0,
+   "prop": "fan",
+   "state": "off",
+   "x": 140,
+   "y": 800
+  },
+  {
+   "t": 28.0,
+   "prop": "shadow",
+   "state": "jumping",
+   "x": 482.3,
+   "y": 1035
+  },
+  {
+   "t": 28.0,
+   "prop": "sun",
+   "state": "shining",
+   "x": 610,
+   "y": 150
+  },
+  {
+   "t": 45.5,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 45.5,
+   "prop": "basket",
+   "state": "ground",
+   "x": 500,
+   "y": 1035
+  },
+  {
+   "t": 45.5,
+   "prop": "fan",
+   "state": "off",
+   "x": 140,
+   "y": 800
+  },
+  {
+   "t": 45.5,
+   "prop": "shadow",
+   "state": "following",
+   "x": 405.0,
+   "y": 1035
+  },
+  {
+   "t": 45.5,
+   "prop": "sun",
+   "state": "shining",
+   "x": 610,
+   "y": 150
+  },
+  {
+   "t": 45.5,
+   "prop": "leaf",
+   "state": "plant",
+   "x": 640,
+   "y": 700
+  },
+  {
+   "t": 45.5,
+   "prop": "basket",
+   "state": "ground",
+   "x": 500,
+   "y": 1035
+  },
+  {
+   "t": 45.5,
+   "prop": "fan",
+   "state": "off",
+   "x": 140,
+   "y": 800
+  },
+  {
+   "t": 45.5,
+   "prop": "shadow",
+   "state": "following",
+   "x": 405.0,
+   "y": 1035
+  },
+  {
+   "t": 45.5,
+   "prop": "sun",
+   "state": "shining",
+   "x": 610,
+   "y": 150
+  },
+  {
    "t": 45,
    "prop": "leaf",
    "state": "plant",

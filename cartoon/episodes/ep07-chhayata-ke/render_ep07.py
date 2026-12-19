@@ -1,14 +1,90 @@
 #!/usr/bin/env python3
-"""Ep07 chhayata-ke, v6 system: mouthless bases, closures, acting, prop table.
-Voice PLACEHOLDER: synthetic viseme timeline from script; real Zephyr/Puck
-voice to be generated in AI Studio by parent, then re-mux."""
+"""Ep07 chhayata-ke v2: mouth shadow/ring fix.
+
+Root cause of v1 ring/smudge: v4 ANCHORS no longer match the current
+expression sprites (e.g. puchu-idle mouth cx .405 vs actual .50,
+puchu-wave .48 vs .67) and the inpaint ellipse was shorter than the
+baked mouth, so mouth corners/edges survived as dark smudges and the
+ellipse boundary showed as a shadow oval. Fix (proof v3 method):
+reload original sprites, harmonic-inpaint the baked mouth ONCE per
+pose with corrected anchors + mask covering the whole baked mouth,
+feathered mask edge (no patch ellipse, no ring), then S2 viseme kit
+on the clean mouthless base. Outputs video-only-v2.mp4; voice mux
+mix-voice-v2.sh -> ep07-v2.mp4."""
 import json, math, subprocess, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent / "ep05-gaye-phu"))
+import numpy as np
 from PIL import Image, ImageDraw
 import render_ep05_v4 as v4
 import render_ep05_v2 as v2
 from render_ep05_v2 import *
+
+# pose -> (char, mouth cx, cy, mouth w frac, baked w frac, face frac, mask h frac)
+FIXED_ANCHORS = {
+    "arif-idle":     ("arif", .500, .350, .190, .30, .62, .050),
+    "arif-laughing": ("arif", .610, .395, .200, .22, .55, .090),
+    "puchu-idle":    ("puchu", .420, .430, .155, .20, .75, .070),
+    "puchu-angry":   ("puchu", .335, .410, .175, .17, .60, .135),
+    "puchu-confused":("puchu", .260, .440, .210, .24, .65, .110),
+    "puchu-wave":    ("puchu", .500, .450, .145, .16, .55, .090),
+}
+
+def mouthless_fixed(name, img):
+    """Harmonic inpaint, mask covers whole baked mouth, feathered edge."""
+    char, mx, my, mw, baked, face, mh = FIXED_ANCHORS[name]
+    cx, cy = mx * img.width, my * img.height
+    _ms = (0.68, 0.72)
+    pw = baked * img.width * _ms[0]        # half-width + margin over corners
+    ph = mh * img.height * _ms[1]          # half-height + margin
+    x0 = max(0, int(cx - pw * 1.7)); x1 = min(img.width, int(cx + pw * 1.7) + 1)
+    y0 = max(0, int(cy - ph * 1.7)); y1 = min(img.height, int(cy + ph * 1.7) + 1)
+    arr = np.asarray(img).astype(float).copy()
+    crop = arr[y0:y1, x0:x1, :3].copy()
+    yy, xx = np.mgrid[y0:y1, x0:x1]
+    u, w_ = (xx - cx) / pw, (yy - cy) / ph
+    rr = u * u + w_ * w_
+    mask = rr < 1.0
+    lum = crop.mean(axis=2)
+    if char == "arif":  # skin only: exclude hair/outline/mouth interior
+        skin = (crop[..., 0] > 150) & (crop[..., 1] > 85) & (crop[..., 2] < 175) & (crop[..., 0] > crop[..., 1] + 18)
+    else:               # white muzzle / light fur only
+        skin = (lum > 175) & (crop[..., 0] > 180)
+    ring = (rr > 1.25) & (rr < 3.2) & (arr[y0:y1, x0:x1, 3] > 200) & skin
+    # vertical skin-gradient fill: per column lerp clean skin above the
+    # mouth to clean skin below it (boundary diffusion pulled dark
+    # mouth/outline colour in as a blotch on laughing/wave/confused)
+    med = np.median(crop[ring], axis=0)
+    filled = crop.copy()
+    for j in range(crop.shape[1]):
+        col_mask = mask[:, j]
+        if not col_mask.any():
+            continue
+        rows = np.where(col_mask)[0]
+        top, bot = rows.min(), rows.max()
+        above = next((crop[k, j] for k in range(top - 1, -1, -1) if skin[k, j]), med)
+        below = next((crop[k, j] for k in range(bot + 1, crop.shape[0]) if skin[k, j]), med)
+        for k in rows:
+            f = (k - top + 1) / (bot - top + 2)
+            filled[k, j] = above * (1 - f) + below * f
+    crop[mask] = filled[mask]
+    for _ in range(300):  # light harmonic smoothing of the gradient fill
+        avg = 0.25 * (np.roll(crop, 1, 0) + np.roll(crop, -1, 0) +
+                      np.roll(crop, 1, 1) + np.roll(crop, -1, 1))
+        crop[mask] = 0.5 * crop[mask] + 0.5 * avg[mask]
+    # feathered blend at mask edge: no oval boundary / shadow ring
+    feather = np.clip((1.0 - np.sqrt(rr)) / 0.18, 0.0, 1.0)[..., None]
+    feather = feather * feather * (3 - 2 * feather)
+    arr[y0:y1, x0:x1, :3] = feather * crop + (1 - feather) * arr[y0:y1, x0:x1, :3]
+    return Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), "RGBA")
+
+for _name, _a in FIXED_ANCHORS.items():
+    _orig = v2.load(f"assets-library/expressions/{_name}.png")
+    v2.EXPR[_name] = mouthless_fixed(_name, _orig)
+    v4.ANCHORS[_name] = _a[:6]
+    v4.POSE[id(v2.EXPR[_name])] = _name
+    v4.CHAR_OF[_name] = _a[0]
+EXPR = v2.EXPR
 
 OUT = Path(__file__).parent
 DUR = 52.0
@@ -151,7 +227,7 @@ def main():
     n=int(DUR*FPS)
     cmd=["ffmpeg","-y","-v","error","-f","rawvideo","-pix_fmt","rgb24","-s",f"{W}x{H}",
          "-r",str(FPS),"-i","-","-c:v","libx264","-pix_fmt","yuv420p","-crf","19",
-         str(OUT/"video-only.mp4")]
+         str(OUT/"video-only-v2.mp4")]
     p=subprocess.Popen(cmd,stdin=subprocess.PIPE)
     for i in range(n):
         p.stdin.write(frame_at(i/FPS).convert("RGB").tobytes())
@@ -162,7 +238,18 @@ def main():
     for i,tt in enumerate(times):
         im=frame_at(tt).convert("RGB").resize((240,426))
         sheet.paste(im,((i%3)*240,(i//3)*426))
-    sheet.save(OUT/"contact.jpg",quality=85)
+    sheet.save(OUT/"contact-v2.jpg",quality=85)
+    # mouth closeups: speaking + listener faces, ring check
+    shots=[(1.0,(380,560,720,900)),(4.0,(380,560,720,900)),
+           (4.0,(140,640,480,980)),(5.8,(180,640,520,980)),
+           (7.5,(380,560,720,900)),(20.0,(340,640,680,980)),
+           (28.0,(220,560,560,900)),(45.5,(360,560,720,920)),
+           (45.5,(120,640,460,980))]
+    ms=Image.new("RGB",(340*3,366*3),(20,20,20)); md=ImageDraw.Draw(ms)
+    for i,(tt,box) in enumerate(shots):
+        ms.paste(frame_at(tt).convert("RGB").crop(box),((i%3)*340,(i//3)*366+26))
+        md.text(((i%3)*340+8,(i//3)*366+5),f"t={tt}s box={box}",fill=(255,255,120))
+    ms.save(OUT/"contact-v2-mouth.jpg",quality=90)
     th=frame_at(45).convert("RGB"); d=ImageDraw.Draw(th)
     f=font(64); txt="ছায়াটা কে?!"
     tw=d.textlength(txt,font=f)
