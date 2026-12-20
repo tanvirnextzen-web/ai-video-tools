@@ -1,0 +1,8881 @@
+{
+ "table": [
+  [
+   "hook",
+   0,
+   6,
+   "bhulu buries bone"
+  ],
+  [
+   "dig",
+   6,
+   13,
+   "puchu digs dirt on arif"
+  ],
+  [
+   "held",
+   13,
+   20,
+   "bone out bhulu shocked"
+  ],
+  [
+   "chase",
+   20,
+   27,
+   "bhulu chases"
+  ],
+  [
+   "basket",
+   27,
+   34,
+   "puchu hides basket"
+  ],
+  [
+   "flip",
+   34,
+   41,
+   "basket flips bone on arif head"
+  ],
+  [
+   "share",
+   41,
+   47,
+   "share half half"
+  ],
+  [
+   "tag",
+   47,
+   52,
+   "catchphrase comment"
+  ]
+ ],
+ "frames": [
+  {
+   "t": 0.0,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 0.042,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 0.083,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 0.125,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 0.167,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 0.208,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 0.25,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 0.292,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 0.333,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 0.375,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 0.417,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 0.458,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 0.5,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 0.542,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 0.583,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 0.625,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 0.667,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 0.708,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 0.75,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 0.792,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 0.833,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 0.875,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 0.917,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 0.958,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 1.0,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 1.042,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 1.083,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 1.125,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 1.167,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 1.208,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 1.25,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 1.292,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 1.333,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 1.375,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 1.417,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 1.458,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 1.5,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 1.542,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 1.583,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 1.625,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 1.667,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 1.708,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 1.75,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 1.792,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 1.833,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 1.875,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 1.917,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 1.958,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 2.0,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 2.042,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 2.083,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 2.125,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 2.167,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 2.208,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 2.25,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 2.292,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 2.333,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 2.375,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 2.417,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 2.458,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 2.5,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 2.542,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 2.583,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 2.625,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 2.667,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 2.708,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 2.75,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 2.792,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 2.833,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 2.875,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 2.917,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 2.958,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 3.0,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 3.042,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 3.083,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 3.125,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 3.167,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 3.208,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 3.25,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 3.292,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 3.333,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 3.375,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 3.417,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 3.458,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 3.5,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 3.542,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 3.583,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 3.625,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 3.667,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 3.708,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 3.75,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 3.792,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 3.833,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 3.875,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 3.917,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 3.958,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 4.0,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 4.042,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 4.083,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 4.125,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 4.167,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 4.208,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 4.25,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 4.292,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 4.333,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 4.375,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 4.417,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 4.458,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 4.5,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 4.542,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 4.583,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 4.625,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 4.667,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 4.708,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 4.75,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 4.792,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 4.833,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 4.875,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 4.917,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 4.958,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 5.0,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 5.042,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 5.083,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 5.125,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 5.167,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 5.208,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 5.25,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 5.292,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 5.333,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 5.375,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 5.417,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 5.458,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 5.5,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 5.542,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 5.583,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 5.625,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 5.667,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 5.708,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 5.75,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 5.792,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 5.833,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 5.875,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 5.917,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 5.958,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 6.0,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 6.042,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 6.083,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 6.125,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 6.167,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 6.208,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 6.25,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 6.292,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 6.333,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 6.375,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 6.417,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 6.458,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 6.5,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 6.542,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 6.583,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 6.625,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 6.667,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 6.708,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 6.75,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 6.792,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 6.833,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 6.875,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 6.917,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 6.958,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 7.0,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 7.042,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 7.083,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 7.125,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 7.167,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 7.208,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 7.25,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 7.292,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 7.333,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 7.375,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 7.417,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 7.458,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 7.5,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 7.542,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 7.583,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 7.625,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 7.667,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 7.708,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 7.75,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 7.792,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 7.833,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 7.875,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 7.917,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 7.958,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 8.0,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 8.042,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 8.083,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 8.125,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 8.167,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 8.208,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 8.25,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 8.292,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 8.333,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 8.375,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 8.417,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 8.458,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 8.5,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 8.542,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 8.583,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 8.625,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 8.667,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 8.708,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 8.75,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 8.792,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 8.833,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 8.875,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 8.917,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 8.958,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 9.0,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 9.042,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 9.083,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 9.125,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 9.167,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 9.208,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 9.25,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 9.292,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 9.333,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 9.375,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 9.417,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 9.458,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 9.5,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 9.542,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 9.583,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 9.625,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 9.667,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 9.708,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 9.75,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 9.792,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 9.833,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 9.875,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 9.917,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 9.958,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 10.0,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 10.042,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 10.083,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 10.125,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 10.167,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 10.208,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 10.25,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 10.292,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 10.333,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 10.375,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 10.417,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 10.458,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 10.5,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 10.542,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 10.583,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 10.625,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 10.667,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 10.708,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 10.75,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 10.792,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 10.833,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 10.875,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 10.917,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 10.958,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 11.0,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 11.042,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 11.083,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 11.125,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 11.167,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 11.208,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 11.25,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 11.292,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 11.333,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 11.375,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 11.417,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 11.458,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 11.5,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 11.542,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 11.583,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 11.625,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 11.667,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 11.708,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 11.75,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 11.792,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 11.833,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 11.875,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 11.917,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 11.958,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 12.0,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 12.042,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 12.083,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 12.125,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 12.167,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 12.208,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 12.25,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 12.292,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 12.333,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 12.375,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 12.417,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 12.458,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 12.5,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 12.542,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 12.583,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 12.625,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 12.667,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 12.708,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 12.75,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 12.792,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 12.833,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 12.875,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 12.917,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 12.958,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 13.0,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 13.042,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 13.083,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 13.125,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 13.167,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 13.208,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 13.25,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 13.292,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 13.333,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 13.375,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 13.417,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 13.458,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 13.5,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 13.542,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 13.583,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 13.625,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 13.667,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 13.708,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 13.75,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 13.792,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 13.833,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 13.875,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 13.917,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 13.958,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 14.0,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 14.042,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 14.083,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 14.125,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 14.167,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 14.208,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 14.25,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 14.292,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 14.333,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 14.375,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 14.417,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 14.458,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 14.5,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 14.542,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 14.583,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 14.625,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 14.667,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 14.708,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 14.75,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 14.792,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 14.833,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 14.875,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 14.917,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 14.958,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 15.0,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 15.042,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 15.083,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 15.125,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 15.167,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 15.208,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 15.25,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 15.292,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 15.333,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 15.375,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 15.417,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 15.458,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 15.5,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 15.542,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 15.583,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 15.625,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 15.667,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 15.708,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 15.75,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 15.792,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 15.833,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 15.875,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 15.917,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 15.958,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 16.0,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 16.042,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 16.083,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 16.125,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 16.167,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 16.208,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 16.25,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 16.292,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 16.333,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 16.375,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 16.417,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 16.458,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 16.5,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 16.542,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 16.583,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 16.625,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 16.667,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 16.708,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 16.75,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 16.792,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 16.833,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 16.875,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 16.917,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 16.958,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 17.0,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 17.042,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 17.083,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 17.125,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 17.167,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 17.208,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 17.25,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 17.292,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 17.333,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 17.375,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 17.417,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 17.458,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 17.5,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 17.542,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 17.583,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 17.625,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 17.667,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 17.708,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 17.75,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 17.792,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 17.833,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 17.875,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 17.917,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 17.958,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 18.0,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 18.042,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 18.083,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 18.125,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 18.167,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 18.208,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 18.25,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 18.292,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 18.333,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 18.375,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 18.417,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 18.458,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 18.5,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 18.542,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 18.583,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 18.625,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 18.667,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 18.708,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 18.75,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 18.792,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 18.833,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 18.875,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 18.917,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 18.958,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 19.0,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 19.042,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 19.083,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 19.125,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 19.167,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 19.208,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 19.25,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 19.292,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 19.333,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 19.375,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 19.417,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 19.458,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 19.5,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 19.542,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 19.583,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 19.625,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 19.667,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 19.708,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 19.75,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 19.792,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 19.833,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 19.875,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 19.917,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 19.958,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 20.0,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 20.042,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 20.083,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 20.125,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 20.167,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 20.208,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 20.25,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 20.292,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 20.333,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 20.375,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 20.417,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 20.458,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 20.5,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 20.542,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 20.583,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 20.625,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 20.667,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 20.708,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 20.75,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 20.792,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 20.833,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 20.875,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 20.917,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 20.958,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 21.0,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 21.042,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 21.083,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 21.125,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 21.167,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 21.208,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 21.25,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 21.292,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 21.333,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 21.375,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 21.417,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 21.458,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 21.5,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 21.542,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 21.583,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 21.625,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 21.667,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 21.708,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 21.75,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 21.792,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 21.833,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 21.875,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 21.917,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 21.958,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 22.0,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 22.042,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 22.083,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 22.125,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 22.167,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 22.208,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 22.25,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 22.292,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 22.333,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 22.375,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 22.417,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 22.458,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 22.5,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 22.542,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 22.583,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 22.625,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 22.667,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 22.708,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 22.75,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 22.792,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 22.833,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 22.875,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 22.917,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 22.958,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 23.0,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 23.042,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 23.083,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 23.125,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 23.167,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 23.208,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 23.25,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 23.292,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 23.333,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 23.375,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 23.417,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 23.458,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 23.5,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 23.542,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 23.583,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 23.625,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 23.667,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 23.708,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 23.75,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 23.792,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 23.833,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 23.875,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 23.917,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 23.958,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 24.0,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 24.042,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 24.083,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 24.125,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 24.167,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 24.208,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 24.25,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 24.292,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 24.333,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 24.375,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 24.417,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 24.458,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 24.5,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 24.542,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 24.583,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 24.625,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 24.667,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 24.708,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 24.75,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 24.792,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 24.833,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 24.875,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 24.917,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 24.958,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 25.0,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 25.042,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 25.083,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 25.125,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 25.167,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 25.208,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 25.25,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 25.292,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 25.333,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 25.375,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 25.417,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 25.458,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 25.5,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 25.542,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 25.583,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 25.625,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 25.667,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 25.708,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 25.75,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 25.792,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 25.833,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 25.875,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 25.917,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 25.958,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 26.0,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 26.042,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 26.083,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 26.125,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 26.167,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 26.208,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 26.25,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 26.292,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 26.333,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 26.375,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 26.417,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 26.458,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 26.5,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 26.542,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 26.583,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 26.625,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 26.667,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 26.708,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 26.75,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 26.792,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 26.833,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 26.875,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 26.917,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 26.958,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 27.0,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 27.042,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 27.083,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 27.125,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 27.167,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 27.208,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 27.25,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 27.292,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 27.333,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 27.375,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 27.417,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 27.458,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 27.5,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 27.542,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 27.583,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 27.625,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 27.667,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 27.708,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 27.75,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 27.792,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 27.833,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 27.875,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 27.917,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 27.958,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 28.0,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 28.042,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 28.083,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 28.125,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 28.167,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 28.208,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 28.25,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 28.292,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 28.333,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 28.375,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 28.417,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 28.458,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 28.5,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 28.542,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 28.583,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 28.625,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 28.667,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 28.708,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 28.75,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 28.792,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 28.833,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 28.875,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 28.917,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 28.958,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 29.0,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 29.042,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 29.083,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 29.125,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 29.167,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 29.208,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 29.25,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 29.292,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 29.333,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 29.375,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 29.417,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 29.458,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 29.5,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 29.542,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 29.583,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 29.625,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 29.667,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 29.708,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 29.75,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 29.792,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 29.833,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 29.875,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 29.917,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 29.958,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 30.0,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 30.042,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 30.083,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 30.125,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 30.167,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 30.208,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 30.25,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 30.292,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 30.333,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 30.375,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 30.417,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 30.458,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 30.5,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 30.542,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 30.583,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 30.625,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 30.667,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 30.708,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 30.75,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 30.792,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 30.833,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 30.875,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 30.917,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 30.958,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 31.0,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 31.042,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 31.083,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 31.125,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 31.167,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 31.208,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 31.25,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 31.292,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 31.333,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 31.375,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 31.417,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 31.458,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 31.5,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 31.542,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 31.583,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 31.625,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 31.667,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 31.708,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 31.75,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 31.792,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 31.833,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 31.875,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 31.917,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 31.958,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 32.0,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 32.042,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 32.083,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 32.125,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 32.167,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 32.208,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 32.25,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 32.292,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 32.333,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 32.375,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 32.417,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 32.458,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 32.5,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 32.542,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 32.583,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 32.625,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 32.667,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 32.708,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 32.75,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 32.792,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 32.833,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 32.875,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 32.917,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 32.958,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 33.0,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 33.042,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 33.083,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 33.125,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 33.167,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 33.208,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 33.25,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 33.292,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 33.333,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 33.375,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 33.417,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 33.458,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 33.5,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 33.542,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 33.583,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 33.625,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 33.667,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 33.708,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 33.75,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 33.792,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 33.833,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 33.875,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 33.917,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 33.958,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 34.0,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 34.042,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 34.083,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 34.125,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 34.167,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 34.208,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 34.25,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 34.292,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 34.333,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 34.375,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 34.417,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 34.458,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 34.5,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 34.542,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 34.583,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 34.625,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 34.667,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 34.708,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 34.75,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 34.792,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 34.833,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 34.875,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 34.917,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 34.958,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 35.0,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 35.042,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 35.083,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 35.125,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 35.167,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 35.208,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 35.25,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 35.292,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 35.333,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 35.375,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 35.417,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 35.458,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 35.5,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 35.542,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 35.583,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 35.625,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 35.667,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 35.708,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 35.75,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 35.792,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 35.833,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 35.875,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 35.917,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 35.958,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 36.0,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 36.042,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 36.083,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 36.125,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 36.167,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 36.208,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 36.25,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 36.292,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 36.333,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 36.375,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 36.417,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 36.458,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 36.5,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 36.542,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 36.583,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 36.625,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 36.667,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 36.708,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 36.75,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 36.792,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 36.833,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 36.875,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 36.917,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 36.958,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 37.0,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 37.042,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 37.083,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 37.125,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 37.167,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 37.208,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 37.25,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 37.292,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 37.333,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 37.375,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 37.417,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 37.458,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 37.5,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 37.542,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 37.583,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 37.625,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 37.667,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 37.708,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 37.75,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 37.792,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 37.833,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 37.875,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 37.917,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 37.958,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 38.0,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 38.042,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 38.083,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 38.125,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 38.167,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 38.208,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 38.25,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 38.292,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 38.333,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 38.375,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 38.417,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 38.458,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 38.5,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 38.542,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 38.583,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 38.625,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 38.667,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 38.708,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 38.75,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 38.792,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 38.833,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 38.875,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 38.917,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 38.958,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 39.0,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 39.042,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 39.083,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 39.125,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 39.167,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 39.208,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 39.25,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 39.292,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 39.333,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 39.375,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 39.417,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 39.458,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 39.5,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 39.542,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 39.583,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 39.625,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 39.667,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 39.708,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 39.75,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 39.792,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 39.833,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 39.875,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 39.917,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 39.958,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 40.0,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 40.042,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 40.083,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 40.125,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 40.167,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 40.208,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 40.25,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 40.292,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 40.333,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 40.375,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 40.417,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 40.458,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 40.5,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 40.542,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 40.583,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 40.625,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 40.667,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 40.708,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 40.75,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 40.792,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 40.833,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 40.875,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 40.917,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 40.958,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 41.0,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 41.042,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 41.083,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 41.125,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 41.167,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 41.208,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 41.25,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 41.292,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 41.333,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 41.375,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 41.417,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 41.458,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 41.5,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 41.542,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 41.583,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 41.625,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 41.667,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 41.708,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 41.75,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 41.792,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 41.833,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 41.875,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 41.917,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 41.958,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 42.0,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 42.042,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 42.083,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 42.125,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 42.167,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 42.208,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 42.25,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 42.292,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 42.333,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 42.375,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 42.417,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 42.458,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 42.5,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 42.542,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 42.583,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 42.625,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 42.667,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 42.708,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 42.75,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 42.792,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 42.833,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 42.875,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 42.917,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 42.958,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 43.0,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 43.042,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 43.083,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 43.125,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 43.167,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 43.208,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 43.25,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 43.292,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 43.333,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 43.375,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 43.417,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 43.458,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 43.5,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 43.542,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 43.583,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 43.625,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 43.667,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 43.708,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 43.75,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 43.792,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 43.833,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 43.875,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 43.917,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 43.958,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 44.0,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 44.042,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 44.083,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 44.125,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 44.167,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 44.208,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 44.25,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 44.292,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 44.333,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 44.375,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 44.417,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 44.458,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 44.5,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 44.542,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 44.583,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 44.625,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 44.667,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 44.708,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 44.75,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 44.792,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 44.833,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 44.875,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 44.917,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 44.958,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 45.0,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 45.042,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 45.083,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 45.125,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 45.167,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 45.208,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 45.25,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 45.292,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 45.333,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 45.375,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 45.417,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 45.458,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 45.5,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 45.542,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 45.583,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 45.625,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 45.667,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 45.708,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 45.75,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 45.792,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 45.833,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 45.875,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 45.917,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 45.958,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 46.0,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 46.042,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 46.083,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 46.125,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 46.167,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 46.208,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 46.25,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 46.292,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 46.333,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 46.375,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 46.417,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 46.458,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 46.5,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 46.542,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 46.583,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 46.625,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 46.667,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 46.708,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 46.75,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 46.792,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 46.833,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 46.875,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 46.917,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 46.958,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 47.0,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 47.042,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 47.083,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 47.125,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 47.167,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 47.208,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 47.25,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 47.292,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 47.333,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 47.375,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 47.417,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 47.458,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 47.5,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 47.542,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 47.583,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 47.625,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 47.667,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 47.708,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 47.75,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 47.792,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 47.833,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 47.875,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 47.917,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 47.958,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.0,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.042,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.083,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.125,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.167,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.208,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.25,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.292,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.333,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.375,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.417,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.458,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.5,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.542,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.583,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.625,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.667,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.708,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.75,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.792,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.833,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.875,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.917,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.958,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.9,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.9,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.9,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.9,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.9,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.9,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.9,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.9,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.9,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.9,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.9,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.9,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.9,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.9,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.9,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.9,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.9,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.9,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.9,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.9,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.9,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.9,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.9,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.9,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.9,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.9,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.9,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.9,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.9,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.9,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.9,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.9,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.9,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.9,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.9,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.9,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.9,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.9,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.9,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.9,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.9,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.9,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.9,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.9,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.9,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.9,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.9,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.9,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.9,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.9,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.9,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.9,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.9,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.9,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.9,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.9,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.9,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.9,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.9,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.9,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.9,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.9,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.9,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.9,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.9,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.9,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.9,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.9,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.9,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.9,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.9,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48.9,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 1,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 4.5,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  },
+  {
+   "t": 9,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 11,
+   "prop": "bone",
+   "state": "digging",
+   "x": 430,
+   "y": 1005
+  },
+  {
+   "t": 15,
+   "prop": "bone",
+   "state": "held",
+   "x": 360,
+   "y": 760
+  },
+  {
+   "t": 23,
+   "prop": "bone",
+   "state": "chase",
+   "x": 300,
+   "y": 760
+  },
+  {
+   "t": 31,
+   "prop": "bone",
+   "state": "basket",
+   "x": 540,
+   "y": 865
+  },
+  {
+   "t": 36,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 39,
+   "prop": "bone",
+   "state": "head",
+   "x": 200,
+   "y": 520
+  },
+  {
+   "t": 43,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 45.5,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 48,
+   "prop": "bone",
+   "state": "shared",
+   "x": 360,
+   "y": 990
+  },
+  {
+   "t": 2,
+   "prop": "bone",
+   "state": "buried",
+   "x": 520,
+   "y": 1010
+  }
+ ]
+}
