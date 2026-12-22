@@ -92,6 +92,9 @@ export function ffmpegArgs(o: { format: Exclude<VideoFormat, "png">; width: numb
 function workerSpec(): { url: URL; execArgv?: string[] } {
   const fromSource = import.meta.url.endsWith(".ts");
   const url = new URL(`./render-worker${fromSource ? ".ts" : ".js"}`, import.meta.url);
+  // (Windows: a worker does not get the loaders the main thread was started with, and `--import tsx`
+  // in its execArgv comes too late for a .ts entry — start it from a JS entry that registers tsx.)
+  if (fromSource && process.platform === "win32") return { url: new URL("./render-worker-boot.mjs", import.meta.url), execArgv: [] };
   if (!fromSource || process.execArgv.some((a) => /[\\/]tsx[\\/]dist[\\/]/.test(a))) return { url };
   // Started some other way (a test runner): register tsx in the worker.
   const tsx = pathToFileURL(createRequire(import.meta.url).resolve("tsx/esm")).href;

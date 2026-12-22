@@ -6,7 +6,7 @@ import { type CartoonAnatomy } from "./anatomy";
 export type CartoonBuild = "baby" | "child" | "kid" | "teen" | "woman" | "man" | "big" | "elder";
 export type CartoonHair =
   | "bowl" | "sidePart" | "afro" | "puffs" | "ponytail" | "long" | "perm" | "mullet"
-  | "buzz" | "curly" | "bald" | "bun" | "braids" | "rollers" | "tuft" | "receding" | "slick" | "bob" | "curtains" | "spiky"
+  | "buzz" | "curly" | "sidePartShort" | "bald" | "bun" | "braids" | "rollers" | "tuft" | "receding" | "slick" | "bob" | "curtains" | "spiky"
   | "animeSpiky" | "animeShort" | "animeLong" | "animePonytail" | "animeTwintails";
 export type CartoonHat = "cap" | "capBack" | "flatCap" | "top" | "bowler" | "cowboy";
 export type CartoonNose = "button" | "round" | "long" | "wide";
@@ -15,7 +15,7 @@ export type CartoonTop =
   | "tee" | "stripes" | "polo" | "shirt" | "tank" | "jersey" | "blouse" | "dress" | "overalls" | "jacket" | "cardigan" | "blazer";
 export type CartoonBottom = "pants" | "shorts" | "bermuda" | "skirt" | "longSkirt";
 /** A print on the top: horizontal stripes, thin vertical stripes (a dress shirt), checks. */
-export type CartoonPattern = "stripes" | "pinstripes" | "checks" | "polka";
+export type CartoonPattern = "stripes" | "pinstripes" | "checks" | "polka" | "gingham";
 export type CartoonShoes = "sneakers" | "studded" | "canvas" | "flipflops" | "dress" | "heels" | "sandals";
 
 export interface CartoonLook {
@@ -65,6 +65,10 @@ export interface CartoonLook {
   /** A wristwatch on the near arm. */
   watch?: string;
   moustache?: boolean;
+  /** How far above the mouth the moustache sits, in head radii (default 0: on the mouth). */
+  moustacheY?: number;
+  /** Brow thickness multiplier (a bold-browed man: 1.6). */
+  browThick?: number;
   goatee?: boolean;
   freckles?: boolean;
   earrings?: boolean;
@@ -93,6 +97,10 @@ export interface CartoonLook {
   gamchha?: string;
   /** Plaid lungi print on a long skirt bottom (line colour). */
   lungi?: string;
+  /** The light squares of a `gingham` print (default a near-white tint of `topColor`). */
+  checkLight?: string;
+  /** No breast pocket on a `shirt`. */
+  noPocket?: boolean;
   /** A bindi dot on the forehead. */
   bindi?: boolean;
   /** Puff sleeves on a dress (a little girl's frock). */

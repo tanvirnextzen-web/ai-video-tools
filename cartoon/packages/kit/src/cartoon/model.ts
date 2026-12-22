@@ -270,6 +270,22 @@ export function model(look: CartoonLook, mirror = false, a: CartoonAnatomy = car
       hair = above(blend(u * 0.15, shell(u * 0.1), quiff), line(hy - u * 0.56, u * 0.4, hy + u * 0.45));
       break;
     }
+    case "sidePartShort": {
+      // A grown man's short side part (Karim): hair sits ON the skull — a high hairline over a bare
+      // forehead, a parting on one side, the top swept over in a soft wave, short at the sides with
+      // sideburns in front of the ears, tapered at the nape. Ears stay out.
+      const base = above(shell(u * 0.06), (x, z) => {
+        const f = hy - u * 0.8 + u * 0.36 * Math.min(1, (x / u) ** 2);
+        const s = smoothstep(u * 0.35, -u * 0.45, z);
+        return f * (1 - s) + (hy + u * 0.32) * s;
+      });
+      const sweep = intersect(ellipsoid([M * u * 0.12, hy - u * 0.86, u * 0.18], [u * 0.82, u * 0.36, u * 0.8]), shell(u * 0.26));
+      const wave = ellipsoid([M * u * 0.38, hy - u * 0.76, u * 0.62], [u * 0.36, u * 0.2, u * 0.22]);
+      const burns: Sdf[] = [-1, 1].map((sd) => capsule([sd * u * 0.93, hy - u * 0.34, u * 0.34], [sd * u * 0.95, hy + u * 0.12, u * 0.3], u * 0.1, u * 0.065));
+      hair = blend(u * 0.06, base, sweep, wave, ...burns);
+      // The parting: a thin line of skin on the far side of the top.
+      break;
+    }
     case "afro":
       hair = above(union(shell(u * 0.06), bumpy(sphere([0, hy - u * 0.4, -u * 0.15], u * 1.42), u * 0.05, u * 0.34)), line(hy - u * 0.52, u * 0.55, hy + u * 0.55));
       break;
@@ -768,10 +784,11 @@ export function model(look: CartoonLook, mirror = false, a: CartoonAnatomy = car
         if (z > 0 && Math.abs(x) < neckR * 1.9 && yy < torsoTop + T * 0.16) return "top2";
         return "top";
       case "shirt":
+        if (look.pattern === "gingham" && z > 0 && Math.abs(x) < b.S * 0.09 && yy > torsoTop + T * 0.1) return "top";
         if (z > 0 && Math.abs(x) < b.S * 0.09 && yy > torsoTop + T * 0.1) return Math.abs(((yy - torsoTop) / (T * 0.16)) % 1 - 0.5) < 0.12 && Math.abs(x) < b.S * 0.035 ? "lapel" : "top2";
         if (z > 0 && Math.abs(x) < neckR * 1.8 && yy < torsoTop + T * 0.14) return "top2";
         // The breast pocket is on the wearer's left.
-        if (z > 0 && M * x > b.S * 0.22 && M * x < b.S * 0.62 && yy > -L - T * 0.76 && yy < -L - T * 0.56) return "pocket";
+        if (!look.noPocket && z > 0 && M * x > b.S * 0.22 && M * x < b.S * 0.62 && yy > -L - T * 0.76 && yy < -L - T * 0.56) return "pocket";
         return "top";
       case "tank":
         if (Math.abs(x) > b.S * 0.56 && yy < shoulder + T * 0.24) return "skin";
@@ -830,6 +847,12 @@ export function model(look: CartoonLook, mirror = false, a: CartoonAnatomy = car
       const cx = (Math.floor(ax / (period * 1.6)) + 0.5) * period * 1.6, cy = torsoTop + (row + 0.5) * period * 1.6;
       return Math.hypot(ax - cx, yy - cy) < period * 0.42 ? "stripe" : k;
     }
+    if (look.pattern === "gingham") {
+      // Gingham (a Bangladeshi checked shirt): bands half the period wide each way, the squares where
+      // both cross dark, one band mid (the top colour), none light — no outline between them.
+      const g = period * 1.7, bx = ((around % g) + g) % g < g / 2, by = ((((yy - torsoTop) % g) + g) % g) < g / 2;
+      return bx && by ? "stripe" : bx || by ? k : "checkLight";
+    }
     if (look.pattern === "checks") { const gx = Math.abs((around % period) / period - 0.5), gy = Math.abs(((yy - torsoTop) % period) / period - 0.5); return gx > 0.38 || gy > 0.38 ? "stripe" : k; }
     return (Math.floor(around / period) + Math.floor((yy - torsoTop) / period)) % 2 ? "stripe" : k;
   };
@@ -846,10 +869,28 @@ export function model(look: CartoonLook, mirror = false, a: CartoonAnatomy = car
         sphere([0, torsoTop + T * 0.33, b.D * 1.08], T * 0.075),
       )
     : undefined;
-  const gamchha = look.gamchha ? box([b.S * 1.02, torsoTop + T * 0.44, 0], [b.S * 0.27, T * 0.48, b.D * 2.4], 3) : undefined;
+  // A gamchha over the near shoulder (Karim): a cloth band hanging down the chest and down the back,
+  // bridged over the top of the shoulder — not a box beside the body (from the side it was a slab).
+  const gamchha = look.gamchha ? (() => {
+    const gx = b.S * 0.56, gw = b.S * 0.27, top = torsoTop + T * 0.02, bot = torsoTop + T * 0.72;
+    let zf = -Infinity, zb = Infinity;
+    for (let yy = top; yy <= bot; yy += T * 0.05) for (const xx of [gx - gw, gx, gx + gw]) {
+      zf = Math.max(zf, surfaceZ(body, xx, yy) ?? -Infinity);
+      zb = Math.min(zb, -(surfaceZ((x, y2, z) => body(x, y2, -z), xx, yy) ?? Infinity));
+    }
+    const zs = surfaceZ(body, gx, torsoTop + T * 0.08) ?? b.D, zsb = -(surfaceZ((x, y2, z) => body(x, y2, -z), gx, torsoTop + T * 0.08) ?? b.D);
+    const front = box([gx, (top + bot) / 2, (zs + zf) / 2 + 1], [gw, (bot - top) / 2, Math.max(3, (zf - zs) / 2 + 3)], 2.5);
+    const back = box([gx, (top + bot - T * 0.08) / 2, (zsb + zb) / 2 - 1], [gw, (bot - top - T * 0.08) / 2, Math.max(3, (zsb - zb) / 2 + 3)], 2.5);
+    const over = intersect(grow(body, 4), box([gx, torsoTop - T * 0.02, (zs + zsb) / 2], [gw, T * 0.12, (zs - zsb) / 2 + 4], 2));
+    return union(front, back, over);
+  })() : undefined;
   const extras = (p: V3, k: string): string => {
     const [x, yy, z] = p;
-    if (gamchha && gamchha(x, yy, z) < 0.8) return (Math.floor((x - b.S * 0.5) / (b.S * 0.14)) + Math.floor((yy - torsoTop) / (T * 0.11))) % 2 ? "gamchha" : "gamchhaLight";
+    if (gamchha && gamchha(x, yy, z) < 0.8) {
+      // (Red-white gingham, mostly red: red bands both ways, white only where neither runs.)
+      const g = b.S * 0.3, bx = ((((x - b.S * 0.4) % g) + g) % g) < g * 0.6, by = ((((yy - torsoTop) % g) + g) % g) < g * 0.6;
+      return bx && by ? "gamchha" : bx || by ? "gamchhaMid" : "gamchhaLight";
+    }
     if (sweater && sweater(x, yy, z) < 0.8) return "sweater";
     // Saree pallu: a diagonal drape from one shoulder across the torso to the opposite waist,
     // with a border stripe along both edges (front only; the back keeps the blouse colour).
@@ -866,7 +907,14 @@ export function model(look: CartoonLook, mirror = false, a: CartoonAnatomy = car
       if (z <= 0 && x > b.S * 0.18 && x < b.S * 1.02) return x > b.S * 0.82 ? "sareeBorder" : "saree";
     }
     // (Under a buttoned jacket the tie ends at the button.)
-    if (look.top === "shirt" && z > 0 && yy > torsoTop && Math.abs(x) < b.S * 0.09) return Math.abs(((yy - torsoTop) / (T * 0.16)) % 1 - 0.5) < 0.16 && Math.abs(x) < b.S * 0.035 ? "stripe" : "top2";
+    if (look.top === "shirt" && look.pattern === "gingham" && z > 0 && yy > torsoTop + T * 0.12) {
+      // A gingham shirt's placket: the print runs on across it, one dark seam where the fronts overlap,
+      // light buttons down it.
+      const bt = Math.abs((((yy - torsoTop) / (T * 0.17)) % 1) - 0.5) < 0.1 && Math.abs(x) < b.S * 0.032;
+      if (bt) return "checkLight";
+      if (x > b.S * 0.042 && x < b.S * 0.062) return "seam";
+    }
+    if (look.top === "shirt" && look.pattern !== "gingham" && z > 0 && yy > torsoTop && Math.abs(x) < b.S * 0.09) return Math.abs(((yy - torsoTop) / (T * 0.16)) % 1 - 0.5) < 0.16 && Math.abs(x) < b.S * 0.035 ? "stripe" : "top2";
     if (look.tie && z > 0 && yy > torsoTop + T * 0.06 && yy < (look.top === "blazer" ? torsoTop + T * COAT.button : -L - T * 0.12)) {
       const w = yy < torsoTop + T * 0.13 ? b.S * 0.07 : b.S * (0.06 + 0.06 * Math.min(1, (yy - torsoTop) / T));
       if (Math.abs(x) < w && k !== "top2" && k !== "lapel") return "tie";
@@ -888,16 +936,21 @@ export function model(look: CartoonLook, mirror = false, a: CartoonAnatomy = car
     if (item && item(p[0], p[1], p[2]) < 0.8) return p[1] > pocketTop ? "pocket" : p[1] < pocketTop - T * 0.032 ? "band" : "item";
     if (look.apron && p[2] > 0 && Math.abs(p[0]) < b.S * 0.72 && p[1] > torsoTop + T * 0.28) return "apron";
     // (Heavy: the shirt hangs over the waistband, down to the roll's underside.)
-    if (look.top !== "dress" && !roll && !coat && p[1] > waist + heavy * T * 0.16) return "bottom";
+    // (A shirt worn over a lungi hangs untucked, over its top, down to the hips.)
+    if (look.top !== "dress" && !roll && !coat && !(look.lungi && look.top === "shirt") && p[1] > waist + heavy * T * 0.16) return "bottom";
     return printed(p, topKey(p));
   };
 
   // Skirts and dresses (on the hips).
   let skirt: Sdf | undefined, skirtColor: ((p: V3) => string) | undefined;
-  const hem = look.bottom === "longSkirt" ? -L * 0.16 : -L * 0.5;
+  const hem = look.bottom === "longSkirt" ? (look.lungi ? -L * 0.3 : -L * 0.16) : -L * 0.5;
   if (look.bottom === "skirt" || look.bottom === "longSkirt") {
-    skirt = taper(waist - 4, hem, [Math.max(W, H) * (look.saree ? 0.99 : 1.08), b.D * 1.06], [H * (look.saree ? 1.3 : look.top === "dress" ? 1.78 : 1.52) + 12, b.D * 1.7], heavy * b.D * 0.3);
-    skirtColor = look.lungi ? (p) => { const gx = Math.abs(((p[0] % 22) + 22) % 22 - 11), gy = Math.abs(((p[1] % 22) + 22) % 22 - 11); return gx > 8.5 || gy > 8.5 ? "lungi" : "bottom"; }
+    // (A lungi is a tube of cloth: barely wider at the hem than at the waist.)
+    skirt = look.lungi
+      ? taper(look.top === "shirt" ? hip - 8 : waist - 4, hem, [Math.max(W, H) * 1.08, b.D * 1.08], [Math.max(W, H) * 1.16 + 6, b.D * 1.3], heavy * b.D * 0.3)
+      : taper(waist - 4, hem, [Math.max(W, H) * (look.saree ? 0.99 : 1.08), b.D * 1.06], [H * (look.saree ? 1.3 : look.top === "dress" ? 1.78 : 1.52) + 12, b.D * 1.7], heavy * b.D * 0.3);
+    // (Lungi plaid: gingham-like bands — dark where they cross, mid one way, light none — no outline.)
+    skirtColor = look.lungi ? (p) => { const g = 26, bx = (((p[0] % g) + g) % g) < g / 2, by = (((p[1] % g) + g) % g) < g / 2; return bx && by ? "lungiDark" : bx || by ? "bottom" : "lungiLight"; }
       : look.saree ? (p) => (p[1] > hem - 20 ? "sareeBorder" : Math.abs(((p[0] % 24) + 24) % 24 - 12) > 10.2 && p[2] > 0 ? "top" : "saree")
       : look.top === "dress" ? (p) => (Math.abs(((p[0] % 34) + 34) % 34 - 17) > 15.8 && p[2] > 0 ? "top2" : "top")
       : () => "bottom";

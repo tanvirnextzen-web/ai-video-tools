@@ -652,6 +652,103 @@ export function humanClips() {
         "bones.head.rotation": [[0, 0], [0.8, 4], [1.6, -2], [2.4, -2]],
       },
     },
+    // Tea-stall owner nature (Karim, Tanvir 2026-12-22). Each movement has its cause.
+    // Pour tea the stall way, kettle already in hand (the scene grabs it at the shot's start, its
+    // art turned to hang upright from this holding pose: a held prop turns with the hand, and a
+    // wrist bent back to hold it upright broke the palm off the fingers). The kettle (near hand)
+    // held forward at the chest, the forearm lifting while the wrist tips the spout down into the
+    // glass, kettle kept clear of the face; holds the pour, drops the arm away from the chin as the
+    // wrist rights the kettle, comes back up; the glass (far hand)
+    // stays low under the spout, the eyes on it. Ends in the holding pose.
+    pourTea: {
+      duration: 3.4,
+      tracks: {
+        "bones.armF1.rotation": [[0, -78], [0.9, -80, "sineInOut"], [2.2, -82], [2.6, -68, "sineInOut"], [3.0, -74, "sineInOut"], [3.4, -78]],
+        "bones.armF2.rotation": [[0, -30], [0.9, -8, "sineInOut"], [2.2, -6], [2.6, -14, "sineInOut"], [3.0, -28, "sineInOut"], [3.4, -30]],
+        "bones.handF.rotation": [[0, 0], [0.9, 66, "sineInOut"], [2.2, 70], [2.5, 64], [3.0, 2, "sineInOut"], [3.4, 0]],
+        // (The glass held out forward under where the tipped spout comes down.)
+        "bones.armB1.rotation": [[0, -36], [3.4, -36]],
+        "bones.armB2.rotation": [[0, -8], [3.4, -8]],
+        "bones.head.rotation": [[0, 8], [0.9, 12], [2.2, 11], [3.4, 8]],
+        "bones.body.rotation": [[0, 0], [0.9, -3], [2.2, -3], [3.4, 0]],
+      },
+    },
+    // Wipe a glass on the gamchha: the glass (near hand) comes up to the cloth hanging on the near
+    // chest and rubs round in small circles, the head tipped down to check it, then lowered.
+    wipeGlass: {
+      duration: 2.8,
+      tracks: {
+        "bones.armF1.rotation": [[0, 0], [0.35, -24, "easeOut"], [0.65, -30], [0.95, -20], [1.25, -30], [1.55, -20], [1.85, -30], [2.3, -24], [2.8, -10]],
+        "bones.armF2.rotation": [[0, 0], [0.35, -104, "easeOut"], [0.65, -112], [0.95, -100], [1.25, -112], [1.55, -100], [1.85, -112], [2.3, -104], [2.8, -50]],
+        "bones.handF.rotation": [[0, 0], [0.35, 118, "easeOut"], [0.5, 128], [0.8, 110], [1.1, 128], [1.4, 110], [1.7, 128], [2.3, 118], [2.8, 60]],
+        "bones.armB1.rotation": [[0, 0], [0.4, 10], [2.8, 8]],
+        "bones.head.rotation": [[0, 0], [0.35, 14], [1.85, 14], [2.3, 4], [2.8, 0]],
+        "bones.body.rotation": [[0, 0], [0.35, 3], [1.85, 3], [2.8, 0]],
+      },
+    },
+    // Counting money: both hands in front at the belly, the near thumb flicking note after note
+    // (six counts, a small nod each), the head down over them.
+    countMoney: {
+      duration: 3.0,
+      tracks: {
+        "bones.armF1.rotation": [[0, 0], [0.35, -34, "easeOut"], [3.0, -34]],
+        "bones.armF2.rotation": [[0, 0], [0.35, -52, "easeOut"], ...[0, 1, 2, 3, 4, 5].flatMap((i) => [[0.6 + i * 0.36, -60], [0.78 + i * 0.36, -50]] as [number, number][]), [3.0, -52]],
+        "bones.handF.rotation": [[0, 0], ...[0, 1, 2, 3, 4, 5].flatMap((i) => [[0.6 + i * 0.36, -14], [0.78 + i * 0.36, 6]] as [number, number][]), [3.0, 0]],
+        "bones.armB1.rotation": [[0, 0], [0.35, -30, "easeOut"], [3.0, -30]],
+        "bones.armB2.rotation": [[0, 0], [0.35, -56, "easeOut"], [3.0, -56]],
+        "bones.head.rotation": [[0, 0], [0.35, 14], ...[0, 1, 2, 3, 4, 5].flatMap((i) => [[0.62 + i * 0.36, 17], [0.8 + i * 0.36, 14]] as [number, number][]), [3.0, 10]],
+      },
+    },
+    // A belly laugh after a scolding: one hand on the belly, the other on the hip, leaning back,
+    // the head thrown back, the shoulders shaking with each "ha".
+    bellyLaugh: {
+      duration: 2.2,
+      tracks: {
+        "bones.armF1.rotation": [[0, 0], [0.25, -22, "easeOut"], [2.0, -22], [2.2, 0]],
+        "bones.armF2.rotation": [[0, 0], [0.25, -62, "easeOut"], [2.0, -62], [2.2, 0]],
+        "bones.armB1.rotation": [[0, 0], [0.25, 36, "easeOut"], [2.0, 36], [2.2, 0]],
+        "bones.armB2.rotation": [[0, 0], [0.25, -100, "easeOut"], [2.0, -100], [2.2, 0]],
+        "bones.body.rotation": [[0, 0], [0.25, -7], ...[0, 1, 2, 3, 4].flatMap((i) => [[0.4 + i * 0.32, -10], [0.56 + i * 0.32, -6]] as [number, number][]), [2.2, 0]],
+        "bones.head.rotation": [[0, 0], [0.25, -12], ...[0, 1, 2, 3, 4].flatMap((i) => [[0.42 + i * 0.32, -15], [0.58 + i * 0.32, -10]] as [number, number][]), [2.2, 0]],
+        "bones.hips.y": [[0, 0], ...[0, 1, 2, 3, 4].flatMap((i) => [[0.4 + i * 0.32, 3], [0.56 + i * 0.32, -1]] as [number, number][]), [2.2, 0]],
+      },
+    },
+    // Calling customers to the stall: the far hand cupped at the mouth, the near arm up and
+    // beckoning (a wave down towards himself), the chest out, the head up.
+    callOut: {
+      duration: 2.4,
+      tracks: {
+        "bones.armF1.rotation": [[0, 0], [0.3, -40, "easeOut"], [2.1, -40], [2.4, 0]],
+        "bones.armF2.rotation": [[0, 0], [0.3, -118, "easeOut"], [2.1, -118], [2.4, 0]],
+        "bones.armB1.rotation": [[0, 0], [0.3, -124, "easeOut"], [0.6, -108], [0.9, -126], [1.2, -108], [1.5, -126], [1.8, -110], [2.1, -120], [2.4, 0]],
+        "bones.armB2.rotation": [[0, 0], [0.3, -24], [0.6, -66], [0.9, -22], [1.2, -66], [1.5, -22], [1.8, -64], [2.1, -26], [2.4, 0]],
+        "bones.body.rotation": [[0, 0], [0.3, -4], [2.1, -4], [2.4, 0]],
+        "bones.head.rotation": [[0, 0], [0.3, -9], [2.1, -8], [2.4, 0]],
+      },
+    },
+    // Sit on a bench in a lungi: hands come to rest on the knees (the scene hides the lungi's
+    // standing drape as the thighs come level: `actors.<id>.parts.skirt.opacity`). The foot IK
+    // lets go as the hips drop: pinned at the standing feet, it folded the knees up to the chest
+    // and hid the shins (the thighs level, the shins straight down to the ground instead).
+    sitBench: {
+      duration: 2.4,
+      tracks: {
+        "ik.footF.mix": [[0, 1], [0.5, 0, "sineInOut"], [2.4, 0]],
+        "ik.footB.mix": [[0, 1], [0.5, 0, "sineInOut"], [2.4, 0]],
+        "bones.hips.y": [[0, 0], [0.8, 84, "sineInOut"], [2.4, 84]],
+        "bones.hips.x": [[0, 0], [0.8, -18, "sineInOut"], [2.4, -18]],
+        "bones.legF1.rotation": [[0, 0], [0.8, -78, "sineInOut"], [2.4, -78]],
+        "bones.legF2.rotation": [[0, 0], [0.8, 80, "sineInOut"], [2.4, 80]],
+        "bones.legB1.rotation": [[0, 0], [0.8, -74, "sineInOut"], [2.4, -74]],
+        "bones.legB2.rotation": [[0, 0], [0.8, 78, "sineInOut"], [2.4, 78]],
+        "bones.body.rotation": [[0, 0], [0.45, 12], [0.9, 8], [2.4, 8]],
+        "bones.armF1.rotation": [[0, 0], [0.8, -26, "sineInOut"], [2.4, -26]],
+        "bones.armF2.rotation": [[0, 0], [0.8, -24, "sineInOut"], [2.4, -24]],
+        "bones.armB1.rotation": [[0, 0], [0.8, -22, "sineInOut"], [2.4, -22]],
+        "bones.armB2.rotation": [[0, 0], [0.8, -26, "sineInOut"], [2.4, -26]],
+        "bones.head.rotation": [[0, 0], [0.8, 4], [1.6, -2], [2.4, -2]],
+      },
+    },
     // Throwing dice from a sitting position: hand back, then a flick forward.
     roll: {
       duration: 0.8,

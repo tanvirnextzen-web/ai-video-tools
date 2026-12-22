@@ -20,6 +20,11 @@ const root = resolve(import.meta.dirname, "..");
 export const PACKAGES = ["core", "rigid", "kit", "lipsync", "import-svg", "import-psd", "lottie", "react", "director", "remotion", "cli"];
 
 const tsc = join(root, "node_modules", ".bin", "tsc");
+// (Windows: `.bin/tsc` is a `.cmd` shim execFile cannot start — run TypeScript's own bin with node.)
+const tscRun = (args: string[], cwd: string) =>
+  process.platform === "win32"
+    ? execFileSync(process.execPath, [join(root, "node_modules", "typescript", "bin", "tsc"), ...args], { stdio: "inherit", cwd })
+    : execFileSync(tsc, args, { stdio: "inherit", cwd });
 
 function files(dir: string, out: string[] = []): string[] {
   for (const f of readdirSync(dir)) {
@@ -63,7 +68,7 @@ function build(name: string) {
     include: ["src"],
   }, null, 2) + "\n");
   try {
-    execFileSync(tsc, ["-p", config], { stdio: "inherit", cwd: dir });
+    tscRun(["-p", config], dir);
   } finally {
     rmSync(config, { force: true });
   }

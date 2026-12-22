@@ -241,8 +241,10 @@ export function legsSolid(m: Model, look: CartoonLook, j: Record<string, P>, cal
     const topD = D * 0.78, topZ = heavy * b.D * 0.3;
     // TV proportions, long: the hem is flat — the cloth's round ends stop at it (`hemT` along the
     // shin) and a slab round each shin squares it off, following the legs.
-    const hemR = kneeR + b.H * 0.16, hemT = 0.42, shinLen = b.L * 0.5;
-    const flat = tv && long, endT = flat ? Math.max(0.02, hemT - hemR / shinLen) : hemT, slab = hemR * 0.45;
+    // (A lungi ends at mid-shin, cut straight: the shins and the sandals show under it.)
+    const lungi = long && !!look.lungi;
+    const hemR = kneeR + b.H * 0.16, hemT = lungi ? 0.36 : 0.42, shinLen = b.L * 0.5;
+    const flat = (tv || lungi) && long, endT = flat ? Math.max(0.02, hemT - hemR / shinLen) : hemT, slab = hemR * 0.45;
     // (TV: a small blend — a simple A-line, not swelling at the knees.)
     bodies.push({ ...paint(look.top === "dress" ? "top" : "bottom"), blend: r(tv ? Math.min(6, b.H * 0.3) : b.H * 0.3), seamless, shapes: [
       band ?? { from: pt("hips", 0, [0, r(b.H * 0.1), topZ]), box: [r(hipHalf * 0.88), r(b.H * 0.12), r(topD)], round: r(D * 0.4) },

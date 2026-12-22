@@ -1,0 +1,6 @@
+file 'shot-1call.mp4'
+file 'shot-2pour.mp4'
+file 'shot-3wipe.mp4'
+file 'shot-4count.mp4'
+file 'shot-5scoldlaugh.mp4'
+file 'shot-6sit.mp4'

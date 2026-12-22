@@ -432,7 +432,7 @@ export function faceView(m: Model, look: CartoonLook, vw: View) {
   // (Anime: thin tapering strokes, a little thicker on a man, a lower arch.)
   // (Adventure: thick, short, angular wedges, blunt at the outer end, a little lower at the inner
   // end; film: thin short arcs.)
-  const thick = adv ? u * (look.female ? 0.075 : 0.1) : film ? u * (look.female ? 0.048 : 0.056) : anime ? u * (look.female ? 0.05 : 0.065) : roundEyes ? u * 0.05 : u * 0.085;
+  const thick = (look.browThick ?? 1) * (adv ? u * (look.female ? 0.075 : 0.1) : film ? u * (look.female ? 0.048 : 0.056) : anime ? u * (look.female ? 0.05 : 0.065) : roundEyes ? u * 0.05 : u * 0.085);
   const tip = adv ? 0.5 : film ? 0.55 : anime ? 0.3 : roundEyes ? 0.7 : 0.25;
   const arch = adv ? u * 0.012 : film ? u * 0.035 : anime ? u * (look.female ? 0.06 : 0.035) : u * 0.08;
   const [bIn, bOut] = adv ? [0.85, 1.05] : film ? [1.5, 1.6] : [0.95, 1.1];
@@ -707,7 +707,8 @@ export function faceView(m: Model, look: CartoonLook, vw: View) {
   let over = "";
   if (theta < 1.6) {
     if (look.moustache) {
-      const my = m.y.mouth;
+      // (`moustacheY`: up from the mouth in head radii — a mouth set lower shows its smile under it.)
+      const my = m.y.mouth - (look.moustacheY ?? 0) * u;
       const shape: P2[] = [[-0.58, 0.02], [-0.48, -0.16], [-0.24, -0.26], [0, -0.27], [0.24, -0.26], [0.48, -0.16], [0.58, 0.02], [0.36, -0.06], [0.14, -0.07], [0, -0.1], [-0.14, -0.07], [-0.36, -0.06]];
       over += `<path d="M${pts(shape.map(([x, yy]) => se.point(x * u, my + yy * u, u * 0.05)))} Z" fill="palette(hairDark)" ${st(2.6)}/>`;
     }
