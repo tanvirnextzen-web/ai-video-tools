@@ -1,6 +1,6 @@
 # InstaBox animeStudio pipeline (full potential)
 
-One command from `~/workspace/animeStudio`:
+One command from `~/workspace/video-tools/cartoon`:
 
 ```bash
 python3 demo-arif-puchu/instabox-pipeline/instabox_render.py \

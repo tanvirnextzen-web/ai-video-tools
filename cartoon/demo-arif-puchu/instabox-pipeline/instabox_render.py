@@ -8,14 +8,14 @@ download outputs with md5 verification.
 Usage:
   python3 instabox_render.py demo-arif-puchu/vector-cast-v3/test.scene.json \
       demo-arif-puchu/tv-proof-15s-newcode/scene.json
-Paths are relative to ~/workspace/animeStudio. Outputs land beside scenes
+Paths are relative to ~/workspace/video-tools/cartoon. Outputs land beside scenes
 as <name>-ib.mp4. VM does QA/mix while InstaBox renders.
 """
 import base64, hashlib, io, json, os, subprocess, sys, tarfile, time
 
 MID = "m_agrg5zlhshwe7gyhiagztvb7oq"
 HELPER = os.path.expanduser("~/workspace/custom-connectors/custom.instabox/bin/instabox.py")
-ROOT = os.path.expanduser("~/workspace/animeStudio")
+ROOT = os.path.expanduser("~/workspace/video-tools/cartoon")
 REMOTE = "/data/animeStudio"
 
 def ib(cmd):
