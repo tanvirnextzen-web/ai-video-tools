@@ -1,0 +1,1344 @@
+{
+ "lines": [
+  {
+   "speaker": "puchu",
+   "script": "টান দিলেই আসে!",
+   "file": 0,
+   "src_start": 0,
+   "src_end": 1.34,
+   "place": 2.05,
+   "dur": 1.34,
+   "whisper_words": [
+    "तान्दिली",
+    "आशे,",
+    "चिंटा"
+   ],
+   "timing": "whisper-warp(3w)",
+   "cues": [
+    {
+     "start": 0.0,
+     "end": 0.073,
+     "value": "B"
+    },
+    {
+     "start": 0.073,
+     "end": 0.226,
+     "value": "D"
+    },
+    {
+     "start": 0.226,
+     "end": 0.405,
+     "value": "B"
+    },
+    {
+     "start": 0.405,
+     "end": 0.557,
+     "value": "G"
+    },
+    {
+     "start": 0.557,
+     "end": 0.63,
+     "value": "H"
+    },
+    {
+     "start": 0.63,
+     "end": 0.783,
+     "value": "B"
+    },
+    {
+     "start": 0.783,
+     "end": 0.949,
+     "value": "G"
+    },
+    {
+     "start": 0.949,
+     "end": 1.114,
+     "value": "D"
+    },
+    {
+     "start": 1.114,
+     "end": 1.187,
+     "value": "G"
+    },
+    {
+     "start": 1.187,
+     "end": 1.34,
+     "value": "B"
+    },
+    {
+     "start": 1.34,
+     "end": 1.44,
+     "value": "X"
+    }
+   ]
+  },
+  {
+   "speaker": "karim",
+   "script": "আরে! আমার চামচ!",
+   "file": 3,
+   "src_start": 0,
+   "src_end": 3.12,
+   "place": 3.55,
+   "dur": 3.12,
+   "whisper_words": [
+    "That's",
+    "it.",
+    "Amar",
+    "-chan",
+    "mooch."
+   ],
+   "timing": "whisper-warp(5w)",
+   "cues": [
+    {
+     "start": 0.0,
+     "end": 0.348,
+     "value": "D"
+    },
+    {
+     "start": 0.348,
+     "end": 0.822,
+     "value": "B"
+    },
+    {
+     "start": 0.822,
+     "end": 1.35,
+     "value": "D"
+    },
+    {
+     "start": 1.35,
+     "end": 1.504,
+     "value": "A"
+    },
+    {
+     "start": 1.504,
+     "end": 1.824,
+     "value": "D"
+    },
+    {
+     "start": 1.824,
+     "end": 2.047,
+     "value": "B"
+    },
+    {
+     "start": 2.047,
+     "end": 2.2,
+     "value": "G"
+    },
+    {
+     "start": 2.2,
+     "end": 2.521,
+     "value": "D"
+    },
+    {
+     "start": 2.521,
+     "end": 2.744,
+     "value": "A"
+    },
+    {
+     "start": 2.744,
+     "end": 2.897,
+     "value": "C"
+    },
+    {
+     "start": 2.897,
+     "end": 3.12,
+     "value": "G"
+    },
+    {
+     "start": 3.12,
+     "end": 3.22,
+     "value": "X"
+    }
+   ]
+  },
+  {
+   "speaker": "ma",
+   "script": "পুচু, আমার সুইটা হারাইছে। খুঁজে দে তো।",
+   "file": 2,
+   "src_start": 0,
+   "src_end": 3.12,
+   "place": 6.85,
+   "dur": 3.12,
+   "whisper_words": [
+    "Poucho,",
+    "amashu,",
+    "hitaharaise.",
+    "Kujadeto,"
+   ],
+   "timing": "whisper-warp(4w)",
+   "cues": [
+    {
+     "start": 0.0,
+     "end": 0.056,
+     "value": "A"
+    },
+    {
+     "start": 0.056,
+     "end": 0.173,
+     "value": "F"
+    },
+    {
+     "start": 0.173,
+     "end": 0.229,
+     "value": "G"
+    },
+    {
+     "start": 0.229,
+     "end": 0.346,
+     "value": "F"
+    },
+    {
+     "start": 0.346,
+     "end": 0.473,
+     "value": "D"
+    },
+    {
+     "start": 0.473,
+     "end": 0.529,
+     "value": "A"
+    },
+    {
+     "start": 0.529,
+     "end": 0.646,
+     "value": "D"
+    },
+    {
+     "start": 0.646,
+     "end": 0.728,
+     "value": "B"
+    },
+    {
+     "start": 0.728,
+     "end": 0.984,
+     "value": "G"
+    },
+    {
+     "start": 0.984,
+     "end": 1.101,
+     "value": "F"
+    },
+    {
+     "start": 1.101,
+     "end": 1.228,
+     "value": "G"
+    },
+    {
+     "start": 1.228,
+     "end": 1.284,
+     "value": "B"
+    },
+    {
+     "start": 1.284,
+     "end": 1.481,
+     "value": "D"
+    },
+    {
+     "start": 1.481,
+     "end": 1.537,
+     "value": "C"
+    },
+    {
+     "start": 1.537,
+     "end": 1.654,
+     "value": "D"
+    },
+    {
+     "start": 1.654,
+     "end": 1.71,
+     "value": "B"
+    },
+    {
+     "start": 1.71,
+     "end": 1.827,
+     "value": "D"
+    },
+    {
+     "start": 1.827,
+     "end": 2.011,
+     "value": "G"
+    },
+    {
+     "start": 2.011,
+     "end": 2.428,
+     "value": "B"
+    },
+    {
+     "start": 2.428,
+     "end": 2.484,
+     "value": "C"
+    },
+    {
+     "start": 2.484,
+     "end": 2.601,
+     "value": "F"
+    },
+    {
+     "start": 2.601,
+     "end": 2.657,
+     "value": "G"
+    },
+    {
+     "start": 2.657,
+     "end": 3.003,
+     "value": "B"
+    },
+    {
+     "start": 3.003,
+     "end": 3.12,
+     "value": "E"
+    },
+    {
+     "start": 3.12,
+     "end": 3.22,
+     "value": "X"
+    }
+   ]
+  },
+  {
+   "speaker": "puchu",
+   "script": "চিন্তা কইরো না। টান দিলেই আসে!",
+   "file": 0,
+   "src_start": 1.44,
+   "src_end": 4.02,
+   "place": 10.15,
+   "dur": 2.58,
+   "whisper_words": [
+    "चिंटा",
+    "करोना,",
+    "तान्दिली",
+    "आशे,"
+   ],
+   "timing": "whisper-warp(4w)",
+   "cues": [
+    {
+     "start": 0.0,
+     "end": 0.199,
+     "value": "G"
+    },
+    {
+     "start": 0.199,
+     "end": 0.263,
+     "value": "B"
+    },
+    {
+     "start": 0.263,
+     "end": 0.398,
+     "value": "D"
+    },
+    {
+     "start": 0.398,
+     "end": 0.555,
+     "value": "C"
+    },
+    {
+     "start": 0.555,
+     "end": 0.702,
+     "value": "G"
+    },
+    {
+     "start": 0.702,
+     "end": 0.766,
+     "value": "B"
+    },
+    {
+     "start": 0.766,
+     "end": 0.9,
+     "value": "E"
+    },
+    {
+     "start": 0.9,
+     "end": 1.265,
+     "value": "B"
+    },
+    {
+     "start": 1.265,
+     "end": 1.399,
+     "value": "D"
+    },
+    {
+     "start": 1.399,
+     "end": 1.463,
+     "value": "B"
+    },
+    {
+     "start": 1.463,
+     "end": 1.598,
+     "value": "D"
+    },
+    {
+     "start": 1.598,
+     "end": 1.756,
+     "value": "B"
+    },
+    {
+     "start": 1.756,
+     "end": 1.89,
+     "value": "G"
+    },
+    {
+     "start": 1.89,
+     "end": 1.954,
+     "value": "H"
+    },
+    {
+     "start": 1.954,
+     "end": 2.089,
+     "value": "B"
+    },
+    {
+     "start": 2.089,
+     "end": 2.235,
+     "value": "G"
+    },
+    {
+     "start": 2.235,
+     "end": 2.381,
+     "value": "D"
+    },
+    {
+     "start": 2.381,
+     "end": 2.446,
+     "value": "G"
+    },
+    {
+     "start": 2.446,
+     "end": 2.58,
+     "value": "B"
+    },
+    {
+     "start": 2.58,
+     "end": 2.68,
+     "value": "X"
+    }
+   ]
+  },
+  {
+   "speaker": "karim",
+   "script": "একটা গেল...",
+   "file": 3,
+   "src_start": 3.84,
+   "src_end": 5.08,
+   "place": 12.8,
+   "dur": 1.24,
+   "whisper_words": [
+    "Hector",
+    "galo."
+   ],
+   "timing": "whisper-warp(2w)",
+   "cues": [
+    {
+     "start": 0.0,
+     "end": 0.211,
+     "value": "B"
+    },
+    {
+     "start": 0.211,
+     "end": 0.439,
+     "value": "C"
+    },
+    {
+     "start": 0.439,
+     "end": 0.531,
+     "value": "B"
+    },
+    {
+     "start": 0.531,
+     "end": 0.725,
+     "value": "D"
+    },
+    {
+     "start": 0.725,
+     "end": 0.818,
+     "value": "C"
+    },
+    {
+     "start": 0.818,
+     "end": 1.012,
+     "value": "B"
+    },
+    {
+     "start": 1.012,
+     "end": 1.147,
+     "value": "H"
+    },
+    {
+     "start": 1.147,
+     "end": 1.24,
+     "value": "C"
+    },
+    {
+     "start": 1.24,
+     "end": 1.34,
+     "value": "X"
+    }
+   ]
+  },
+  {
+   "speaker": "karim",
+   "script": "দুইটা গেল...",
+   "file": 3,
+   "src_start": 5.38,
+   "src_end": 6.58,
+   "place": 14.1,
+   "dur": 1.2,
+   "whisper_words": [
+    "Duita",
+    "galo."
+   ],
+   "timing": "whisper-warp(2w)",
+   "cues": [
+    {
+     "start": 0.0,
+     "end": 0.086,
+     "value": "B"
+    },
+    {
+     "start": 0.086,
+     "end": 0.265,
+     "value": "F"
+    },
+    {
+     "start": 0.265,
+     "end": 0.46,
+     "value": "G"
+    },
+    {
+     "start": 0.46,
+     "end": 0.545,
+     "value": "B"
+    },
+    {
+     "start": 0.545,
+     "end": 0.725,
+     "value": "D"
+    },
+    {
+     "start": 0.725,
+     "end": 0.81,
+     "value": "C"
+    },
+    {
+     "start": 0.81,
+     "end": 0.99,
+     "value": "B"
+    },
+    {
+     "start": 0.99,
+     "end": 1.114,
+     "value": "H"
+    },
+    {
+     "start": 1.114,
+     "end": 1.2,
+     "value": "C"
+    },
+    {
+     "start": 1.2,
+     "end": 1.3,
+     "value": "X"
+    }
+   ]
+  },
+  {
+   "speaker": "karim",
+   "script": "তিনটা!",
+   "file": 3,
+   "src_start": 7.14,
+   "src_end": 7.7,
+   "place": 15.35,
+   "dur": 0.56,
+   "whisper_words": [
+    "Thinta."
+   ],
+   "timing": "whisper-warp(1w)",
+   "cues": [
+    {
+     "start": 0.0,
+     "end": 0.065,
+     "value": "B"
+    },
+    {
+     "start": 0.065,
+     "end": 0.2,
+     "value": "G"
+    },
+    {
+     "start": 0.2,
+     "end": 0.295,
+     "value": "B"
+    },
+    {
+     "start": 0.295,
+     "end": 0.36,
+     "value": "C"
+    },
+    {
+     "start": 0.36,
+     "end": 0.424,
+     "value": "B"
+    },
+    {
+     "start": 0.424,
+     "end": 0.56,
+     "value": "D"
+    },
+    {
+     "start": 0.56,
+     "end": 0.66,
+     "value": "X"
+    }
+   ]
+  },
+  {
+   "speaker": "puchu",
+   "script": "সুই আসতেছে! আসতেছে!",
+   "file": 0,
+   "src_start": 4.22,
+   "src_end": 5.9,
+   "place": 18.0,
+   "dur": 1.68,
+   "whisper_words": [
+    "शुयास्ते",
+    "से,",
+    "आस्ते",
+    "से,"
+   ],
+   "timing": "whisper-warp(4w)",
+   "cues": [
+    {
+     "start": 0.0,
+     "end": 0.06,
+     "value": "G"
+    },
+    {
+     "start": 0.06,
+     "end": 0.186,
+     "value": "F"
+    },
+    {
+     "start": 0.186,
+     "end": 0.324,
+     "value": "G"
+    },
+    {
+     "start": 0.324,
+     "end": 0.461,
+     "value": "D"
+    },
+    {
+     "start": 0.461,
+     "end": 0.548,
+     "value": "G"
+    },
+    {
+     "start": 0.548,
+     "end": 0.609,
+     "value": "C"
+    },
+    {
+     "start": 0.609,
+     "end": 0.795,
+     "value": "B"
+    },
+    {
+     "start": 0.795,
+     "end": 0.856,
+     "value": "G"
+    },
+    {
+     "start": 0.856,
+     "end": 0.982,
+     "value": "B"
+    },
+    {
+     "start": 0.982,
+     "end": 1.159,
+     "value": "D"
+    },
+    {
+     "start": 1.159,
+     "end": 1.247,
+     "value": "G"
+    },
+    {
+     "start": 1.247,
+     "end": 1.307,
+     "value": "C"
+    },
+    {
+     "start": 1.307,
+     "end": 1.494,
+     "value": "B"
+    },
+    {
+     "start": 1.494,
+     "end": 1.554,
+     "value": "G"
+    },
+    {
+     "start": 1.554,
+     "end": 1.68,
+     "value": "B"
+    },
+    {
+     "start": 1.68,
+     "end": 1.78,
+     "value": "X"
+    }
+   ]
+  },
+  {
+   "speaker": "arif",
+   "script": "এদিকে ধরো, সুই এদিকে।",
+   "file": 1,
+   "src_start": 0.0,
+   "src_end": 1.58,
+   "place": 26.9,
+   "dur": 1.58,
+   "whisper_words": [
+    "इदिके",
+    "ज़रो",
+    "शुए",
+    "दिके"
+   ],
+   "timing": "whisper-warp(4w)",
+   "cues": [
+    {
+     "start": 0.0,
+     "end": 0.176,
+     "value": "B"
+    },
+    {
+     "start": 0.176,
+     "end": 0.289,
+     "value": "G"
+    },
+    {
+     "start": 0.289,
+     "end": 0.343,
+     "value": "C"
+    },
+    {
+     "start": 0.343,
+     "end": 0.534,
+     "value": "B"
+    },
+    {
+     "start": 0.534,
+     "end": 0.588,
+     "value": "C"
+    },
+    {
+     "start": 0.588,
+     "end": 0.642,
+     "value": "B"
+    },
+    {
+     "start": 0.642,
+     "end": 0.755,
+     "value": "E"
+    },
+    {
+     "start": 0.755,
+     "end": 0.809,
+     "value": "G"
+    },
+    {
+     "start": 0.809,
+     "end": 0.922,
+     "value": "F"
+    },
+    {
+     "start": 0.922,
+     "end": 1.044,
+     "value": "G"
+    },
+    {
+     "start": 1.044,
+     "end": 1.221,
+     "value": "B"
+    },
+    {
+     "start": 1.221,
+     "end": 1.333,
+     "value": "G"
+    },
+    {
+     "start": 1.333,
+     "end": 1.387,
+     "value": "C"
+    },
+    {
+     "start": 1.387,
+     "end": 1.5,
+     "value": "B"
+    },
+    {
+     "start": 1.5,
+     "end": 1.6,
+     "value": "X"
+    }
+   ]
+  },
+  {
+   "speaker": "rasel",
+   "script": "আমি দেখাই কেমনে করে!",
+   "file": 4,
+   "src_start": 0,
+   "src_end": 2.26,
+   "place": 36.9,
+   "dur": 2.26,
+   "whisper_words": [
+    "hahaha",
+    "Amida",
+    "icky",
+    "Carwynjon"
+   ],
+   "timing": "whisper-warp(4w)",
+   "cues": [
+    {
+     "start": 0.0,
+     "end": 0.183,
+     "value": "D"
+    },
+    {
+     "start": 0.183,
+     "end": 0.264,
+     "value": "A"
+    },
+    {
+     "start": 0.264,
+     "end": 0.433,
+     "value": "G"
+    },
+    {
+     "start": 0.433,
+     "end": 0.682,
+     "value": "B"
+    },
+    {
+     "start": 0.682,
+     "end": 0.763,
+     "value": "C"
+    },
+    {
+     "start": 0.763,
+     "end": 0.932,
+     "value": "D"
+    },
+    {
+     "start": 0.932,
+     "end": 1.115,
+     "value": "G"
+    },
+    {
+     "start": 1.115,
+     "end": 1.196,
+     "value": "C"
+    },
+    {
+     "start": 1.196,
+     "end": 1.365,
+     "value": "B"
+    },
+    {
+     "start": 1.365,
+     "end": 1.482,
+     "value": "A"
+    },
+    {
+     "start": 1.482,
+     "end": 1.563,
+     "value": "C"
+    },
+    {
+     "start": 1.563,
+     "end": 1.812,
+     "value": "B"
+    },
+    {
+     "start": 1.812,
+     "end": 2.011,
+     "value": "C"
+    },
+    {
+     "start": 2.011,
+     "end": 2.26,
+     "value": "B"
+    },
+    {
+     "start": 2.26,
+     "end": 2.36,
+     "value": "X"
+    }
+   ]
+  },
+  {
+   "speaker": "karim",
+   "script": "আমার বিস্কুটও গেল!",
+   "file": 3,
+   "src_start": 8.8,
+   "src_end": 10.72,
+   "place": 40.3,
+   "dur": 1.92,
+   "whisper_words": [
+    "Amar",
+    "biskuto",
+    "galo."
+   ],
+   "timing": "whisper-warp(3w)",
+   "cues": [
+    {
+     "start": 0.0,
+     "end": 0.189,
+     "value": "D"
+    },
+    {
+     "start": 0.189,
+     "end": 0.272,
+     "value": "A"
+    },
+    {
+     "start": 0.272,
+     "end": 0.446,
+     "value": "D"
+    },
+    {
+     "start": 0.446,
+     "end": 0.567,
+     "value": "B"
+    },
+    {
+     "start": 0.567,
+     "end": 0.65,
+     "value": "A"
+    },
+    {
+     "start": 0.65,
+     "end": 0.907,
+     "value": "G"
+    },
+    {
+     "start": 0.907,
+     "end": 0.975,
+     "value": "C"
+    },
+    {
+     "start": 0.975,
+     "end": 1.149,
+     "value": "F"
+    },
+    {
+     "start": 1.149,
+     "end": 1.27,
+     "value": "B"
+    },
+    {
+     "start": 1.27,
+     "end": 1.353,
+     "value": "C"
+    },
+    {
+     "start": 1.353,
+     "end": 1.542,
+     "value": "E"
+    },
+    {
+     "start": 1.542,
+     "end": 1.625,
+     "value": "C"
+    },
+    {
+     "start": 1.625,
+     "end": 1.799,
+     "value": "B"
+    },
+    {
+     "start": 1.799,
+     "end": 1.92,
+     "value": "H"
+    },
+    {
+     "start": 1.92,
+     "end": 2.02,
+     "value": "X"
+    }
+   ]
+  },
+  {
+   "speaker": "puchu",
+   "script": "সব... আসছে...",
+   "file": 0,
+   "src_start": 6.04,
+   "src_end": 7.6,
+   "place": 51.0,
+   "dur": 1.56,
+   "whisper_words": [
+    "से,",
+    "शोव",
+    "आश्चे,"
+   ],
+   "timing": "whisper-warp(3w)",
+   "cues": [
+    {
+     "start": 0.0,
+     "end": 0.178,
+     "value": "G"
+    },
+    {
+     "start": 0.178,
+     "end": 0.301,
+     "value": "C"
+    },
+    {
+     "start": 0.301,
+     "end": 0.479,
+     "value": "A"
+    },
+    {
+     "start": 0.479,
+     "end": 0.602,
+     "value": "C"
+    },
+    {
+     "start": 0.602,
+     "end": 0.88,
+     "value": "D"
+    },
+    {
+     "start": 0.88,
+     "end": 1.059,
+     "value": "G"
+    },
+    {
+     "start": 1.059,
+     "end": 1.181,
+     "value": "C"
+    },
+    {
+     "start": 1.181,
+     "end": 1.304,
+     "value": "G"
+    },
+    {
+     "start": 1.304,
+     "end": 1.56,
+     "value": "B"
+    },
+    {
+     "start": 1.56,
+     "end": 1.66,
+     "value": "X"
+    }
+   ]
+  },
+  {
+   "speaker": "ma",
+   "script": "পাইছি! এই তো আমার সুই!",
+   "file": 2,
+   "src_start": 4.0,
+   "src_end": 5.18,
+   "place": 58.9,
+   "dur": 1.18,
+   "whisper_words": [
+    "Paisi.",
+    "Hitomashu."
+   ],
+   "timing": "whisper-warp(2w)",
+   "cues": [
+    {
+     "start": 0.0,
+     "end": 0.04,
+     "value": "A"
+    },
+    {
+     "start": 0.036,
+     "end": 0.112,
+     "value": "D"
+    },
+    {
+     "start": 0.112,
+     "end": 0.305,
+     "value": "G"
+    },
+    {
+     "start": 0.305,
+     "end": 0.387,
+     "value": "B"
+    },
+    {
+     "start": 0.387,
+     "end": 0.469,
+     "value": "G"
+    },
+    {
+     "start": 0.469,
+     "end": 0.665,
+     "value": "B"
+    },
+    {
+     "start": 0.665,
+     "end": 0.741,
+     "value": "E"
+    },
+    {
+     "start": 0.741,
+     "end": 0.823,
+     "value": "D"
+    },
+    {
+     "start": 0.823,
+     "end": 0.863,
+     "value": "A"
+    },
+    {
+     "start": 0.859,
+     "end": 0.934,
+     "value": "D"
+    },
+    {
+     "start": 0.934,
+     "end": 1.023,
+     "value": "B"
+    },
+    {
+     "start": 1.023,
+     "end": 1.098,
+     "value": "F"
+    },
+    {
+     "start": 1.098,
+     "end": 1.18,
+     "value": "G"
+    },
+    {
+     "start": 1.18,
+     "end": 1.28,
+     "value": "X"
+    }
+   ]
+  },
+  {
+   "speaker": "karim",
+   "script": "এক, দুই, তিন, চার...",
+   "file": 3,
+   "src_start": 11.2,
+   "src_end": 14.92,
+   "place": 60.9,
+   "dur": 3.72,
+   "whisper_words": [
+    "Hector",
+    "galo.",
+    "Thin.",
+    "Chard."
+   ],
+   "timing": "whisper-warp(4w)",
+   "cues": [
+    {
+     "start": 0.0,
+     "end": 0.284,
+     "value": "B"
+    },
+    {
+     "start": 0.284,
+     "end": 0.466,
+     "value": "C"
+    },
+    {
+     "start": 0.466,
+     "end": 0.591,
+     "value": "B"
+    },
+    {
+     "start": 0.591,
+     "end": 0.853,
+     "value": "F"
+    },
+    {
+     "start": 0.853,
+     "end": 1.137,
+     "value": "G"
+    },
+    {
+     "start": 1.137,
+     "end": 1.263,
+     "value": "B"
+    },
+    {
+     "start": 1.263,
+     "end": 2.144,
+     "value": "G"
+    },
+    {
+     "start": 2.144,
+     "end": 2.326,
+     "value": "B"
+    },
+    {
+     "start": 2.326,
+     "end": 3.151,
+     "value": "G"
+    },
+    {
+     "start": 3.151,
+     "end": 3.413,
+     "value": "D"
+    },
+    {
+     "start": 3.413,
+     "end": 3.595,
+     "value": "B"
+    },
+    {
+     "start": 3.595,
+     "end": 3.72,
+     "value": "C"
+    },
+    {
+     "start": 3.72,
+     "end": 3.82,
+     "value": "X"
+    }
+   ]
+  },
+  {
+   "speaker": "karim",
+   "script": "পাঁচ নম্বরটা কই?",
+   "file": 3,
+   "src_start": 15.88,
+   "src_end": 16.76,
+   "place": 64.8,
+   "dur": 0.88,
+   "whisper_words": [
+    "Pasha",
+    "no",
+    "muta",
+    "koi."
+   ],
+   "timing": "whisper-warp(4w)",
+   "cues": [
+    {
+     "start": 0.0,
+     "end": 0.045,
+     "value": "A"
+    },
+    {
+     "start": 0.045,
+     "end": 0.138,
+     "value": "D"
+    },
+    {
+     "start": 0.138,
+     "end": 0.203,
+     "value": "G"
+    },
+    {
+     "start": 0.203,
+     "end": 0.312,
+     "value": "B"
+    },
+    {
+     "start": 0.312,
+     "end": 0.422,
+     "value": "A"
+    },
+    {
+     "start": 0.422,
+     "end": 0.576,
+     "value": "B"
+    },
+    {
+     "start": 0.576,
+     "end": 0.669,
+     "value": "D"
+    },
+    {
+     "start": 0.669,
+     "end": 0.779,
+     "value": "C"
+    },
+    {
+     "start": 0.779,
+     "end": 0.88,
+     "value": "G"
+    },
+    {
+     "start": 0.88,
+     "end": 0.98,
+     "value": "X"
+    }
+   ]
+  },
+  {
+   "speaker": "puchu",
+   "script": "টান দিলেই আসে!",
+   "file": 0,
+   "src_start": 7.94,
+   "src_end": 9.02,
+   "place": 66.4,
+   "dur": 1.08,
+   "whisper_words": [
+    "तान्दिली",
+    "आशे"
+   ],
+   "timing": "whisper-warp(2w)",
+   "cues": [
+    {
+     "start": 0.0,
+     "end": 0.059,
+     "value": "B"
+    },
+    {
+     "start": 0.059,
+     "end": 0.182,
+     "value": "D"
+    },
+    {
+     "start": 0.182,
+     "end": 0.326,
+     "value": "B"
+    },
+    {
+     "start": 0.326,
+     "end": 0.449,
+     "value": "G"
+    },
+    {
+     "start": 0.449,
+     "end": 0.508,
+     "value": "H"
+    },
+    {
+     "start": 0.508,
+     "end": 0.631,
+     "value": "B"
+    },
+    {
+     "start": 0.631,
+     "end": 0.765,
+     "value": "G"
+    },
+    {
+     "start": 0.765,
+     "end": 0.898,
+     "value": "D"
+    },
+    {
+     "start": 0.898,
+     "end": 0.957,
+     "value": "G"
+    },
+    {
+     "start": 0.957,
+     "end": 1.08,
+     "value": "B"
+    },
+    {
+     "start": 1.08,
+     "end": 1.18,
+     "value": "X"
+    }
+   ]
+  }
+ ]
+}

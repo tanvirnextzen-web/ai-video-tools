@@ -1,0 +1,8 @@
+PASS  dialogue_gap<=2s: 
+PASS  beat_gap<=2.5s: 
+PASS  dead_hold_zero: ok
+PASS  loudness-14LUFS: -14.05 LUFS
+PASS  peak<=-1dB: -1.47 dBTP
+PASS  bgm_bed: no long dialogue gap to test
+PASS  logic_checklist: all true
+OVERALL: PASS

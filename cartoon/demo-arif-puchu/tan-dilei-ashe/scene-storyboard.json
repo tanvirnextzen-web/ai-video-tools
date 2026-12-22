@@ -1,0 +1,1497 @@
+{
+ "format": "toon-scene",
+ "version": 1,
+ "width": 720,
+ "height": 1280,
+ "fps": 24,
+ "background": "#fff6e3",
+ "world": {
+  "gravity": [
+   0,
+   2200
+  ],
+  "ground": 1072,
+  "walls": true
+ },
+ "layers": [
+  {
+   "id": "sky",
+   "parallax": 0,
+   "z": -100,
+   "art": "<rect x='-900' y='-500' width='2600' height='1900' fill='#ffe9c4'/><circle cx='120' cy='140' r='58' fill='#ffd94d'/><g fill='#fff'><ellipse cx='420' cy='130' rx='100' ry='32'/><ellipse cx='650' cy='200' rx='80' ry='26'/></g>"
+  },
+  {
+   "id": "hills",
+   "parallax": 0.3,
+   "z": -80,
+   "art": "<path d='M-900 920 Q-300 650 350 880 T1500 840 L1500 1450 L-900 1450 Z' fill='#8ccb6a'/>"
+  },
+  {
+   "id": "houses",
+   "parallax": 0.6,
+   "z": -60,
+   "art": "<g transform='translate(250,800)'><rect width='190' height='180' fill='#f6d7a8'/><path d='M-16 0 L95 -78 L206 0 Z' fill='#9aa3a8'/><rect x='72' y='82' width='48' height='98' fill='#6b4226'/></g><g transform='translate(210,980) scale(1.05)'><rect x='-12' width='24' height='120' fill='#8a5a3b'/><circle cy='-66' r='80' fill='#4fa34a'/><circle cx='-52' cy='-24' r='48' fill='#5cb356'/><circle cx='52' cy='-24' r='48' fill='#439544'/></g><g transform='translate(520,980) scale(0.85)'><rect x='-12' width='24' height='120' fill='#8a5a3b'/><circle cy='-66' r='80' fill='#4fa34a'/><circle cx='-52' cy='-24' r='48' fill='#5cb356'/><circle cx='52' cy='-24' r='48' fill='#439544'/></g>"
+  },
+  {
+   "id": "stall",
+   "parallax": 0.85,
+   "z": -45,
+   "art": "<g><rect x='-30' y='860' width='230' height='220' fill='#a9743f'/><rect x='-42' y='842' width='254' height='30' rx='8' fill='#7c4f27'/>\n<rect x='-10' y='580' width='16' height='280' fill='#6b4226'/><rect x='178' y='580' width='16' height='280' fill='#6b4226'/>\n<path d='M-60 585 L92 492 L245 585 L212 618 L92 548 L-28 618 Z' fill='#d93a2b'/><path d='M15 540 L92 492 L170 540 L148 564 L92 528 L38 564 Z' fill='#fff3d6'/>\n<rect x='8' y='772' width='40' height='62' rx='8' fill='#dff3ff' stroke='#8a5a3b' stroke-width='4'/><circle cx='28' cy='806' r='14' fill='#f28c28'/>\n<rect x='128' y='768' width='44' height='66' rx='8' fill='#dff3ff' stroke='#8a5a3b' stroke-width='4'/></g>"
+  },
+  {
+   "id": "veranda",
+   "parallax": 0.85,
+   "z": -44,
+   "art": "<g><rect x='585' y='600' width='300' height='480' fill='#f9e3c0'/><path d='M565 605 L735 505 L905 605 Z' fill='#b45a1b'/>\n<rect x='690' y='760' width='86' height='210' fill='#6b4226'/><rect x='612' y='690' width='56' height='66' fill='#dff3ff'/>\n<rect x='560' y='1010' width='240' height='26' fill='#c9a876'/><rect x='535' y='1038' width='265' height='26' fill='#bb9868'/><rect x='510' y='1066' width='290' height='26' fill='#a98858'/></g>"
+  },
+  {
+   "id": "ground",
+   "z": -40,
+   "art": "<rect x='-1200' y='1072' width='3400' height='420' fill='#c99a5b'/><g fill='#6db84f'><ellipse cx='90' cy='1160' rx='90' ry='18'/><ellipse cx='620' cy='1185' rx='110' ry='20'/></g>"
+  },
+  {
+   "id": "fg",
+   "parallax": 1.25,
+   "z": 40,
+   "art": "<g><circle cx='35' cy='1245' r='20' fill='#f5a623'/><circle cx='80' cy='1265' r='16' fill='#e2584a'/><circle cx='685' cy='1250' r='20' fill='#f5a623'/><circle cx='640' cy='1270' r='15' fill='#e2584a'/></g>"
+  }
+ ],
+ "duration": 70,
+ "characters": {
+  "puchu": "../../hari/puchu.toon.json",
+  "arif": "../../hari/arif.toon.json",
+  "ma": "../../hari/ma.toon.json",
+  "karim": "../../hari/karim.toon.json",
+  "rasel": "../../hari/rasel.toon.json",
+  "bhulu": "../../hari/bhulu.toon.json"
+ },
+ "camera": {
+  "x": 360,
+  "y": 640,
+  "zoom": 1
+ },
+ "actors": [
+  {
+   "id": "karim",
+   "character": "karim",
+   "x": 150,
+   "y": 1072,
+   "scale": 0.95,
+   "z": 6
+  },
+  {
+   "id": "puchu",
+   "character": "puchu",
+   "x": 400,
+   "y": 1072,
+   "scale": 1.05,
+   "z": 9
+  },
+  {
+   "id": "ma",
+   "character": "ma",
+   "x": 900,
+   "y": 1072,
+   "scale": 0.95,
+   "flip": true,
+   "z": 6
+  },
+  {
+   "id": "arif",
+   "character": "arif",
+   "x": 950,
+   "y": 1072,
+   "scale": 1.05,
+   "z": 9
+  },
+  {
+   "id": "rasel",
+   "character": "rasel",
+   "x": 1000,
+   "y": 1072,
+   "scale": 1.05,
+   "z": 9
+  },
+  {
+   "id": "bhulu",
+   "character": "bhulu",
+   "x": 1050,
+   "y": 1072,
+   "scale": 0.8,
+   "z": 8
+  }
+ ],
+ "props": [
+  {
+   "id": "magnet",
+   "x": 535,
+   "y": 950,
+   "z": 10,
+   "art": "<g transform='scale(0.62) rotate(18)'><path d='M-26 -34 L-26 6 Q-26 34 0 34 Q26 34 26 6 L26 -34 L8 -34 L8 4 Q8 16 0 16 Q-8 16 -8 4 L-8 -34 Z' fill='#d93a2b' stroke='#7c1a10' stroke-width='4'/><rect x='-26' y='-34' width='18' height='16' fill='#e8edf2' stroke='#7c1a10' stroke-width='3'/><rect x='8' y='-34' width='18' height='16' fill='#e8edf2' stroke='#7c1a10' stroke-width='3'/></g>"
+  },
+  {
+   "id": "tin",
+   "x": 95,
+   "y": 800,
+   "z": 9.5,
+   "art": "<g><rect x='-46' y='-40' width='92' height='84' rx='10' fill='#3f8f5f' stroke='#1f5233' stroke-width='4'/><rect x='-50' y='-54' width='100' height='20' rx='8' fill='#d9a441' stroke='#8a5f14' stroke-width='4'/><circle cx='0' cy='2' r='24' fill='#f6d7a8' stroke='#b45a1b' stroke-width='3'/><circle cx='-8' cy='-4' r='3.5' fill='#8a5a2b'/><circle cx='9' cy='6' r='3.5' fill='#8a5a2b'/><circle cx='2' cy='-12' r='3' fill='#8a5a2b'/></g>"
+  },
+  {
+   "id": "needle",
+   "x": 640,
+   "y": 1058,
+   "z": 8,
+   "art": "<g transform='scale(0.38)'><g transform='rotate(-32)'><path d='M-70 0 L62 0 L78 0 L62 5 L-70 5 Z' fill='#cfd8e0' stroke='#7d8a96' stroke-width='2.5'/><ellipse cx='-52' cy='2.5' rx='13' ry='3.2' fill='#fff' stroke='#7d8a96' stroke-width='2'/><path d='M-64 2 Q-95 -22 -118 4' fill='none' stroke='#d93a2b' stroke-width='4'/></g></g>"
+  },
+  {
+   "id": "chain",
+   "x": 1050,
+   "y": 905,
+   "z": 8,
+   "art": "<g fill='none' stroke='#8a939c' stroke-width='7'><ellipse cx='-52' cy='-10' rx='17' ry='10' transform='rotate(-24 -52 -10)'/><ellipse cx='-26' cy='10' rx='17' ry='10' transform='rotate(24 -26 10)'/><ellipse cx='0' cy='-10' rx='17' ry='10' transform='rotate(-24 0 -10)'/><ellipse cx='26' cy='10' rx='17' ry='10' transform='rotate(24 26 10)'/><ellipse cx='52' cy='-10' rx='17' ry='10' transform='rotate(-24 52 -10)'/></g>"
+  },
+  {
+   "id": "spoon1",
+   "x": 88,
+   "y": 838,
+   "z": 8,
+   "art": "<g transform='rotate(38)'><ellipse cx='0' cy='-26' rx='13' ry='19' fill='#cfd8e0' stroke='#7d8a96' stroke-width='3'/><ellipse cx='0' cy='-26' rx='7' ry='12' fill='#eef3f7'/><rect x='-3.5' y='-10' width='7' height='52' rx='3.5' fill='#b9c4cf' stroke='#7d8a96' stroke-width='2.5'/></g>"
+  },
+  {
+   "id": "spoon2",
+   "x": 116,
+   "y": 838,
+   "z": 8,
+   "art": "<g transform='rotate(38)'><ellipse cx='0' cy='-26' rx='13' ry='19' fill='#cfd8e0' stroke='#7d8a96' stroke-width='3'/><ellipse cx='0' cy='-26' rx='7' ry='12' fill='#eef3f7'/><rect x='-3.5' y='-10' width='7' height='52' rx='3.5' fill='#b9c4cf' stroke='#7d8a96' stroke-width='2.5'/></g>"
+  },
+  {
+   "id": "spoon3",
+   "x": 144,
+   "y": 838,
+   "z": 8,
+   "art": "<g transform='rotate(38)'><ellipse cx='0' cy='-26' rx='13' ry='19' fill='#cfd8e0' stroke='#7d8a96' stroke-width='3'/><ellipse cx='0' cy='-26' rx='7' ry='12' fill='#eef3f7'/><rect x='-3.5' y='-10' width='7' height='52' rx='3.5' fill='#b9c4cf' stroke='#7d8a96' stroke-width='2.5'/></g>"
+  },
+  {
+   "id": "spoon4",
+   "x": 172,
+   "y": 838,
+   "z": 8,
+   "art": "<g transform='rotate(38)'><ellipse cx='0' cy='-26' rx='13' ry='19' fill='#cfd8e0' stroke='#7d8a96' stroke-width='3'/><ellipse cx='0' cy='-26' rx='7' ry='12' fill='#eef3f7'/><rect x='-3.5' y='-10' width='7' height='52' rx='3.5' fill='#b9c4cf' stroke='#7d8a96' stroke-width='2.5'/></g>"
+  },
+  {
+   "id": "spoon5",
+   "x": 200,
+   "y": 838,
+   "z": 8,
+   "art": "<g transform='rotate(38)'><ellipse cx='0' cy='-26' rx='13' ry='19' fill='#cfd8e0' stroke='#7d8a96' stroke-width='3'/><ellipse cx='0' cy='-26' rx='7' ry='12' fill='#eef3f7'/><rect x='-3.5' y='-10' width='7' height='52' rx='3.5' fill='#b9c4cf' stroke='#7d8a96' stroke-width='2.5'/></g>"
+  },
+  {
+   "id": "biscuit1",
+   "x": 1200,
+   "y": 1045,
+   "z": 9.5,
+   "art": "<g><circle r='17' fill='#e8b96a' stroke='#a86f24' stroke-width='3'/><circle cx='-6' cy='-4' r='2.6' fill='#8a5a2b'/><circle cx='7' cy='5' r='2.6' fill='#8a5a2b'/><circle cx='3' cy='-9' r='2.4' fill='#8a5a2b'/></g>"
+  },
+  {
+   "id": "biscuit2",
+   "x": 1200,
+   "y": 1045,
+   "z": 9.5,
+   "art": "<g><circle r='17' fill='#e8b96a' stroke='#a86f24' stroke-width='3'/><circle cx='-6' cy='-4' r='2.6' fill='#8a5a2b'/><circle cx='7' cy='5' r='2.6' fill='#8a5a2b'/><circle cx='3' cy='-9' r='2.4' fill='#8a5a2b'/></g>"
+  },
+  {
+   "id": "biscuit3",
+   "x": 1200,
+   "y": 1045,
+   "z": 9.5,
+   "art": "<g><circle r='17' fill='#e8b96a' stroke='#a86f24' stroke-width='3'/><circle cx='-6' cy='-4' r='2.6' fill='#8a5a2b'/><circle cx='7' cy='5' r='2.6' fill='#8a5a2b'/><circle cx='3' cy='-9' r='2.4' fill='#8a5a2b'/></g>"
+  }
+ ],
+ "tracks": {
+  "props.magnet.x": [
+   [
+    0,
+    536
+   ],
+   [
+    6,
+    536
+   ],
+   [
+    8.5,
+    696
+   ],
+   [
+    10,
+    696
+   ],
+   [
+    11.2,
+    566
+   ],
+   [
+    16,
+    566
+   ],
+   [
+    18,
+    606
+   ],
+   [
+    25,
+    606
+   ],
+   [
+    25.6,
+    532
+   ],
+   [
+    30,
+    532
+   ],
+   [
+    36,
+    532
+   ],
+   [
+    36.6,
+    512
+   ],
+   [
+    42,
+    512
+   ],
+   [
+    43,
+    586
+   ],
+   [
+    50,
+    586
+   ],
+   [
+    58,
+    586
+   ],
+   [
+    64,
+    586
+   ],
+   [
+    64.8,
+    536
+   ],
+   [
+    70,
+    536
+   ]
+  ],
+  "props.magnet.y": [
+   [
+    0,
+    950
+   ],
+   [
+    25,
+    950
+   ],
+   [
+    25.6,
+    895
+   ],
+   [
+    36,
+    895
+   ],
+   [
+    36.6,
+    895
+   ],
+   [
+    42,
+    895
+   ],
+   [
+    43,
+    950
+   ],
+   [
+    70,
+    950
+   ]
+  ],
+  "props.spoon1.x": [
+   [
+    0,
+    150
+   ],
+   [
+    1.2,
+    150
+   ],
+   [
+    2,
+    560
+   ],
+   [
+    6,
+    560
+   ],
+   [
+    8.5,
+    720
+   ],
+   [
+    11.2,
+    590
+   ],
+   [
+    18,
+    630
+   ],
+   [
+    25,
+    630
+   ],
+   [
+    26,
+    556
+   ],
+   [
+    36,
+    556
+   ],
+   [
+    37,
+    536
+   ],
+   [
+    42,
+    536
+   ],
+   [
+    43,
+    610
+   ],
+   [
+    58,
+    610
+   ],
+   [
+    59,
+    180
+   ],
+   [
+    70,
+    180
+   ]
+  ],
+  "props.spoon1.y": [
+   [
+    0,
+    838
+   ],
+   [
+    1.2,
+    838
+   ],
+   [
+    2,
+    925
+   ],
+   [
+    25,
+    925
+   ],
+   [
+    26,
+    872
+   ],
+   [
+    42,
+    872
+   ],
+   [
+    43,
+    925
+   ],
+   [
+    58,
+    925
+   ],
+   [
+    59,
+    838
+   ],
+   [
+    70,
+    838
+   ]
+  ],
+  "props.spoon2.x": [
+   [
+    0,
+    116
+   ],
+   [
+    12,
+    116
+   ],
+   [
+    13.5,
+    545
+   ],
+   [
+    16,
+    545
+   ],
+   [
+    18,
+    585
+   ],
+   [
+    25,
+    585
+   ],
+   [
+    26,
+    508
+   ],
+   [
+    36,
+    508
+   ],
+   [
+    37,
+    488
+   ],
+   [
+    42,
+    488
+   ],
+   [
+    43,
+    565
+   ],
+   [
+    58,
+    565
+   ],
+   [
+    59.5,
+    215
+   ],
+   [
+    70,
+    215
+   ]
+  ],
+  "props.spoon2.y": [
+   [
+    0,
+    838
+   ],
+   [
+    12,
+    838
+   ],
+   [
+    13.5,
+    960
+   ],
+   [
+    25,
+    960
+   ],
+   [
+    26,
+    918
+   ],
+   [
+    42,
+    918
+   ],
+   [
+    43,
+    960
+   ],
+   [
+    58,
+    960
+   ],
+   [
+    59.5,
+    838
+   ],
+   [
+    70,
+    838
+   ]
+  ],
+  "props.spoon3.x": [
+   [
+    0,
+    144
+   ],
+   [
+    14,
+    144
+   ],
+   [
+    15.5,
+    575
+   ],
+   [
+    18,
+    615
+   ],
+   [
+    25,
+    615
+   ],
+   [
+    26,
+    580
+   ],
+   [
+    36,
+    580
+   ],
+   [
+    37,
+    560
+   ],
+   [
+    42,
+    560
+   ],
+   [
+    43,
+    600
+   ],
+   [
+    58,
+    600
+   ],
+   [
+    60,
+    250
+   ],
+   [
+    70,
+    250
+   ]
+  ],
+  "props.spoon3.y": [
+   [
+    0,
+    838
+   ],
+   [
+    14,
+    838
+   ],
+   [
+    15.5,
+    975
+   ],
+   [
+    25,
+    975
+   ],
+   [
+    26,
+    935
+   ],
+   [
+    42,
+    935
+   ],
+   [
+    43,
+    975
+   ],
+   [
+    58,
+    975
+   ],
+   [
+    60,
+    838
+   ],
+   [
+    70,
+    838
+   ]
+  ],
+  "props.spoon4.x": [
+   [
+    0,
+    172
+   ],
+   [
+    43,
+    172
+   ],
+   [
+    44.5,
+    560
+   ],
+   [
+    58,
+    560
+   ],
+   [
+    60.5,
+    285
+   ],
+   [
+    70,
+    285
+   ]
+  ],
+  "props.spoon4.y": [
+   [
+    0,
+    838
+   ],
+   [
+    43,
+    838
+   ],
+   [
+    44.5,
+    1000
+   ],
+   [
+    58,
+    1000
+   ],
+   [
+    60.5,
+    838
+   ],
+   [
+    70,
+    838
+   ]
+  ],
+  "props.spoon5.x": [
+   [
+    0,
+    200
+   ],
+   [
+    44,
+    200
+   ],
+   [
+    45.5,
+    625
+   ],
+   [
+    58,
+    625
+   ],
+   [
+    63,
+    625
+   ],
+   [
+    64.8,
+    300
+   ],
+   [
+    70,
+    300
+   ]
+  ],
+  "props.spoon5.y": [
+   [
+    0,
+    838
+   ],
+   [
+    44,
+    838
+   ],
+   [
+    45.5,
+    985
+   ],
+   [
+    63,
+    985
+   ],
+   [
+    64.8,
+    885
+   ],
+   [
+    70,
+    885
+   ]
+  ],
+  "props.tin.x": [
+   [
+    0,
+    95
+   ],
+   [
+    37,
+    95
+   ],
+   [
+    38.5,
+    420
+   ],
+   [
+    42,
+    420
+   ],
+   [
+    43.5,
+    520
+   ],
+   [
+    58,
+    520
+   ],
+   [
+    59,
+    150
+   ],
+   [
+    70,
+    150
+   ]
+  ],
+  "props.tin.y": [
+   [
+    0,
+    800
+   ],
+   [
+    37,
+    800
+   ],
+   [
+    38.5,
+    1015
+   ],
+   [
+    58,
+    1015
+   ],
+   [
+    59,
+    800
+   ],
+   [
+    70,
+    800
+   ]
+  ],
+  "props.needle.x": [
+   [
+    0,
+    640
+   ],
+   [
+    44,
+    640
+   ],
+   [
+    45.5,
+    600
+   ],
+   [
+    58,
+    600
+   ],
+   [
+    59,
+    585
+   ],
+   [
+    63,
+    585
+   ],
+   [
+    64.5,
+    905
+   ],
+   [
+    70,
+    905
+   ]
+  ],
+  "props.needle.y": [
+   [
+    0,
+    1058
+   ],
+   [
+    44,
+    1058
+   ],
+   [
+    45.5,
+    1010
+   ],
+   [
+    58,
+    1010
+   ],
+   [
+    59,
+    900
+   ],
+   [
+    70,
+    880
+   ]
+  ],
+  "props.chain.x": [
+   [
+    0,
+    1050
+   ],
+   [
+    30,
+    1050
+   ],
+   [
+    31.2,
+    690
+   ],
+   [
+    36,
+    690
+   ],
+   [
+    37,
+    540
+   ],
+   [
+    42,
+    580
+   ],
+   [
+    43,
+    1030
+   ],
+   [
+    70,
+    1030
+   ]
+  ],
+  "props.chain.y": [
+   [
+    0,
+    905
+   ],
+   [
+    70,
+    905
+   ]
+  ],
+  "props.biscuit1.x": [
+   [
+    0,
+    1200
+   ],
+   [
+    38.5,
+    1200
+   ],
+   [
+    39,
+    400
+   ],
+   [
+    57,
+    400
+   ],
+   [
+    58,
+    1200
+   ],
+   [
+    70,
+    1200
+   ]
+  ],
+  "props.biscuit1.y": [
+   [
+    0,
+    1045
+   ],
+   [
+    70,
+    1045
+   ]
+  ],
+  "props.biscuit2.x": [
+   [
+    0,
+    1200
+   ],
+   [
+    38.5,
+    1200
+   ],
+   [
+    39.2,
+    455
+   ],
+   [
+    70,
+    455
+   ]
+  ],
+  "props.biscuit2.y": [
+   [
+    0,
+    1055
+   ],
+   [
+    70,
+    1055
+   ]
+  ],
+  "props.biscuit3.x": [
+   [
+    0,
+    1200
+   ],
+   [
+    38.5,
+    1200
+   ],
+   [
+    39.4,
+    500
+   ],
+   [
+    57,
+    500
+   ],
+   [
+    58,
+    1200
+   ],
+   [
+    70,
+    1200
+   ]
+  ],
+  "props.biscuit3.y": [
+   [
+    0,
+    1040
+   ],
+   [
+    70,
+    1040
+   ]
+  ]
+ },
+ "script": [
+  {
+   "at": 0,
+   "action": "camera",
+   "x": 370,
+   "y": 880,
+   "zoom": 1.35,
+   "duration": 0
+  },
+  {
+   "at": 0,
+   "actor": "puchu",
+   "action": "pose",
+   "control": "emotion",
+   "value": "smug",
+   "duration": 0.2
+  },
+  {
+   "at": 0,
+   "actor": "karim",
+   "action": "pose",
+   "control": "emotion",
+   "value": "surprised",
+   "duration": 0.2
+  },
+  {
+   "at": 0,
+   "actor": "karim",
+   "action": "face",
+   "direction": "right"
+  },
+  {
+   "at": 3,
+   "action": "camera",
+   "x": 560,
+   "y": 880,
+   "zoom": 1.25,
+   "duration": 0
+  },
+  {
+   "at": 3,
+   "actor": "ma",
+   "action": "walkTo",
+   "x": 640,
+   "duration": 0.6
+  },
+  {
+   "at": 3,
+   "actor": "ma",
+   "action": "face",
+   "direction": "left"
+  },
+  {
+   "at": 3.2,
+   "actor": "ma",
+   "action": "pose",
+   "control": "emotion",
+   "value": "sad",
+   "duration": 0.2
+  },
+  {
+   "at": 3.2,
+   "actor": "puchu",
+   "action": "pose",
+   "control": "emotion",
+   "value": "curious",
+   "duration": 0.2
+  },
+  {
+   "at": 6,
+   "action": "camera",
+   "x": 520,
+   "y": 880,
+   "zoom": 1.35,
+   "duration": 0
+  },
+  {
+   "at": 6,
+   "actor": "puchu",
+   "action": "walkTo",
+   "x": 560,
+   "duration": 2.5
+  },
+  {
+   "at": 6,
+   "actor": "puchu",
+   "action": "pose",
+   "control": "emotion",
+   "value": "smug",
+   "duration": 0.2
+  },
+  {
+   "at": 6,
+   "actor": "ma",
+   "action": "walkTo",
+   "x": 920,
+   "duration": 0.6
+  },
+  {
+   "at": 10,
+   "action": "camera",
+   "x": 400,
+   "y": 880,
+   "zoom": 1.15,
+   "duration": 0
+  },
+  {
+   "at": 10,
+   "actor": "puchu",
+   "action": "walkTo",
+   "x": 430,
+   "duration": 1.2
+  },
+  {
+   "at": 11.3,
+   "actor": "puchu",
+   "action": "face",
+   "direction": "right"
+  },
+  {
+   "at": 10.5,
+   "actor": "karim",
+   "action": "pose",
+   "control": "emotion",
+   "value": "angry",
+   "duration": 0.2
+  },
+  {
+   "at": 10.5,
+   "actor": "karim",
+   "action": "play",
+   "clip": "point",
+   "duration": 2.5
+  },
+  {
+   "at": 16,
+   "action": "camera",
+   "x": 470,
+   "y": 880,
+   "zoom": 1.5,
+   "duration": 0
+  },
+  {
+   "at": 16,
+   "actor": "puchu",
+   "action": "pose",
+   "control": "emotion",
+   "value": "determined",
+   "duration": 0.2
+  },
+  {
+   "at": 16,
+   "actor": "puchu",
+   "action": "walkTo",
+   "x": 470,
+   "duration": 2.0,
+   "clip": "sneak"
+  },
+  {
+   "at": 25,
+   "action": "camera",
+   "x": 520,
+   "y": 880,
+   "zoom": 1.3,
+   "duration": 0
+  },
+  {
+   "at": 25,
+   "actor": "arif",
+   "action": "walkTo",
+   "x": 560,
+   "duration": 0.6
+  },
+  {
+   "at": 25,
+   "actor": "arif",
+   "action": "face",
+   "direction": "left"
+  },
+  {
+   "at": 25.3,
+   "actor": "arif",
+   "action": "pose",
+   "control": "emotion",
+   "value": "determined",
+   "duration": 0.2
+  },
+  {
+   "at": 25.4,
+   "actor": "arif",
+   "action": "reach",
+   "chain": "handF",
+   "target": {
+    "prop": "magnet",
+    "point": [
+     -10,
+     -20
+    ]
+   },
+   "duration": 0.4
+  },
+  {
+   "at": 25,
+   "actor": "puchu",
+   "action": "walkTo",
+   "x": 330,
+   "duration": 0.6
+  },
+  {
+   "at": 25.5,
+   "actor": "puchu",
+   "action": "pose",
+   "control": "emotion",
+   "value": "surprised",
+   "duration": 0.2
+  },
+  {
+   "at": 30,
+   "action": "camera",
+   "x": 560,
+   "y": 880,
+   "zoom": 1.3,
+   "duration": 0
+  },
+  {
+   "at": 30,
+   "actor": "bhulu",
+   "action": "walkTo",
+   "x": 640,
+   "duration": 1.2,
+   "clip": "run"
+  },
+  {
+   "at": 30.5,
+   "actor": "bhulu",
+   "action": "pose",
+   "control": "emotion",
+   "value": "surprised",
+   "duration": 0.2
+  },
+  {
+   "at": 31.4,
+   "actor": "arif",
+   "action": "play",
+   "clip": "down",
+   "duration": 3
+  },
+  {
+   "at": 31.4,
+   "actor": "arif",
+   "action": "pose",
+   "control": "emotion",
+   "value": "dizzy",
+   "duration": 0.2
+  },
+  {
+   "at": 31.4,
+   "actor": "bhulu",
+   "action": "walkTo",
+   "x": 600,
+   "duration": 0.5
+  },
+  {
+   "at": 36,
+   "action": "camera",
+   "x": 500,
+   "y": 880,
+   "zoom": 1.25,
+   "duration": 0
+  },
+  {
+   "at": 36,
+   "actor": "rasel",
+   "action": "walkTo",
+   "x": 540,
+   "duration": 0.6
+  },
+  {
+   "at": 36,
+   "actor": "rasel",
+   "action": "face",
+   "direction": "left"
+  },
+  {
+   "at": 36.3,
+   "actor": "rasel",
+   "action": "pose",
+   "control": "emotion",
+   "value": "smug",
+   "duration": 0.2
+  },
+  {
+   "at": 36.4,
+   "actor": "rasel",
+   "action": "reach",
+   "chain": "handF",
+   "target": {
+    "prop": "magnet",
+    "point": [
+     -10,
+     -20
+    ]
+   },
+   "duration": 0.4
+  },
+  {
+   "at": 36,
+   "actor": "arif",
+   "action": "walkTo",
+   "x": 900,
+   "duration": 0.6
+  },
+  {
+   "at": 36,
+   "actor": "bhulu",
+   "action": "walkTo",
+   "x": 430,
+   "duration": 1.0
+  },
+  {
+   "at": 37.5,
+   "actor": "bhulu",
+   "action": "play",
+   "clip": "pant",
+   "duration": 3
+  },
+  {
+   "at": 37,
+   "actor": "karim",
+   "action": "pose",
+   "control": "emotion",
+   "value": "angry",
+   "duration": 0.2
+  },
+  {
+   "at": 42,
+   "action": "camera",
+   "x": 480,
+   "y": 880,
+   "zoom": 1.35,
+   "duration": 0
+  },
+  {
+   "at": 42,
+   "actor": "puchu",
+   "action": "walkTo",
+   "x": 450,
+   "duration": 1.0
+  },
+  {
+   "at": 42.5,
+   "actor": "puchu",
+   "action": "pose",
+   "control": "emotion",
+   "value": "surprised",
+   "duration": 0.2
+  },
+  {
+   "at": 42,
+   "actor": "rasel",
+   "action": "walkTo",
+   "x": 940,
+   "duration": 0.6
+  },
+  {
+   "at": 42,
+   "actor": "bhulu",
+   "action": "walkTo",
+   "x": 880,
+   "duration": 0.6
+  },
+  {
+   "at": 50,
+   "action": "camera",
+   "x": 470,
+   "y": 880,
+   "zoom": 1.5,
+   "duration": 0
+  },
+  {
+   "at": 50,
+   "actor": "puchu",
+   "action": "pose",
+   "control": "emotion",
+   "value": "determined",
+   "duration": 0.2
+  },
+  {
+   "at": 58,
+   "action": "camera",
+   "x": 500,
+   "y": 880,
+   "zoom": 1.15,
+   "duration": 0
+  },
+  {
+   "at": 58,
+   "actor": "ma",
+   "action": "walkTo",
+   "x": 610,
+   "duration": 0.6
+  },
+  {
+   "at": 58,
+   "actor": "karim",
+   "action": "walkTo",
+   "x": 275,
+   "duration": 0.6
+  },
+  {
+   "at": 58,
+   "actor": "ma",
+   "action": "face",
+   "direction": "left"
+  },
+  {
+   "at": 58.5,
+   "actor": "ma",
+   "action": "pose",
+   "control": "emotion",
+   "value": "joy",
+   "duration": 0.2
+  },
+  {
+   "at": 58.5,
+   "actor": "ma",
+   "action": "play",
+   "clip": "present",
+   "duration": 2.5
+  },
+  {
+   "at": 58.5,
+   "actor": "karim",
+   "action": "pose",
+   "control": "emotion",
+   "value": "happy",
+   "duration": 0.2
+  },
+  {
+   "at": 58.5,
+   "actor": "karim",
+   "action": "play",
+   "clip": "point",
+   "duration": 2.5
+  },
+  {
+   "at": 64,
+   "action": "camera",
+   "x": 395,
+   "y": 880,
+   "zoom": 1.42,
+   "duration": 0
+  },
+  {
+   "at": 64,
+   "actor": "puchu",
+   "action": "walkTo",
+   "x": 400,
+   "duration": 0.8
+  },
+  {
+   "at": 64.6,
+   "actor": "puchu",
+   "action": "face",
+   "direction": "right"
+  },
+  {
+   "at": 64.5,
+   "actor": "puchu",
+   "action": "pose",
+   "control": "emotion",
+   "value": "smug",
+   "duration": 0.2
+  },
+  {
+   "at": 64.5,
+   "actor": "karim",
+   "action": "pose",
+   "control": "emotion",
+   "value": "blank",
+   "duration": 0.2
+  },
+  {
+   "at": 64,
+   "actor": "ma",
+   "action": "walkTo",
+   "x": 920,
+   "duration": 0.6
+  },
+  {
+   "at": 64,
+   "actor": "karim",
+   "action": "walkTo",
+   "x": 185,
+   "duration": 0.6
+  }
+ ]
+}

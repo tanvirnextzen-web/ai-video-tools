@@ -1,0 +1,12 @@
+{
+ "setup_who_where_want_badha": true,
+ "prop_in_mouth_no_talk": true,
+ "payoff_prop_visible": true,
+ "character_story_need": true,
+ "quadruped_logic_only": true,
+ "listener_reaction_cu": true,
+ "camera_wide_medium_cu": true,
+ "voice_age_passed_puchu": true,
+ "bgm_bed": true,
+ "subtitle_once": true
+}

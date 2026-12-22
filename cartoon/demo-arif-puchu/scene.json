@@ -1,0 +1,208 @@
+{
+ "format": "toon-scene",
+ "version": 1,
+ "width": 720,
+ "height": 1280,
+ "fps": 30,
+ "duration": 12,
+ "background": "#bfe8f7",
+ "characters": {
+  "arif": "arif.toon.json",
+  "puchu": "puchu.toon.json"
+ },
+ "camera": {
+  "x": 360.0,
+  "y": 760,
+  "zoom": 1.15
+ },
+ "layers": [
+  {
+   "id": "sky",
+   "parallax": 0,
+   "z": -100,
+   "art": "<rect x='-600' y='-400' width='2600' height='1800' fill='#bfe8f7'/><circle cx='600' cy='150' r='70' fill='#ffe27a'/><g fill='#fff'><ellipse cx='150' cy='170' rx='110' ry='38'/><ellipse cx='480' cy='110' rx='90' ry='32'/></g>"
+  },
+  {
+   "id": "hills",
+   "parallax": 0.3,
+   "z": -80,
+   "art": "<path d='M-800 900 Q-200 620 400 860 T1600 820 L1600 1400 L-800 1400 Z' fill='#8ccb6a'/>"
+  },
+  {
+   "id": "houses",
+   "parallax": 0.6,
+   "z": -60,
+   "art": "<g transform='translate(-500,760)'><rect width='220' height='180' fill='#f6d7a8'/><path d='M-20 0 L110 -90 L240 0 Z' fill='#8a5a3b'/><rect x='85' y='80' width='55' height='100' fill='#6b4226'/></g><g transform='translate(-120,760)'><rect width='220' height='180' fill='#f9c6c0'/><path d='M-20 0 L110 -90 L240 0 Z' fill='#8a5a3b'/><rect x='85' y='80' width='55' height='100' fill='#6b4226'/></g><g transform='translate(300,760)'><rect width='220' height='180' fill='#cdeac0'/><path d='M-20 0 L110 -90 L240 0 Z' fill='#8a5a3b'/><rect x='85' y='80' width='55' height='100' fill='#6b4226'/></g><g transform='translate(720,760)'><rect width='220' height='180' fill='#f6d7a8'/><path d='M-20 0 L110 -90 L240 0 Z' fill='#8a5a3b'/><rect x='85' y='80' width='55' height='100' fill='#6b4226'/></g><g transform='translate(1140,760)'><rect width='220' height='180' fill='#c0d8f9'/><path d='M-20 0 L110 -90 L240 0 Z' fill='#8a5a3b'/><rect x='85' y='80' width='55' height='100' fill='#6b4226'/></g><g transform='translate(-300,940)'><rect x='-14' width='28' height='140' fill='#8a5a3b'/><circle cy='-70' r='95' fill='#4fa34a'/></g><g transform='translate(180,940)'><rect x='-14' width='28' height='140' fill='#8a5a3b'/><circle cy='-70' r='95' fill='#4fa34a'/></g><g transform='translate(620,940)'><rect x='-14' width='28' height='140' fill='#8a5a3b'/><circle cy='-70' r='95' fill='#4fa34a'/></g><g transform='translate(1020,940)'><rect x='-14' width='28' height='140' fill='#8a5a3b'/><circle cy='-70' r='95' fill='#4fa34a'/></g>"
+  },
+  {
+   "id": "ground",
+   "z": -40,
+   "art": "<rect x='-1200' y='1060' width='3600' height='420' fill='#6db84f'/><path d='M-1200 1120 Q360 1090 2400 1120' stroke='#5da542' stroke-width='12' fill='none'/>"
+  }
+ ],
+ "actors": [
+  {
+   "id": "arif",
+   "character": "arif",
+   "x": 180,
+   "y": 1080,
+   "scale": 1.5,
+   "z": 2
+  },
+  {
+   "id": "puchu",
+   "character": "puchu",
+   "x": 520,
+   "y": 1080,
+   "scale": 1.35,
+   "flip": true,
+   "z": 3
+  }
+ ],
+ "props": [
+  {
+   "id": "ball",
+   "x": 360,
+   "y": 1040,
+   "art": "<circle r='34' fill='#e2584a' stroke='#8c2b21' stroke-width='5'/><path d='M-34 0 Q0 -20 34 0' stroke='#fff' stroke-width='7' fill='none'/>"
+  }
+ ],
+ "script": [
+  {
+   "at": 0,
+   "actor": "arif",
+   "action": "play",
+   "clip": "idle",
+   "loop": true,
+   "layer": -1
+  },
+  {
+   "at": 0,
+   "actor": "puchu",
+   "action": "play",
+   "clip": "idle",
+   "loop": true,
+   "layer": -1
+  },
+  {
+   "at": 0.2,
+   "actor": "arif",
+   "action": "lookAt",
+   "target": "puchu"
+  },
+  {
+   "at": 0.2,
+   "actor": "puchu",
+   "action": "lookAt",
+   "target": "arif"
+  },
+  {
+   "at": 0.4,
+   "actor": "arif",
+   "action": "pose",
+   "control": "emotion",
+   "value": "happy",
+   "duration": 0.3
+  },
+  {
+   "at": 0.6,
+   "actor": "arif",
+   "action": "play",
+   "clip": "wave",
+   "duration": 1.6
+  },
+  {
+   "at": 0.8,
+   "actor": "arif",
+   "action": "say",
+   "text": "Hello Puchu!",
+   "duration": 1.6
+  },
+  {
+   "at": 2.6,
+   "actor": "puchu",
+   "action": "pose",
+   "control": "emotion",
+   "value": "excited",
+   "duration": 0.3
+  },
+  {
+   "at": 2.8,
+   "actor": "puchu",
+   "action": "play",
+   "clip": "jump",
+   "duration": 1.1
+  },
+  {
+   "at": 2.8,
+   "actor": "puchu",
+   "action": "say",
+   "text": "Meow! Khelbo!",
+   "duration": 1.5
+  },
+  {
+   "at": 4.6,
+   "actor": "arif",
+   "action": "walkTo",
+   "x": 330,
+   "duration": 1.6
+  },
+  {
+   "at": 6.4,
+   "actor": "arif",
+   "action": "play",
+   "clip": "dribble",
+   "duration": 0.7
+  },
+  {
+   "at": 7.0,
+   "actor": "puchu",
+   "action": "walkTo",
+   "x": 140,
+   "duration": 1.8
+  },
+  {
+   "at": 7.0,
+   "action": "camera",
+   "x": 300,
+   "y": 640,
+   "zoom": 1.05,
+   "duration": 1.8
+  },
+  {
+   "at": 9.0,
+   "actor": "puchu",
+   "action": "play",
+   "clip": "paw",
+   "duration": 1.4
+  },
+  {
+   "at": 9.2,
+   "actor": "arif",
+   "action": "play",
+   "clip": "laugh",
+   "duration": 1.6
+  },
+  {
+   "at": 9.4,
+   "actor": "arif",
+   "action": "say",
+   "text": "Ha ha! Puchu!",
+   "duration": 1.5
+  },
+  {
+   "at": 10.8,
+   "actor": "puchu",
+   "action": "pose",
+   "control": "emotion",
+   "value": "joy",
+   "duration": 0.3
+  },
+  {
+   "at": 10.9,
+   "actor": "arif",
+   "action": "fx",
+   "type": "hearts"
+  }
+ ]
+}

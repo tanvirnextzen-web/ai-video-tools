@@ -1,0 +1,1020 @@
+{
+ "lines": [
+  {
+   "speaker": "puchu",
+   "script": "ধরলাম তো!",
+   "file": 0,
+   "src_start": 0.0,
+   "src_end": 0.824,
+   "place": 0.4,
+   "dur": 0.824,
+   "whisper_words": [
+    "दोल",
+    "लाम",
+    "तो"
+   ],
+   "timing": "whisper-warp(3w)",
+   "cues": [
+    {
+     "start": 0.0,
+     "end": 0.095,
+     "value": "B"
+    },
+    {
+     "start": 0.095,
+     "end": 0.161,
+     "value": "C"
+    },
+    {
+     "start": 0.161,
+     "end": 0.257,
+     "value": "B"
+    },
+    {
+     "start": 0.257,
+     "end": 0.322,
+     "value": "C"
+    },
+    {
+     "start": 0.322,
+     "end": 0.388,
+     "value": "H"
+    },
+    {
+     "start": 0.388,
+     "end": 0.525,
+     "value": "D"
+    },
+    {
+     "start": 0.525,
+     "end": 0.621,
+     "value": "A"
+    },
+    {
+     "start": 0.621,
+     "end": 0.686,
+     "value": "B"
+    },
+    {
+     "start": 0.686,
+     "end": 0.824,
+     "value": "E"
+    },
+    {
+     "start": 0.824,
+     "end": 0.924,
+     "value": "X"
+    }
+   ]
+  },
+  {
+   "speaker": "karim",
+   "script": "মা’র কাছে নিয়ে যা।",
+   "file": 4,
+   "src_start": 0.0,
+   "src_end": 0.926,
+   "place": 3.4,
+   "dur": 0.926,
+   "whisper_words": [
+    "मार",
+    "काची",
+    "निया",
+    "जा,"
+   ],
+   "timing": "whisper-warp(4w)",
+   "cues": [
+    {
+     "start": 0.0,
+     "end": 0.041,
+     "value": "A"
+    },
+    {
+     "start": 0.041,
+     "end": 0.127,
+     "value": "D"
+    },
+    {
+     "start": 0.127,
+     "end": 0.229,
+     "value": "B"
+    },
+    {
+     "start": 0.229,
+     "end": 0.356,
+     "value": "D"
+    },
+    {
+     "start": 0.356,
+     "end": 0.483,
+     "value": "B"
+    },
+    {
+     "start": 0.483,
+     "end": 0.57,
+     "value": "G"
+    },
+    {
+     "start": 0.57,
+     "end": 0.839,
+     "value": "B"
+    },
+    {
+     "start": 0.839,
+     "end": 0.926,
+     "value": "D"
+    },
+    {
+     "start": 0.926,
+     "end": 1.026,
+     "value": "X"
+    }
+   ]
+  },
+  {
+   "speaker": "puchu",
+   "script": "এক ফোঁটাও না!",
+   "file": 0,
+   "src_start": 1.302,
+   "src_end": 2.244,
+   "place": 6.4,
+   "dur": 0.941,
+   "whisper_words": [
+    "अग",
+    "पोटा",
+    "होना"
+   ],
+   "timing": "whisper-warp(3w)",
+   "cues": [
+    {
+     "start": 0.0,
+     "end": 0.14,
+     "value": "B"
+    },
+    {
+     "start": 0.14,
+     "end": 0.23,
+     "value": "C"
+    },
+    {
+     "start": 0.23,
+     "end": 0.291,
+     "value": "F"
+    },
+    {
+     "start": 0.291,
+     "end": 0.42,
+     "value": "E"
+    },
+    {
+     "start": 0.42,
+     "end": 0.482,
+     "value": "B"
+    },
+    {
+     "start": 0.482,
+     "end": 0.611,
+     "value": "D"
+    },
+    {
+     "start": 0.611,
+     "end": 0.751,
+     "value": "E"
+    },
+    {
+     "start": 0.751,
+     "end": 0.812,
+     "value": "B"
+    },
+    {
+     "start": 0.812,
+     "end": 0.941,
+     "value": "D"
+    },
+    {
+     "start": 0.941,
+     "end": 1.041,
+     "value": "X"
+    }
+   ]
+  },
+  {
+   "speaker": "arif",
+   "script": "ইটটা সরাই!",
+   "file": 1,
+   "src_start": 0.0,
+   "src_end": 0.634,
+   "place": 9.4,
+   "dur": 0.634,
+   "whisper_words": [
+    "इंता",
+    "श्वराई,"
+   ],
+   "timing": "whisper-warp(2w)",
+   "cues": [
+    {
+     "start": 0.0,
+     "end": 0.09,
+     "value": "G"
+    },
+    {
+     "start": 0.09,
+     "end": 0.227,
+     "value": "B"
+    },
+    {
+     "start": 0.227,
+     "end": 0.31,
+     "value": "D"
+    },
+    {
+     "start": 0.31,
+     "end": 0.447,
+     "value": "G"
+    },
+    {
+     "start": 0.447,
+     "end": 0.53,
+     "value": "D"
+    },
+    {
+     "start": 0.53,
+     "end": 0.62,
+     "value": "G"
+    },
+    {
+     "start": 0.62,
+     "end": 0.72,
+     "value": "X"
+    }
+   ]
+  },
+  {
+   "speaker": "arif",
+   "script": "হয়ে গেছে!",
+   "file": 1,
+   "src_start": 1.313,
+   "src_end": 1.836,
+   "place": 12.4,
+   "dur": 0.523,
+   "whisper_words": [
+    "होई",
+    "गा",
+    "से,"
+   ],
+   "timing": "whisper-warp(3w)",
+   "cues": [
+    {
+     "start": 0.0,
+     "end": 0.09,
+     "value": "C"
+    },
+    {
+     "start": 0.09,
+     "end": 0.523,
+     "value": "B"
+    },
+    {
+     "start": 0.523,
+     "end": 0.623,
+     "value": "X"
+    }
+   ]
+  },
+  {
+   "speaker": "rasel",
+   "script": "দৌড়া, চ্যাম্প!",
+   "file": 2,
+   "src_start": 0.0,
+   "src_end": 1.109,
+   "place": 15.4,
+   "dur": 1.109,
+   "whisper_words": [
+    "तो",
+    "तो",
+    "चाम्प,"
+   ],
+   "timing": "whisper-warp(3w)",
+   "cues": [
+    {
+     "start": 0.0,
+     "end": 0.077,
+     "value": "B"
+    },
+    {
+     "start": 0.077,
+     "end": 0.238,
+     "value": "E"
+    },
+    {
+     "start": 0.238,
+     "end": 0.351,
+     "value": "B"
+    },
+    {
+     "start": 0.351,
+     "end": 0.428,
+     "value": "C"
+    },
+    {
+     "start": 0.428,
+     "end": 0.505,
+     "value": "B"
+    },
+    {
+     "start": 0.505,
+     "end": 0.666,
+     "value": "D"
+    },
+    {
+     "start": 0.666,
+     "end": 0.743,
+     "value": "G"
+    },
+    {
+     "start": 0.743,
+     "end": 0.806,
+     "value": "B"
+    },
+    {
+     "start": 0.806,
+     "end": 0.968,
+     "value": "D"
+    },
+    {
+     "start": 0.968,
+     "end": 1.08,
+     "value": "A"
+    },
+    {
+     "start": 1.08,
+     "end": 1.18,
+     "value": "X"
+    }
+   ]
+  },
+  {
+   "speaker": "puchu",
+   "script": "আস্তে, আস্তে!",
+   "file": 0,
+   "src_start": 2.582,
+   "src_end": 3.084,
+   "place": 18.4,
+   "dur": 0.502,
+   "whisper_words": [
+    "आस्ते",
+    "आस्ते"
+   ],
+   "timing": "whisper-warp(2w)",
+   "cues": [
+    {
+     "start": 0.0,
+     "end": 0.166,
+     "value": "D"
+    },
+    {
+     "start": 0.166,
+     "end": 0.251,
+     "value": "B"
+    },
+    {
+     "start": 0.251,
+     "end": 0.417,
+     "value": "D"
+    },
+    {
+     "start": 0.417,
+     "end": 0.502,
+     "value": "B"
+    },
+    {
+     "start": 0.502,
+     "end": 0.602,
+     "value": "X"
+    }
+   ]
+  },
+  {
+   "speaker": "puchu",
+   "script": "ব্যালান্স ঠিক আছে!",
+   "file": 0,
+   "src_start": 3.718,
+   "src_end": 4.419,
+   "place": 27.4,
+   "dur": 0.7,
+   "whisper_words": [
+    "बलन्स",
+    "ती",
+    "का",
+    "ते?"
+   ],
+   "timing": "whisper-warp(4w)",
+   "cues": [
+    {
+     "start": 0.0,
+     "end": 0.066,
+     "value": "A"
+    },
+    {
+     "start": 0.066,
+     "end": 0.256,
+     "value": "D"
+    },
+    {
+     "start": 0.256,
+     "end": 0.375,
+     "value": "B"
+    },
+    {
+     "start": 0.375,
+     "end": 0.451,
+     "value": "G"
+    },
+    {
+     "start": 0.451,
+     "end": 0.504,
+     "value": "C"
+    },
+    {
+     "start": 0.504,
+     "end": 0.624,
+     "value": "D"
+    },
+    {
+     "start": 0.624,
+     "end": 0.7,
+     "value": "B"
+    },
+    {
+     "start": 0.7,
+     "end": 0.8,
+     "value": "X"
+    }
+   ]
+  },
+  {
+   "speaker": "arif",
+   "script": "ধরে রেখেছি!",
+   "file": 1,
+   "src_start": 2.219,
+   "src_end": 2.79,
+   "place": 36.4,
+   "dur": 0.571,
+   "whisper_words": [
+    "दोरे",
+    "लेकेची."
+   ],
+   "timing": "whisper-warp(2w)",
+   "cues": [
+    {
+     "start": 0.0,
+     "end": 0.465,
+     "value": "B"
+    },
+    {
+     "start": 0.465,
+     "end": 0.541,
+     "value": "G"
+    },
+    {
+     "start": 0.541,
+     "end": 0.641,
+     "value": "X"
+    }
+   ]
+  },
+  {
+   "speaker": "rasel",
+   "script": "হায়, ভিজে গেলাম!",
+   "file": 2,
+   "src_start": 1.728,
+   "src_end": 2.71,
+   "place": 39.4,
+   "dur": 0.982,
+   "whisper_words": [
+    "हाई",
+    "भीजेगे",
+    "लाम"
+   ],
+   "timing": "whisper-warp(3w)",
+   "cues": [
+    {
+     "start": 0.0,
+     "end": 0.046,
+     "value": "C"
+    },
+    {
+     "start": 0.046,
+     "end": 0.141,
+     "value": "D"
+    },
+    {
+     "start": 0.141,
+     "end": 0.208,
+     "value": "B"
+    },
+    {
+     "start": 0.208,
+     "end": 0.253,
+     "value": "C"
+    },
+    {
+     "start": 0.253,
+     "end": 0.32,
+     "value": "B"
+    },
+    {
+     "start": 0.32,
+     "end": 0.366,
+     "value": "F"
+    },
+    {
+     "start": 0.366,
+     "end": 0.507,
+     "value": "G"
+    },
+    {
+     "start": 0.507,
+     "end": 0.602,
+     "value": "B"
+    },
+    {
+     "start": 0.602,
+     "end": 0.648,
+     "value": "C"
+    },
+    {
+     "start": 0.648,
+     "end": 0.744,
+     "value": "B"
+    },
+    {
+     "start": 0.744,
+     "end": 0.789,
+     "value": "H"
+    },
+    {
+     "start": 0.789,
+     "end": 0.885,
+     "value": "D"
+    },
+    {
+     "start": 0.885,
+     "end": 0.952,
+     "value": "A"
+    },
+    {
+     "start": 0.952,
+     "end": 1.052,
+     "value": "X"
+    }
+   ]
+  },
+  {
+   "speaker": "puchu",
+   "script": "সব ঠিক আছে!",
+   "file": 0,
+   "src_start": 6.035,
+   "src_end": 6.681,
+   "place": 42.4,
+   "dur": 0.645,
+   "whisper_words": [
+    "शोप",
+    "ती",
+    "का",
+    "जे"
+   ],
+   "timing": "whisper-warp(4w)",
+   "cues": [
+    {
+     "start": 0.0,
+     "end": 0.068,
+     "value": "G"
+    },
+    {
+     "start": 0.068,
+     "end": 0.115,
+     "value": "C"
+    },
+    {
+     "start": 0.115,
+     "end": 0.183,
+     "value": "A"
+    },
+    {
+     "start": 0.183,
+     "end": 0.229,
+     "value": "B"
+    },
+    {
+     "start": 0.229,
+     "end": 0.327,
+     "value": "G"
+    },
+    {
+     "start": 0.327,
+     "end": 0.395,
+     "value": "C"
+    },
+    {
+     "start": 0.395,
+     "end": 0.501,
+     "value": "D"
+    },
+    {
+     "start": 0.501,
+     "end": 0.548,
+     "value": "G"
+    },
+    {
+     "start": 0.548,
+     "end": 0.645,
+     "value": "B"
+    },
+    {
+     "start": 0.645,
+     "end": 0.745,
+     "value": "X"
+    }
+   ]
+  },
+  {
+   "speaker": "karim",
+   "script": "পানি গেল কই?",
+   "file": 4,
+   "src_start": 1.803,
+   "src_end": 2.429,
+   "place": 45.4,
+   "dur": 0.626,
+   "whisper_words": [
+    "पनी",
+    "कलो",
+    "कोई,"
+   ],
+   "timing": "whisper-warp(3w)",
+   "cues": [
+    {
+     "start": 0.0,
+     "end": 0.04,
+     "value": "A"
+    },
+    {
+     "start": 0.037,
+     "end": 0.153,
+     "value": "D"
+    },
+    {
+     "start": 0.153,
+     "end": 0.268,
+     "value": "G"
+    },
+    {
+     "start": 0.268,
+     "end": 0.346,
+     "value": "B"
+    },
+    {
+     "start": 0.346,
+     "end": 0.4,
+     "value": "H"
+    },
+    {
+     "start": 0.4,
+     "end": 0.492,
+     "value": "C"
+    },
+    {
+     "start": 0.492,
+     "end": 0.577,
+     "value": "G"
+    },
+    {
+     "start": 0.577,
+     "end": 0.677,
+     "value": "X"
+    }
+   ]
+  },
+  {
+   "speaker": "puchu",
+   "script": "পৌঁছে গেছি!",
+   "file": 0,
+   "src_start": 7.287,
+   "src_end": 7.83,
+   "place": 48.4,
+   "dur": 0.543,
+   "whisper_words": [
+    "पोजे",
+    "के",
+    "जी"
+   ],
+   "timing": "whisper-warp(3w)",
+   "cues": [
+    {
+     "start": 0.0,
+     "end": 0.041,
+     "value": "A"
+    },
+    {
+     "start": 0.041,
+     "end": 0.17,
+     "value": "E"
+    },
+    {
+     "start": 0.17,
+     "end": 0.426,
+     "value": "B"
+    },
+    {
+     "start": 0.426,
+     "end": 0.513,
+     "value": "G"
+    },
+    {
+     "start": 0.513,
+     "end": 0.613,
+     "value": "X"
+    }
+   ]
+  },
+  {
+   "speaker": "ma",
+   "script": "বাহ, খুব সুন্দর।",
+   "file": 3,
+   "src_start": 0.22,
+   "src_end": 1.9,
+   "place": 54.4,
+   "dur": 1.68,
+   "whisper_words": [
+    "बा,",
+    "कुप",
+    "शुन्दोर,"
+   ],
+   "timing": "whisper-warp(3w)",
+   "cues": [
+    {
+     "start": 0.0,
+     "end": 0.08,
+     "value": "A"
+    },
+    {
+     "start": 0.08,
+     "end": 0.246,
+     "value": "D"
+    },
+    {
+     "start": 0.246,
+     "end": 0.841,
+     "value": "C"
+    },
+    {
+     "start": 0.841,
+     "end": 1.007,
+     "value": "F"
+    },
+    {
+     "start": 1.007,
+     "end": 1.123,
+     "value": "A"
+    },
+    {
+     "start": 1.123,
+     "end": 1.203,
+     "value": "G"
+    },
+    {
+     "start": 1.203,
+     "end": 1.369,
+     "value": "F"
+    },
+    {
+     "start": 1.369,
+     "end": 1.485,
+     "value": "B"
+    },
+    {
+     "start": 1.485,
+     "end": 1.564,
+     "value": "C"
+    },
+    {
+     "start": 1.564,
+     "end": 1.68,
+     "value": "B"
+    },
+    {
+     "start": 1.68,
+     "end": 1.78,
+     "value": "X"
+    }
+   ]
+  },
+  {
+   "speaker": "karim",
+   "script": "পানি শেষ?",
+   "file": 4,
+   "src_start": 2.693,
+   "src_end": 3.32,
+   "place": 57.4,
+   "dur": 0.627,
+   "whisper_words": [
+    "पनी",
+    "शेश?"
+   ],
+   "timing": "whisper-warp(2w)",
+   "cues": [
+    {
+     "start": 0.0,
+     "end": 0.049,
+     "value": "A"
+    },
+    {
+     "start": 0.049,
+     "end": 0.152,
+     "value": "D"
+    },
+    {
+     "start": 0.152,
+     "end": 0.201,
+     "value": "B"
+    },
+    {
+     "start": 0.201,
+     "end": 0.353,
+     "value": "G"
+    },
+    {
+     "start": 0.353,
+     "end": 0.456,
+     "value": "B"
+    },
+    {
+     "start": 0.456,
+     "end": 0.527,
+     "value": "G"
+    },
+    {
+     "start": 0.527,
+     "end": 0.627,
+     "value": "X"
+    }
+   ]
+  },
+  {
+   "speaker": "ma",
+   "script": "এক ফোঁটা বাকি।",
+   "file": 3,
+   "src_start": 2.47,
+   "src_end": 3.42,
+   "place": 60.4,
+   "dur": 0.95,
+   "whisper_words": [
+    "अग,",
+    "फोटा",
+    "बाखी,"
+   ],
+   "timing": "whisper-warp(3w)",
+   "cues": [
+    {
+     "start": 0.0,
+     "end": 0.117,
+     "value": "B"
+    },
+    {
+     "start": 0.117,
+     "end": 0.192,
+     "value": "C"
+    },
+    {
+     "start": 0.192,
+     "end": 0.244,
+     "value": "F"
+    },
+    {
+     "start": 0.244,
+     "end": 0.472,
+     "value": "E"
+    },
+    {
+     "start": 0.472,
+     "end": 0.523,
+     "value": "B"
+    },
+    {
+     "start": 0.523,
+     "end": 0.631,
+     "value": "D"
+    },
+    {
+     "start": 0.631,
+     "end": 0.683,
+     "value": "A"
+    },
+    {
+     "start": 0.683,
+     "end": 0.791,
+     "value": "D"
+    },
+    {
+     "start": 0.791,
+     "end": 0.842,
+     "value": "C"
+    },
+    {
+     "start": 0.842,
+     "end": 0.95,
+     "value": "G"
+    },
+    {
+     "start": 0.95,
+     "end": 1.05,
+     "value": "X"
+    }
+   ]
+  },
+  {
+   "speaker": "ma",
+   "script": "ধরলাম তো!",
+   "file": 3,
+   "src_start": 3.83,
+   "src_end": 4.61,
+   "place": 69.4,
+   "dur": 0.78,
+   "whisper_words": [
+    "दोल",
+    "नाम",
+    "तो."
+   ],
+   "timing": "whisper-warp(3w)",
+   "cues": [
+    {
+     "start": 0.03,
+     "end": 0.097,
+     "value": "B"
+    },
+    {
+     "start": 0.097,
+     "end": 0.143,
+     "value": "C"
+    },
+    {
+     "start": 0.143,
+     "end": 0.211,
+     "value": "B"
+    },
+    {
+     "start": 0.211,
+     "end": 0.257,
+     "value": "C"
+    },
+    {
+     "start": 0.257,
+     "end": 0.303,
+     "value": "H"
+    },
+    {
+     "start": 0.303,
+     "end": 0.4,
+     "value": "D"
+    },
+    {
+     "start": 0.4,
+     "end": 0.467,
+     "value": "A"
+    },
+    {
+     "start": 0.467,
+     "end": 0.513,
+     "value": "B"
+    },
+    {
+     "start": 0.513,
+     "end": 0.61,
+     "value": "E"
+    },
+    {
+     "start": 0.61,
+     "end": 0.71,
+     "value": "X"
+    }
+   ]
+  }
+ ],
+ "no_voice_scene_lines": [
+  [
+   21.4,
+   "mitu"
+  ],
+  [
+   24.4,
+   "mitu"
+  ],
+  [
+   51.4,
+   "mitu"
+  ],
+  [
+   63.4,
+   "puchu"
+  ]
+ ]
+}

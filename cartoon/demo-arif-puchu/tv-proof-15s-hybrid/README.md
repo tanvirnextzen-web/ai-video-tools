@@ -1,0 +1,6 @@
+# TV proof 15s HYBRID — new movement + old illustrated look
+1280x720, 24fps, 15.00s, 3.2MB. Checker OVERALL PASS (checker-output.txt): dialogue gap ≤2s, beat ≤2.5s, -14.05 LUFS, peak -1.47 dBTP, BGM bed, logic all true.
+Hybrid method: locked illustrated cast (mouthless+S2 viseme, speaker-only) + real movement: Arif S5 8-frame walk cycle entering setup, Puchu S5 quadruped 4-frame walk cycle entering + walk-in + gag pacing with direction flip, spoon flight arcs stick 1-2-3, Arif shocked jump reaction + reaction CU, breathing/blink, camera wide→medium→CU hard cuts, contact shadows, z-order magnet/spoons front plane. Voice/BGM/SFX/subtitle reused from old proof (Puchu 4-5yo passed voice, subtitle once PIL/raqm).
+Vs old proof: walk is real cycle not slide+bob; vs new-code proof: illustrated look retained (Arif curly, Ma saree pallu, chibi Puchu) instead of flat SVG.
+Honest gaps: pose swap walk→front is hard sprite change (no in-between), magnet/spoon/needle PIL-drawn proof props (magnet enlarged fix pass, still drawn), Ma mouth drawn ellipse (no Ma mouth kit), Ma reach is needle-to-hand move not arm IK, cutout compositing not full layer rig, Puchu front tag scale large.
+Machine: VM only 07:36-07:41 Dhaka approx (frames 2m24 parallel 4 workers + magnet fix subset ~1m + encode/checker). InstaBox/Home PC not used (PIL frames, sync slower). No post.

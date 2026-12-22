@@ -1,0 +1,90 @@
+{
+  "project": "project",
+  "projectHover": [
+    "Leo",
+    "4b Oh no"
+  ],
+  "cast": {
+    "card": 0,
+    "clip": "wave",
+    "look": [
+      {
+        "field": "look-cartoon-topColor",
+        "value": "#2F6FD6",
+        "hold": 1000
+      }
+    ],
+    "hover": [
+      2
+    ],
+    "clipMs": 1200
+  },
+  "character": {
+    "bone": "armF1",
+    "clip": "wave",
+    "drag": null,
+    "playMs": 2200
+  },
+  "sets": {
+    "card": 0,
+    "select": [
+      "buildings"
+    ],
+    "move": "furniture",
+    "moveBy": [
+      -140,
+      0
+    ],
+    "previewMs": 2600
+  },
+  "scene": {
+    "name": "4 Occupied",
+    "actor": null,
+    "block": null,
+    "from": 0,
+    "play": 3.6
+  },
+  "animate": {
+    "scene": "3 No stop",
+    "actor": "ida",
+    "at": 2.0,
+    "gesture": "wave",
+    "gestureFor": 1.5,
+    "emotion": "happy",
+    "from": 1.2,
+    "play": 3.0
+  },
+  "sequence": {
+    "name": "The Queue",
+    "cut": 4,
+    "before": 1.6,
+    "play": 2.6,
+    "hover": 1
+  },
+  "export": {
+    "source": "The Queue",
+    "size": "document",
+    "from": null,
+    "to": null
+  },
+  "film": "story/out/film.mp4",
+  "coldOpen": {
+    "at": 26.0,
+    "length": 3.0
+  },
+  "poster": {
+    "scene": "4 Occupied",
+    "at": 1.3
+  },
+  "prompt": "“Make a 30-second short: a man in a toilet queue misses his bus.”",
+  "labels": {
+    "project": "Project",
+    "cast": "Cast",
+    "character": "Character",
+    "sets": "Sets",
+    "scenes": "Scenes",
+    "animate": "Animate",
+    "sequence": "Episode",
+    "export": "Export"
+  }
+}
