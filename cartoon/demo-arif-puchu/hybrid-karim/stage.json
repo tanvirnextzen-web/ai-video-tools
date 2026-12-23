@@ -1,0 +1,27 @@
+{
+ "about": "Hybrid proof stage: the locked tea-stall background with depth parallax + depth of field (three.js), Karim's cut-out performance frames, a contact shadow, three shots with slow camera moves, a light grade. Coordinates are background pixels (1920x1080, y down).",
+ "width": 1280,
+ "height": 720,
+ "fps": 24,
+ "frames": 192,
+ "background": "bg.png",
+ "depth": "depth.png",
+ "character": {
+  "frames": "frames/{n}.png",
+  "pad": 5,
+  "canvas": [1300, 1000],
+  "feetInCanvas": [650, 985],
+  "feetInWorld": [1296, 1020],
+  "scale": 0.70,
+  "depth": 0.8
+ },
+ "shadow": {"width": 300, "height": 44, "opacity": 0.38},
+ "parallax": {"pan": 0.55, "zoom": 0.6},
+ "dof": {"maxBlurPx": 7, "perShot": [0.35, 0.8, 1.0]},
+ "grade": {"saturate": 1.05, "contrast": 1.03, "warm": 0.06, "vignette": 0.26},
+ "shots": [
+  {"from": 0, "to": 72, "a": [960, 540, 1.0], "b": [1010, 560, 1.1]},
+  {"from": 72, "to": 130, "a": [1230, 610, 1.7], "b": [1250, 600, 1.76]},
+  {"from": 130, "to": 192, "a": [1290, 540, 2.2], "b": [1300, 530, 2.3]}
+ ]
+}
