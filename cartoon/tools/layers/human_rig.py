@@ -262,6 +262,35 @@ def build(cfg, D):
         holes |= keep & np.isin(lab, 1 + np.nonzero(sz < cfg["static_min"])[0])
     STATIC = S.copy()
     STATIC[..., 3] = (S[..., 3] * ~holes).astype(np.uint8)
+    # an inked arm's inner edge (`inner_ink`): the arm's outline there is also the body's (one line
+    # on the sheet). The static body keeps that line, inked, under the arm's inked edge, instead of a
+    # hole: the arm's soft (upscaled) edge over a hole let what is under it show at every pixel step,
+    # a dotted light line between the two inks in a close-up. A raised arm leaves the line as the
+    # dress's outline. Narrow keyed gaps beside it (a few px between the outlines) are inked too; a
+    # gap wider than the closing (the arm off the body lower down) stays open.
+    solid = S[..., 3] > 200
+    narrow = ndimage.binary_closing(solid, structure=_disk(2)) & ~solid
+    for s in "RL":
+        ca = cfg["arms"][s]
+        if ca.get("inner_ink") is None:
+            continue
+        am = ARM[s]["mask"]
+        seam = am & ndimage.binary_dilation(~am, iterations=2)
+        ys, xs = np.nonzero(am)
+        mid = np.full(am.shape[0], np.nan)
+        for y in np.unique(ys):
+            mid[y] = (xs[ys == y].min() + xs[ys == y].max()) / 2
+        X = np.arange(am.shape[1])[None, :]
+        with np.errstate(invalid="ignore"):
+            seam &= (X > mid[:, None]) if s == "R" else (X < mid[:, None])
+        seam |= narrow & ndimage.binary_dilation(am, iterations=3) & ~am
+        # only where it touches the body: lower down the arm hangs off the dress, and a line kept
+        # there would hang in the air when the arm is raised
+        seam &= ndimage.binary_dilation(solid & ~arms_any & ~headz & ~over, iterations=2)
+        seam[:ca["inner_ink"]] = False
+        seam[ca.get("wrist_y", cfg.get("wrist_y")):] = False
+        STATIC[seam, :3] = rk.INK[:3]
+        STATIC[seam, 3] = 255
 
     # face
     cf = cfg["face"]

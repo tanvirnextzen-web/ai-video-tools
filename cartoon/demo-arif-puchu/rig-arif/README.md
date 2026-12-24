@@ -27,7 +27,9 @@ Switch parts: `mouth` (rest = sheet, closed, slight, open, wide, o, smile; visem
 A closed, B slight, C open, D wide, E/F o, G smile, H open), `eyes` (open, half, closed: blink
 behaviour), `brows` (rest, raised, angry, sad), `hand_R` / `hand_L` (relaxed, open, point,
 fist, grip, thumbsup), `elbow_R` / `elbow_L` (off, d004 … d144, set from the sampled forearm
-angle by `rigkit.add_elbow_tracks`).
+angle by `rigkit.add_elbow_tracks`), `grip_shadow` on `hand_R` (off, grip: a `grab` at `grip_R`
+turns it on with the fist; two soft shadows on the held handle where it enters and leaves the fist,
+just under the fist; written by `make_rigtest.py`).
 Draw order: gussets, Gemini body, the sheet's body, his left arm and cover, his right arm and
 cover, head, mouth, eyelids, brows.
 

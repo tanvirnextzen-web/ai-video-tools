@@ -27,6 +27,13 @@ doc["anchors"] = {**doc.get("anchors", {}), "head": {"bone": "head", "at": [2.5,
 # the arms as IK chains, FK by default (mix 0): a `reach` raises the mix; the checker follows the hands
 doc["ik"] = [{"id": "handR", "bones": ["armU_R", "armL_R"], "bend": 1, "mix": 0},
              {"id": "handL", "bones": ["armU_L", "armL_L"], "bend": -1, "mix": 0}]
+# the upper arms capped where the art holds: past ~42° her right armpit opens (the background shows
+# under the sleeve), so a raise stops at 40°; her left (under the pallu) is clean to its -62° point.
+# Inwards, 30° keeps a hand off the far side of her body. The engine clamps every pose, IK's too.
+ARM_LIMITS = {"armU_R": [-30, 40], "armU_L": [-62, 30]}
+for b in doc["skeleton"]:
+    if b["id"] in ARM_LIMITS:
+        b["limits"] = {"rotation": ARM_LIMITS[b["id"]]}
 p.write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
 
 W, H, G = 1280, 720, 700

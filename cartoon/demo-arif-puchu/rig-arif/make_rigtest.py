@@ -27,6 +27,25 @@ doc["anchors"] = {**doc.get("anchors", {}), "head": {"bone": "head", "at": [0, -
 # the palms, where a held prop sits (a `grab` shows the hand's grip variant around it)
 doc["anchors"].update({"grip_R": {"bone": "hand_R", "at": [-122, -172]},
                        "grip_L": {"bone": "hand_L", "at": [122, -172]}})
+# the contact shadow of a held prop: a `grab` shows every switch part on the holding hand's bone in
+# its `grip` variant, drawn over the prop with the hand. Two soft shadows, under the fist, on the handle
+# where it goes into the fist and comes out of it (across the fist in setup space: the hand hangs, the
+# handle lies across the palm); off otherwise.
+# Setup space, measured on the grip drawing (fist x -152..-102, y -223..-154) and the pilot's spoon.
+def soft(cx, cy, rx, ry, a):
+    return (f'<ellipse cx="{cx + 150}" cy="{cy + 694}" rx="{rx}" ry="{ry}" fill="url(#gs)" fill-opacity="{a}"/>')
+
+
+GS = ('<g transform="matrix(1 0 0 1 -150 -694)"><g id="switch:grip_shadow/{v}@hand_R">{body}</g></g>')
+grad = ('<defs><radialGradient id="gs"><stop offset="0" stop-color="#2a1608" stop-opacity="1"/>'
+        '<stop offset="0.55" stop-color="#2a1608" stop-opacity="0.6"/>'
+        '<stop offset="1" stop-color="#2a1608" stop-opacity="0"/></radialGradient></defs>')
+shadow = {"id": "grip_shadow", "type": "switch", "bone": "hand_R", "default": "off",
+          "variants": {"off": GS.format(v="off", body='<rect width="0" height="0"/>'),
+                       "grip": GS.format(v="grip", body=grad + soft(-151, -177, 6, 8, 0.55) + soft(-104, -177, 6, 8, 0.45))}}
+parts = [pt for pt in doc["parts"] if pt["id"] != "grip_shadow"]
+parts.insert(next(i for i, pt in enumerate(parts) if pt["id"] == "hand_R"), shadow)   # under the fist
+doc["parts"] = parts
 # the arms as IK chains, FK by default (mix 0): a `reach` raises the mix; the checker follows the hands
 doc["ik"] = [{"id": "handR", "bones": ["armU_R", "armL_R"], "bend": 1, "mix": 0},
              {"id": "handL", "bones": ["armU_L", "armL_L"], "bend": -1, "mix": 0}]

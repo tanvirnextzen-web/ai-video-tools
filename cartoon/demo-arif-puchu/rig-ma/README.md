@@ -57,6 +57,7 @@ at the armpit seam).
   forearm's bangle a Gemini hand shows two bangles at the wrist (reads as bangles).
 - Mouth `o` keeps Gemini's small cheek creases.
 - Past ~42° the upper arm opens a small gap under the sleeve at the armpit (the gusset rides the
-  arm): keep a raise within 40°; head tilt: keep within ±3°.
+  arm): the engine now caps the raise (`limits` in `make_rigtest.py`: right [-30, 40], left [-62, 30]);
+  a 2-3 px notch at the seam from ~34° shows at 3x only. Head tilt: keep within ±3°.
 - The pallu does not move (no cloth sim on it yet); legs are part of the static body.
 - Front view only.

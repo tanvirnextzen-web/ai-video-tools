@@ -174,13 +174,38 @@ Karim's pitch still varies from take to take (median 105–205 Hz). I can measur
 - The final file: −14.1 LUFS, true peak −4.4 dBFS.
 - Picture render: 1661 ms/frame, 437 frames in 730 s.
 
-## Not done yet (steps 4–5)
+## Step 4: joints (2026-12-25)
 
-- **Step 4: joints.**
-  - Ma above 40° is not done.
-  - Mitu's ink in close-up is not checked.
-  - The wrist step is not done.
-  - Finger wrap is the grip variant only. There is no contact shadow on the hand yet.
+- **The grip (Arif, in the pilot).**
+  - Fingers and thumb wrap the spoon: the fist (`grip` variant) is drawn over the handle.
+  - New: a contact shadow, part `grip_shadow` on `hand_R`, just under the fist.
+    - A `grab` turns it on with the fist. It is off otherwise.
+    - It is two soft shadows on the handle, where it goes into the fist and where it comes out.
+  - Checked at 4x on four held frames (14.4, 15.0, 16.0, 16.9 s). The shadows sit on the handle and never on the background.
+- **Ma above 40°.**
+  - The engine now clamps her upper arms: right [−30°, 40°], left [−62°, 30°].
+  - Past 42°, her right armpit opened: the background showed under the sleeve. Her left, under the pallu, is clean to −62°.
+  - Her rigtest keys 42–44°: it now stops at 40°.
+  - Measured on her right arm, 30–40°: a 2–3 px notch at the armpit seam from about 34°. It shows at 3x, not at 1x.
+- **Mitu's ink in close-up** (rigtest at 2.5x zoom).
+  - Down each arm's inner edge, a dotted light line ran between the arm's ink and the dress's.
+  - The cause: the arm's soft edge sat over a hole in the static body, so what was under it showed at every pixel step.
+  - The fix (`tools/layers/human_rig.py`, arms with `inner_ink`, so Mitu only): the static body keeps that line, inked, where it touches the dress.
+  - At rest the line is now solid.
+  - The rest pose is nearer the sheet than before: mean difference 0.60 (was 0.61), pixels over 40: 0.072 % (was 0.091 %).
+  - When her arm is raised, the dress's edge there shows a short double line and a speck. Before, it showed broken dashes.
+- **The wrist step: not fixed.**
+  - Gemini's fist and point hands are narrower at the wrist (half width 12.75) than the sheet's forearm (15.1). Its flat end sticks out past them.
+  - The sheet's relaxed hand is wider (19), and at rest the forearm's end shows.
+  - Two tries, both dropped:
+    - narrowing the forearm's end cut into the rest pose;
+    - a skin hull under the joint drew a second outline beside the forearm's.
+  - A real fix needs wrist patches per hand variant, or hands redrawn to the sheet's width. That is an art decision for Tanvir.
+- **Tests:** `tools/tests/test_rig_joints.py` (Ma's caps, Arif's grip shadow). All tool tests: 24 / 24.
+- **Checks:** `check` 0 / 0 / 0 on the pilot and on the Arif, Ma and Mitu rigtests. `test_pilot.py`: ALL PASS.
+
+## Not done yet (step 5)
+
 - **Step 5: cloth.**
   - Karim's gamchha has no spring yet. It has its own bone.
   - The background stays the vector set. `bg.png` is Tanvir's decision.

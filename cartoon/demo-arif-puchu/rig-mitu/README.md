@@ -71,6 +71,10 @@ rest pose unchanged (rest diff 1.76). The wave lifts the upper arm 50° (was 30�
   steps: seen only when the arm is raised or a braid swings off it.
 - Gemini's hands are narrower than hers: the wrist steps in a little at wave / point.
 - At 3x the puffed sleeve under each braid shows broken ink dashes (the painted sleeve's edge); not seen at 1x.
+- The arm's inner edge against the dress: the static body keeps that outline inked (human_rig `inner_ink`),
+  so a close-up shows one solid line at rest (it was a dotted light line). Raised, the dress edge there
+  shows a short double line.
+- The wrist step at fist / point (Gemini's hands narrower than the forearm) is not fixed: see pilot-akp README.
 - Angry brows bring Gemini's small creases; closed lids keep Gemini's lid crease.
 - The braids are one bone each (they swing, they do not bend); head tilt: keep within ±3°.
 - Legs are part of the static body (the sheet's feet are cut at the bottom edge); front view only.
