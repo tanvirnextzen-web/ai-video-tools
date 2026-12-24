@@ -11,12 +11,19 @@ import { useEffect, useMemo, useState } from "react";
 import { AbsoluteFill, Img, continueRender, delayRender, staticFile, useCurrentFrame } from "remotion";
 import * as THREE from "three";
 
-export type Shot = { from: number; to: number; a: [number, number, number]; b: [number, number, number] };
+/** `beats`: a push-in of `zoom` (e.g. 0.05 = 5 %) eased in over `dur` frames from `at`, kept to the shot's end. */
+export type Shot = {
+  from: number; to: number; a: [number, number, number]; b: [number, number, number];
+  beats?: { at: number; zoom: number; dur: number }[];
+};
+/** Per-frame values from the performance (make_perf.py): the contact shadow follows the body. */
+export type Motion = { shadow: { dx: number; sx: number; op: number }[] };
 export type StageSpec = {
   width: number; height: number; fps: number; frames: number;
   background: string; depth: string;
   character: { frames: string; pad: number; canvas: [number, number]; feetInCanvas: [number, number]; feetInWorld: [number, number]; scale: number; depth: number };
-  shadow: { width: number; height: number; opacity: number };
+  shadow: { width: number; height: number; opacity: number; contact?: { width: number; height: number; opacity: number } };
+  drift?: { px: number; zoom: number; periods: [number, number] };
   parallax: { pan: number; zoom: number };
   dof: { maxBlurPx: number; perShot: number[] };
   grade: { saturate: number; contrast: number; warm: number; vignette: number };
@@ -25,14 +32,30 @@ export type StageSpec = {
 
 const BG_W = 1920;
 const BG_H = 1080;
-const ease = (t: number) => 0.5 - 0.5 * Math.cos(Math.PI * Math.min(1, Math.max(0, t)));
+const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
+// cubic ease-in-out: a camera move starts and stops softly, with most of its travel in the middle
+const ease = (t: number) => { const u = clamp01(t); return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; };
+const easeOut = (t: number) => 1 - Math.pow(1 - clamp01(t), 3);
 
-export function cameraAt(shots: Shot[], frame: number) {
+/** The camera at a frame: the shot's eased move, its beat push-ins, and a slow drift (two sines on
+ * one clock, never still, never shaky) so a held shot still breathes like an operated camera. */
+export function cameraAt(shots: Shot[], frame: number, drift?: StageSpec["drift"], fps = 24) {
   const i = Math.max(0, shots.findIndex((s) => frame >= s.from && frame < s.to));
   const s = shots[i === -1 ? shots.length - 1 : i];
   const t = ease((frame - s.from) / Math.max(1, s.to - s.from - 1));
   const lerp = (k: number) => s.a[k] + (s.b[k] - s.a[k]) * t;
-  return { index: i, x: lerp(0), y: lerp(1), zoom: lerp(2), ref: s.a };
+  let zoom = lerp(2);
+  for (const b of s.beats ?? []) zoom *= 1 + b.zoom * easeOut((frame - b.at) / b.dur);
+  let x = lerp(0);
+  let y = lerp(1);
+  if (drift) {
+    const sec = frame / fps;
+    const [p1, p2] = drift.periods;
+    x += (drift.px / zoom) * Math.sin((2 * Math.PI * sec) / p1 + 0.7);
+    y += ((drift.px * 0.6) / zoom) * Math.sin((2 * Math.PI * sec) / p2 + 1.9);
+    zoom *= 1 + drift.zoom * Math.sin((2 * Math.PI * sec) / (p1 + p2));
+  }
+  return { index: i, x, y, zoom, ref: s.a };
 }
 
 const VERT = /* glsl */ `
@@ -102,7 +125,7 @@ function useTextures(urls: string[]) {
 }
 
 const Background = ({ spec, frame, tex }: { spec: StageSpec; frame: number; tex: THREE.Texture[] }) => {
-  const cam = cameraAt(spec.shots, frame);
+  const cam = cameraAt(spec.shots, frame, spec.drift, spec.fps);
   const material = useMemo(
     () =>
       new THREE.ShaderMaterial({
@@ -136,12 +159,12 @@ const Background = ({ spec, frame, tex }: { spec: StageSpec; frame: number; tex:
   );
 };
 
-export const Stage = ({ spec }: { spec: StageSpec }) => {
+export const Stage = ({ spec, motion }: { spec: StageSpec; motion?: Motion }) => {
   const frame = useCurrentFrame();
   // textures load before the canvas mounts: Remotion's ThreeCanvas draws only when the frame
   // changes, so a texture arriving after mount would leave the first frame black
   const tex = useTextures([staticFile(spec.background), staticFile(spec.depth)]);
-  const cam = cameraAt(spec.shots, frame);
+  const cam = cameraAt(spec.shots, frame, spec.drift, spec.fps);
   const k = (cam.zoom * spec.width) / BG_W; // screen px per background px
   const toScreen = (x: number, y: number) => [(x - cam.x) * k + spec.width / 2, (y - cam.y) * k + spec.height / 2];
   const ch = spec.character;
@@ -150,7 +173,11 @@ export const Stage = ({ spec }: { spec: StageSpec }) => {
   const top = fy - ch.feetInCanvas[1] * ch.scale * k;
   const n = String(frame).padStart(ch.pad, "0");
   const sh = spec.shadow;
+  const m = motion?.shadow[Math.min(frame, (motion?.shadow.length ?? 1) - 1)] ?? { dx: 0, sx: 1, op: 1 };
+  const sdx = m.dx * ch.scale * k;                // the shadow slides towards his lean, breathes with him
+  const sw = sh.width * m.sx * k;
   const g = spec.grade;
+  const ct = sh.contact;
   return (
     <AbsoluteFill style={{ filter: `saturate(${g.saturate}) contrast(${g.contrast})`, backgroundColor: "black" }}>
       {tex && (
@@ -161,13 +188,26 @@ export const Stage = ({ spec }: { spec: StageSpec }) => {
       <div
         style={{
           position: "absolute",
-          left: fx - (sh.width * k) / 2,
+          left: fx + sdx - sw / 2,
           top: fy - (sh.height * k) / 2,
-          width: sh.width * k,
+          width: sw,
           height: sh.height * k,
-          background: `radial-gradient(closest-side, rgba(40,24,10,${sh.opacity}) 0%, rgba(40,24,10,${sh.opacity * 0.55}) 55%, rgba(40,24,10,0) 100%)`,
+          background: `radial-gradient(closest-side, rgba(40,24,10,${sh.opacity * m.op}) 0%, rgba(40,24,10,${sh.opacity * m.op * 0.55}) 55%, rgba(40,24,10,0) 100%)`,
         }}
       />
+      {ct && (
+        // the dark, tight occlusion right under the feet: what makes him stand on the ground
+        <div
+          style={{
+            position: "absolute",
+            left: fx + sdx * 0.4 - (ct.width * k) / 2,
+            top: fy - (ct.height * k) / 2,
+            width: ct.width * k,
+            height: ct.height * k,
+            background: `radial-gradient(closest-side, rgba(30,16,6,${ct.opacity}) 0%, rgba(30,16,6,${ct.opacity * 0.6}) 50%, rgba(30,16,6,0) 100%)`,
+          }}
+        />
+      )}
       <Img
         src={staticFile(ch.frames.replace("{n}", n))}
         style={{ position: "absolute", left, top, width: ch.canvas[0] * ch.scale * k, height: ch.canvas[1] * ch.scale * k }}

@@ -12,18 +12,20 @@ the Gemini layer candidates (`assets-library/candidates/karim-layers/`, see `../
 | eyelids half / closed | Gemini `04-face`, cropped to the lids (the sheet's brows stay) |
 | hands open / point / fist / grip / glass, both sides | Gemini `03-hands` |
 | his left sleeve's inner side and seam (under the gamchha) | his right sleeve, mirrored (hidden at rest under the gamchha) |
-| neck skin under the jaw, the forearm's elbow disc, the armpit gussets, the elbow outline | painted here (hidden at rest) |
+| neck skin under the jaw, the armpit gussets, the bent-elbow patches | painted here from the sheet's pixels (hidden at rest) |
 
 Gemini pieces are placed by template matching on the sheet (`tools/layers/register.py`) and
 their skin is matched to the sheet's (`tools/layers/rigkit.py`). Mouth scores 0.67, eyes
 0.72, hands 0.83 / 0.80 (normalised cross-correlation of line drawings).
 
 ## Rig
-Bones: body, head (neck pivot), armU/armL/hand for each side.
+Bones: body, head (neck pivot), gamchha (hung from his left shoulder, for secondary motion),
+armU/armL/hand for each side.
 Switch parts: `mouth` (rest, slight, open, wide, o, smile, mapped from visemes A–H, X),
 `eyes` (open, half, closed: blink behaviour), `hand_R` / `hand_L` (relaxed, open, point,
-fist, grip, glass), `elbow_R` / `elbow_L` (off, on).
-Draw order: armpit gussets, body, his left arm, gamchha, his right arm, gamchha tip, head.
+fist, grip, glass), `elbow_R` / `elbow_L` (off, d004 … d144: the elbow bent by that many degrees).
+Draw order: armpit gussets, body, his left arm, its armhole cover, gamchha, his right arm, its
+armhole cover, gamchha tip, head.
 
 Arm joints (sheet px; the arm pieces are cut at 2x with soft cut edges):
 - Shoulder at (78, 248) / (303, 248), level with the torso's shoulder line. A ball of sleeve
@@ -31,9 +33,18 @@ Arm joints (sheet px; the arm pieces are cut at 2x with soft cut edges):
   a raised sleeve keeps that line. The painted body is sleeveless, so a raised arm used to leave
   a wedge at the armpit: a thin triangle of shirt on each upper arm, drawn behind the body
   (hidden at rest), becomes the raised sleeve's underside, outlined, from the hem to the torso.
-- Elbow halfway down the bare arm (y 405, at the arm's middle). The upper arm ends round over
-  a skin disc on the forearm. `elbow_*` = `on` draws the round end's outline; the scenes set it
-  from the bend (`rigkit.bend_switch`, on past 12°), so the rest pose stays the sheet's pixels.
+  An armhole cover (the torso's side of the shoulder within 20 px of the pivot, with the seam's
+  ink) is drawn on the body over the arm: a raised sleeve turns under it, so its top's outline no
+  longer hooks over the torso's shoulder line, and the armhole seam stays on the shirt.
+- Elbow halfway down the bare arm (y 405, at the arm's middle). At rest the upper arm's round
+  end is only the arm's inside; the forearm under it (with a round top of the sheet's pixels)
+  draws the outline. Bent, `elbow_*` = `d<nnn>` draws a patch over both pieces: the upper arm
+  over the forearm turned by that bend plus the whole round end as one shape, every line inside
+  it painted over with the skin next to it, and one sheet-thick outline round it. So no line
+  shows inside the joint (the old "C" / disc on a nearly straight arm) and the outline runs on
+  round the elbow with no step or notch. One patch every 4°, 0–144°.
+  The scenes set it from the forearm's angle as the engine samples it
+  (`rigkit.add_elbow_tracks`, via `tools/layers/sample_tracks.ts`: easings and springs included).
 - Wrist: the Gemini hands' rounded wrist stubs are cut back to full width and fade in over
   the forearm's end (the stub showed as a narrow step with a key fringe).
 
@@ -42,26 +53,32 @@ Arm joints (sheet px; the arm pieces are cut at 2x with soft cut edges):
   `parts/*.png` (for review) and `karim-rig.svg`.
 - `karim-rig.toon.json` is `toon import karim-rig.svg`; `make_rigtest.py` adds the controls
   and behaviours and writes `rigtest.scene.json` (8 s: rest, talk, wave, point, fist, glass).
+- Head, gamchha and gamchha tip carry the sheet's soft outer edge (alpha under 50 %, which the
+  masks left out: stair-stepped edges) and reach 2–3 px under the pieces drawn over them (two
+  hard edges meeting left a hairline box by the neck, at rest too).
 
 Rebuild (cartoon/.venv, PYTHONUTF8=1):
 `python build_rig.py && npx tsx ../../packages/cli/src/bin.ts import karim-rig.svg --name karimRig -o karim-rig.toon.json && python make_rigtest.py`
 
-## Checks (2026-12-24)
+## Checks (2026-12-24, P0 joint pass)
 - `toon validate`: PASS. `toon check` every frame: 0 errors, 0 warnings.
+- Rest pose against the sheet, both rendered at 2x over the same colour: mean difference
+  3.7/255 (the committed rig e83d2a0 measures 6.3 the same way): arms 4.6 / 5.1 (7.6 / 8.5),
+  shoulders 6.0 / 5.6 (10.3 / 12.6), neck 2.6 (6.0), gamchha 2.7 (7.5).
+- Held poses at 2.6x (point 66°/20°, wave 52°/128° and 52°/100°, left arm −30°/−95°, −62°/−20°,
+  −45°/−120°, small raises 15°–20° with 45°–60° bends, head ±4°), looked at in close-up: no "C"
+  or disc at the elbow, no notch, no beak at the shoulder, no box by the neck.
+- Render: 84 ms/frame on this PC (25 before: 72 elbow patches, 3.7 MB SVG).
 - `toon debug`: `invalid-number` on every frame is the known false alarm (the letters "NaN"
   inside base64 image data; 0 outside `data:` URIs, checked).
 - `tools/qa/video_qa.py rigtest.mp4`: PASS (1280x720, 24 fps, 8 s, no black/white frames, pops or dwell).
-- Rest pose against the sheet (rendered at 2x): mean difference 2.3/255, only along lines;
-  the rig before the joint fix measured 4.1/255 the same way. No missing or extra pieces.
-- Held poses (wave, point, both arms out at 30°–90°, fist, glass) looked at in close-up:
-  no gaps, wedges or raw edges at the shoulders, elbows or wrists.
-- Render: 25 ms/frame on this PC.
 
 ## Known limits
-- Head tilt: keep within ±3°. Past that the gamchha's top edge shows a small line under the jaw.
-- Elbow bends past ~130° fold the forearm onto the upper arm; keep waves to 100°–130°.
+- Head tilt: keep within ±3°. At ±4° a sliver of the gamchha's corner under the jaw shows.
+- Elbow patches stop at 144°; keep waves to 100°–130°. Inside a bent elbow a faint light
+  hairline can show at 2.6x (the patch's fading rim); not seen at the proof's sizes.
   Big actions (sitting, pouring) go to drawn pose images (HYBRID-PLAN.md, L5), not to the rig.
 - Arms raised past ~100° (above the shoulder) are not covered by the gussets.
-- A raised sleeve's check pattern turns with it, so the ball's edge shows a small pattern
-  jump against the shirt at the shoulder.
+- A raised sleeve's check pattern turns with it; at the armhole cover's seam the pattern
+  meets the shirt's at an angle (it reads as the seam).
 - Front view only.

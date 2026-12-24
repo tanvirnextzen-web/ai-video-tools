@@ -4,7 +4,7 @@ Coordinates are the locked sheet's pixels. Pieces cut from the sheet keep its re
 Gemini pieces are stored at RES x the sheet's scale (sharper), placed with width/height in
 sheet units in the SVG, so `toon import` sees one coordinate system.
 """
-import base64, io
+import base64, io, json, os, pathlib, subprocess
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 from scipy import ndimage
@@ -211,24 +211,46 @@ def svg_image_placed(arr, x, y, w, h):
     return f"<image x='{x:.2f}' y='{y:.2f}' width='{w:.2f}' height='{h:.2f}' href='{png_href(arr)}'/>"
 
 
-def bend_switch(keys, thresh=12.0, fps=24, on="on", off="off"):
-    """A variant track for a joint-outline switch from a rotation track's keys ([t, deg] or
-    [t, deg, easing]; eased segments taken as sineInOut): `on` while |angle| > thresh."""
-    def at(t):
-        if t <= keys[0][0]:
-            return keys[0][1]
-        for (t0, v0, *_), (t1, v1, *e) in zip(keys, keys[1:]):
-            if t0 <= t <= t1:
-                u = 0.0 if t1 == t0 else (t - t0) / (t1 - t0)
-                if e:
-                    u = (1 - np.cos(np.pi * u)) / 2
-                return v0 + (v1 - v0) * u
-        return keys[-1][1]
+ELBOW_STEP = 4          # degrees between the elbow's drawn bend buckets
+
+
+def elbow_bucket(deg, step=ELBOW_STEP):
+    """The variant name of the elbow outline drawn for a forearm bent `deg` from rest:
+    "off" near rest (the sheet's own pixels), else "d<nnn>", the nearest multiple of `step`."""
+    b = int(round(abs(deg) / step)) * step
+    return "off" if b == 0 else f"d{b:03d}"
+
+
+def sample_tracks(scene_path, names):
+    """Per-frame values of scene tracks, sampled by the engine itself (tools/layers/sample_tracks.ts):
+    the spline, easings, cubic-beziers and springs exactly as rendered."""
+    cart = pathlib.Path(__file__).resolve().parents[2]
+    cmd = ["npx", "tsx", str(cart / "tools/layers/sample_tracks.ts"), str(scene_path), *names]
+    r = subprocess.run(cmd, cwd=cart, capture_output=True, text=True, shell=(os.name == "nt"),
+                       stdin=subprocess.DEVNULL, check=True)
+    return json.loads(r.stdout)
+
+
+def bend_track(values, fps=24, step=ELBOW_STEP):
+    """A variant track for an elbow-outline switch from a forearm's per-frame angles."""
     out, cur = [], None
-    for i in range(int(round(keys[-1][0] * fps)) + 1):
-        t = i / fps
-        v = on if abs(at(t)) > thresh else off
-        if v != cur:
-            out.append([round(t, 4), v])
-            cur = v
+    for i, v in enumerate(values):
+        name = elbow_bucket(v, step)
+        if name != cur:
+            out.append([round(i / fps, 4), name])
+            cur = name
     return out
+
+
+def add_elbow_tracks(scene_path, actor, sides="RL", fps=24):
+    """Sample the actor's forearm rotations in a written scene and add its elbow switch tracks."""
+    scene_path = pathlib.Path(scene_path)
+    scene = json.loads(scene_path.read_text(encoding="utf-8"))
+    names = [f"actors.{actor}.bones.armL_{s}.rotation" for s in sides
+             if f"actors.{actor}.bones.armL_{s}.rotation" in scene["tracks"]]
+    vals = sample_tracks(scene_path, names) if names else {}
+    for s in sides:
+        key = f"actors.{actor}.bones.armL_{s}.rotation"
+        scene["tracks"][f"actors.{actor}.parts.elbow_{s}.variant"] = bend_track(vals[key], fps) if key in vals else [[0, "off"]]
+    scene_path.write_text(json.dumps(scene, ensure_ascii=False), encoding="utf-8")
+    return scene

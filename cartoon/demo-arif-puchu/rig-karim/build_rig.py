@@ -82,13 +82,30 @@ hm &= ~g
 # the jaw's outline pixels just outside the zone that are not body or gamchha belong to the head too
 # (left behind, they floated as a sliver beside the chin when the head tilted)
 hm |= ndimage.binary_dilation(hm, iterations=3) & sheet_a & ~g & ~body_a
-HEAD = rk.with_alpha(S, hm)
+
+
+def fringe(mask):
+    """The mask with the sheet's soft outer edge next to it (alpha under 50 %, which the masks above
+    leave out): without it the piece's silhouette was a hard, stair-stepped edge."""
+    return mask | (ndimage.binary_dilation(mask, iterations=2) & (S[..., 3] > 0) & ~sheet_a)
+
+
+def underlap(mask, above, px=2):
+    """The mask grown `px` under the pieces drawn above it: two hard edges meeting left a hairline
+    (the faint box by the neck, at rest too); hidden at rest, it also fills a small move."""
+    return mask | (ndimage.binary_dilation(mask, iterations=px) & above & sheet_a)
+
+
+HEAD = rk.with_alpha(S, fringe(hm))
 # the gamchha's tip tucked under the jaw showed as a loose white sliver when the head tilted:
 # it rides with the head instead (drawn just under it), so it stays tucked under the jaw
 tip = g & ndimage.binary_dilation(hm, iterations=4) & (np.arange(H)[:, None] < 206)
-GAMCHHA = rk.with_alpha(S, g & ~tip)
-TIP = rk.with_alpha(S, tip)
+# the gamchha keeps a copy of the tip under it: tilted past ~3 degrees, the head took the tip along
+# and left a gap by the jaw; grown 2 px under the head and the tip, edged with the sheet's soft fringe
+GAMCHHA = rk.with_alpha(S, fringe(underlap(g, hm, 3)))
+TIP = rk.with_alpha(S, fringe(underlap(tip, hm)))
 NECK = (191, 214)
+GAM_TOP, GAM_BOT = (262, 205), (268, 420)   # the gamchha's hang point on the shoulder and its lower end
 
 # moustache: the dark hair under the nose, so mouths can sit under it
 mbox = rk.poly_mask(S.shape, [(138, 150), (246, 150), (246, 186), (138, 186)])
@@ -116,10 +133,13 @@ JOINTS = {
     "L": {"sh": (W - 1 - 78, 248), "wr": (350, 490), "tip": (351, 556)},
 }
 SH_R = 14                        # the shoulder ball's radius
+SH_COVER = 20                    # the armhole cover's radius round the shoulder pivot
 GUSSET_DROP = 22                 # how far below the shoulder a raised sleeve's underside meets the torso
 HEM = {"R": (88, 360), "L": (W - 1 - 88, 360)}  # (the left one is the mirrored right sleeve's, see below)   # the inner seam's lower end, at the sleeve's hem
 ELBOW_Y, WRIST_Y = 405, 490
 FORE_END = 484                   # the forearm's lower cut: under the hand's wrist, above the sheet hand's flare
+ELBOW_INK = 3.0                  # the arm's outline band (sheet px) left out of the upper arm's round end
+ELBOW_MAX = 144                  # the largest elbow bend drawn (degrees)
 
 
 def band(y0, y1):
@@ -170,6 +190,74 @@ def over(top, bottom):
     return np.asarray(im)
 
 
+def rot_rgba(arr, ang, centre):
+    """An RGBA window turned `ang` degrees clockwise on screen about `centre` (window px), premultiplied
+    (straight alpha darkened the edges)."""
+    a = arr[..., 3:4].astype(np.float32) / 255
+    pre = np.concatenate([arr[..., :3].astype(np.float32) * a, a * 255], axis=2)
+    out = np.stack([np.asarray(Image.fromarray(np.ascontiguousarray(pre[..., k]), mode="F")
+                               .rotate(-ang, resample=Image.BILINEAR, center=centre)) for k in range(4)], axis=2)
+    al = out[..., 3:4] / 255
+    rgb = np.where(al > 1e-3, out[..., :3] / np.maximum(al, 1e-3), 0)
+    return np.concatenate([np.clip(rgb, 0, 255), np.clip(out[..., 3:4], 0, 255)], axis=2).round().astype(np.uint8)
+
+
+_DISC3 = np.hypot(*np.mgrid[-3 * RES:3 * RES + 1, -3 * RES:3 * RES + 1]) <= 3 * RES
+
+
+def elbow_patches(side, U, F, el, er, bu):
+    """The elbow drawn bent by each bucket's angle (sheet units in, RES canvases out), see the arm loop."""
+    pr = er + 3.5                                  # the patch's radius; it fades out over its last 1.5 px
+    m = int(np.ceil(pr + 4))
+    x0, y0 = max(0, int((el[0] - m) * RES)), max(0, int((el[1] - m) * RES))
+    x1, y1 = min(W * RES, int((el[0] + m) * RES)), min(H * RES, int((el[1] + m) * RES))
+    Uw, Fw = U[y0:y1, x0:x1], F[y0:y1, x0:x1]
+    # the round end: a half disc under the elbow line exactly as wide as the upper arm's silhouette
+    # there (measured on the piece, its outline and soft edge included), so the outline runs on
+    # into it without a step
+    perp = np.array([-bu[1], bu[0]])
+    ts = np.arange(-2 * er, 2 * er, 0.25)
+    pts = np.array(el) - bu * 1.0 + ts[:, None] * perp
+    ix, iy = (pts[:, 0] * RES).astype(int).clip(0, W * RES - 1), (pts[:, 1] * RES).astype(int).clip(0, H * RES - 1)
+    on = ts[U[iy, ix, 3] > 127]
+    c = np.array(el, float) + perp * (on.min() + on.max()) / 2
+    rd = (on.max() - on.min()) / 2
+    xw, yw = X2[y0:y1, x0:x1] - el[0], Y2[y0:y1, x0:x1] - el[1]
+    r = np.hypot(xw, yw)
+    rc = np.hypot(X2[y0:y1, x0:x1] - c[0], Y2[y0:y1, x0:x1] - c[1])
+    disc = np.clip((rd - rc) * RES + 0.5, 0, 1) * np.clip((xw * bu[0] + yw * bu[1] + 0.5) * RES + 0.5, 0, 1)
+    fade = np.clip((pr - r) / 1.5, 0, 1)
+    centre = (el[0] * RES - 0.5 - x0, el[1] * RES - 0.5 - y0)
+    out = {}
+    for b in range(rk.ELBOW_STEP, ELBOW_MAX + 1, rk.ELBOW_STEP):
+        ang = b if side == "R" else -b             # his right forearm bends clockwise on screen, the left anticlockwise
+        comp = over(Uw, rot_rgba(Fw, ang, centre))
+        ua = np.maximum(comp[..., 3] / 255.0, disc)
+        # notches closed (where the arm touched the torso its inside edge is a straight cut, which
+        # showed as a step in the outline once bent); what is added is painted skin like the rest
+        solid = ndimage.binary_closing(ua > 0.5, structure=_DISC3, border_value=1)
+        ua = np.maximum(ua, ndimage.gaussian_filter(solid.astype(np.float32), 0.5 * RES))
+        lum = comp[..., :3].astype(np.float32) @ np.array([0.299, 0.587, 0.114], np.float32) / 255
+        dark = ndimage.binary_dilation(lum < 0.42, iterations=2 * RES)          # lines and their soft brown edges
+        good = solid & rk.skin_like(comp[..., :3]) & ~dark & (comp[..., 3] > 250)
+        # lines and gaps painted with the skin round them: a smooth blur of the good pixels (nearest
+        # pixel copies left streaks), the nearest good pixel where none is close
+        wgt = ndimage.gaussian_filter(good.astype(np.float32), 2 * RES)
+        sm = np.stack([ndimage.gaussian_filter(comp[..., k].astype(np.float32) * good, 2 * RES) for k in range(3)], axis=2)
+        idx = ndimage.distance_transform_edt(~good, return_distances=False, return_indices=True)
+        near = comp[..., :3][idx[0], idx[1]].astype(np.float32)
+        fill = np.where(wgt[..., None] > 0.05, sm / np.maximum(wgt[..., None], 1e-6), near)
+        rgb = np.where(good[..., None], comp[..., :3].astype(np.float32), fill)
+        dist = ndimage.distance_transform_edt(solid) / RES
+        ink = ndimage.gaussian_filter(np.clip(ELBOW_INK - dist + 0.5, 0, 1), 0.6 * RES)[..., None]   # soft, no stair steps
+        rgb = rgb * (1 - ink) + np.array(rk.INK[:3], np.float32) * ink
+        patch = np.zeros((H * RES, W * RES, 4), np.uint8)
+        patch[y0:y1, x0:x1, :3] = np.clip(rgb, 0, 255).round().astype(np.uint8)
+        patch[y0:y1, x0:x1, 3] = np.clip(ua * fade * 255, 0, 255).round().astype(np.uint8)
+        out[rk.elbow_bucket(ang)] = patch
+    return out
+
+
 ARM = {}
 for side, region in (("R", REGION_R), ("L", REGION_L)):
     am = sheet_a & rk.poly_mask(S.shape, region) & ~g & ~hm
@@ -201,19 +289,32 @@ for side, region in (("R", REGION_R), ("L", REGION_L)):
     ball = inside(sh, SH_R)
     below_sh = beyond(sh, bu)
     hump = am2 * (1 - inside(sh, SH_R - 1.5)) * (1 - beyond(sh, bu, 1.5))   # runs 1.5 px under the ball
-    # upper arm: the ball, the sleeve and the arm down to a round end at the elbow
-    round_end = inside(el, er)
-    upper = np.maximum(ball * am2, am2 * below_sh * np.maximum(1 - beyond(el, bu), round_end))
-    # forearm: from 2 px above the elbow line (under the round end) to FORE_END, on a skin disc
-    # that fills the round end's place whatever the bend
-    fore = am2 * beyond(el, bl, -2) * (1 - beyond((0, FORE_END), (0, 1)))
-    near = am[ELBOW_Y - 6:ELBOW_Y + 6]
-    px = S[ELBOW_Y - 6:ELBOW_Y + 6][near & rk.skin_like(S[ELBOW_Y - 6:ELBOW_Y + 6][..., :3])]
-    skin = np.median(px[:, :3], axis=0).astype(np.uint8)
-    fore_rgba = over(rgba2(fore, src=src), rgba2(inside(el, er - 0.5), skin))
-    # elbow outline: the round end's lower arc, shown only when the arm bends (a switch, so the
-    # rest pose stays the sheet's own pixels)
-    arc = (inside(el, er + 1.1) - inside(el, er - 1.1)) * beyond(el, bu)
+    # armhole cover: the torso's side of the shoulder round the pivot, with the seam's ink beside the
+    # cut, drawn on the body over the arm. A raised sleeve turns under it: its top's outline hooked
+    # over the torso's shoulder line (a beak at the seam), and the armhole seam stays on the shirt.
+    torso_side = sheet_a & ~am & ~g & ~hm
+    seam_ink = am & ndimage.binary_dilation(torso_side, iterations=3)
+    cover = up(torso_side | seam_ink) * np.clip((SH_COVER - np.hypot(X2 - sh[0], Y2 - sh[1])) / 2, 0, 1)
+    # upper arm: the ball, the sleeve and the arm down to the elbow line, then the round end's lower
+    # half without the arm's outline band (the forearm under it draws that line at rest; bent, the
+    # elbow switch draws the round end's own line). With the sheet's outline in it, a bent elbow
+    # showed bits of that line inside the forearm: a "C" or a disc on a nearly straight arm.
+    lower = beyond(el, bu)
+    d_in = ndimage.distance_transform_edt(am2 > 0.5) / RES
+    am_in = np.clip(d_in - ELBOW_INK, 0, 1)
+    # (the two halves add up across the elbow line: a max left a half-transparent hairline there)
+    upper = np.maximum(ball * am2, np.clip(am2 * below_sh * (1 - lower) + am_in * inside(el, er) * lower, 0, 1))
+    # forearm: the arm below the elbow line down to FORE_END, with a round top of the sheet's own
+    # pixels (as wide as the arm): turned, it stays inside the round end, never a corner poking out.
+    # At rest that top is under the upper arm, except the outline band the upper arm leaves out.
+    fore = am2 * np.maximum(beyond(el, bl), inside(el, er - 1)) * (1 - beyond((0, FORE_END), (0, 1)))
+    fore_rgba = rgba2(fore, src=src)
+    # the bent elbow, one patch per bend bucket (rk.elbow_bucket), drawn over both arm pieces: the
+    # upper arm over the forearm turned by that bend, plus the whole round end, as one shape; every
+    # line inside it painted over with the skin next to it, and one outline drawn round that shape
+    # (sheet-thick). So no line of either piece shows inside the joint and the silhouette's line
+    # runs on unbroken round the elbow. Off at rest: the sheet's own pixels.
+    elbows = elbow_patches(side, rgba2(upper, src=src), fore_rgba, el, er, bu)
     # armpit gusset: the sleeve narrows to a point at the shoulder, so a raised arm left an empty
     # wedge between its underside (the seam) and the torso. A thin triangle of shirt (the painted
     # body's) beside the seam - shoulder, the seam's hem end, a point GUSSET_DROP into the body - rides
@@ -237,13 +338,14 @@ for side, region in (("R", REGION_R), ("L", REGION_L)):
     line = line * beyond(hem, e, -1) * beyond(tpt, -e, -1)
     gusset = over(rgba2(line, np.array(rk.INK)), gus)
     hand = am2 * beyond((0, WRIST_Y - 10), (0, 1))     # the sheet's own hand; its top hides under a Gemini hand's wrist
-    ARM[side] = {"gusset": gusset, "shoulder": rgba2(hump, src=src), "U": rgba2(upper, src=src), "L": fore_rgba,
-                 "hand": rgba2(hand), "elbow": rgba2(arc, np.array(rk.INK, np.uint8)), "mask": own}
+    ARM[side] = {"gusset": gusset, "shoulder": rgba2(hump, src=src), "cover": rgba2(cover, src=src), "U": rgba2(upper, src=src), "L": fore_rgba,
+                 "hand": rgba2(hand), "elbows": elbows, "mask": own}
 
 # body holes: where the painted body is empty but the sheet has a pixel that no moving part takes
 # (beside the neck under the gamchha's corner), the sheet fills in, so the rest pose has no gap
 static = sheet_a & ~hm & ~g & ~ARM["R"]["mask"] & ~ARM["L"]["mask"]
 hole = static & ~body_a & band(150, 260)    # only round the neck (lower down it picked up arm outline specks)
+hole = underlap(hole, hm | g)
 hole2 = np.asarray(Image.fromarray((hole * 255).astype(np.uint8)).resize((W * RES, H * RES), Image.NEAREST)) > 0
 BODY = BODY.copy()
 BODY[hole2] = S2[hole2]
@@ -348,7 +450,11 @@ for side in "RL":
     for k, v in ARM[side].items():
         if k == "mask":
             continue
-        save({"hand": f"hand_{side}_relaxed", "shoulder": f"shoulder_{side}", "elbow": f"elbow_{side}", "gusset": f"gusset_{side}"}.get(k, f"arm{k}_{side}"), v)
+        if k == "elbows":
+            for b, arr in v.items():
+                save(f"elbow_{side}_{b}", arr)
+            continue
+        save({"hand": f"hand_{side}_relaxed", "shoulder": f"shoulder_{side}", "elbow": f"elbow_{side}", "gusset": f"gusset_{side}", "cover": f"cover_{side}"}.get(k, f"arm{k}_{side}"), v)
     for v, (arr, _) in HANDS[side]["variants"].items():
         Image.fromarray(arr).save(P / f"hand_{side}_{v}.png")
 for k, v in MOUTHS.items():
@@ -376,6 +482,9 @@ L = []
 L.append(f"<circle id='origin' cx='{OX}' cy='{OY}' r='2'/>")
 L.append(f"<line id='bone:body' x1='{OX}' y1='{OY}' x2='{OX}' y2='300'/>")
 L.append(f"<line id='bone:head@body' x1='{NECK[0]}' y1='{NECK[1]}' x2='{NECK[0]}' y2='60'/>")
+# the gamchha hangs from where it goes over his left shoulder: its own bone, so it can swing a little
+# after the body (secondary motion, driven from the performance)
+L.append(f"<line id='bone:gamchha@body' x1='{GAM_TOP[0]}' y1='{GAM_TOP[1]}' x2='{GAM_BOT[0]}' y2='{GAM_BOT[1]}'/>")
 for s, j in (("R", jr), ("L", jl)):
     L.append(f"<line id='bone:armU_{s}@body' x1='{j['sh'][0]}' y1='{j['sh'][1]}' x2='{j['el'][0]}' y2='{j['el'][1]}'/>")  # el from the arm's mask
     L.append(f"<line id='bone:armL_{s}@armU_{s}' x1='{j['el'][0]}' y1='{j['el'][1]}' x2='{j['wr'][0]}' y2='{j['wr'][1]}'/>")
@@ -389,9 +498,11 @@ def arm_layers(s):
     for v, (arr, (x, y, w, h)) in HANDS[s]["variants"].items():
         out.append(f"<g id='switch:hand_{s}/{v}@hand_{s}'>{rk.svg_image_placed(arr, x, y, w, h)}</g>")
     out.append(f"<g id='part:armU_{s}@armU_{s}'>{img2(ARM[s]['U'])}</g>")
-    # the elbow's outline: off at rest (the sheet's pixels), on once the elbow bends
+    # the elbow's outline: off at rest (the sheet's pixels), one drawing per bend bucket
     out.append(f"<g id='switch:elbow_{s}/off@armU_{s}'>{EMPTY}</g>")
-    out.append(f"<g id='switch:elbow_{s}/on@armU_{s}'>{img2(ARM[s]['elbow'])}</g>")
+    for b, arr in ARM[s]["elbows"].items():
+        out.append(f"<g id='switch:elbow_{s}/{b}@armU_{s}'>{img2(arr)}</g>")
+    out.append(f"<g id='part:cover_{s}@body'>{img2(ARM[s]['cover'])}</g>")   # over the arm
     return out
 
 
@@ -400,7 +511,7 @@ for s in "LR":   # behind the body: shown only when the arm comes up
     L.append(f"<g id='part:gusset_{s}@armU_{s}'>{img2(ARM[s]['gusset'])}</g>")
 L.append(f"<g id='part:body@body'>{img2(BODY)}</g>")
 L += arm_layers("L")
-L.append(f"<g id='part:gamchha@body'>{img1(GAMCHHA)}</g>")
+L.append(f"<g id='part:gamchha@gamchha'>{img1(GAMCHHA)}</g>")
 L += arm_layers("R")
 L.append(f"<g id='part:gamchhaTip@head'>{img1(TIP)}</g>")
 L.append(f"<g id='part:head@head'>{img1(HEAD)}</g>")

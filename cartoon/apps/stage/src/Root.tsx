@@ -1,6 +1,7 @@
 import { Composition } from "remotion";
 import karim from "../../../demo-arif-puchu/hybrid-karim/stage.json";
-import { Stage, type StageSpec } from "./Stage";
+import motion from "../../../demo-arif-puchu/hybrid-karim/public/motion.json";
+import { type Motion, Stage, type StageSpec } from "./Stage";
 
 const spec = karim as unknown as StageSpec;
 
@@ -12,6 +13,6 @@ export const RemotionRoot = () => (
     fps={spec.fps}
     width={spec.width}
     height={spec.height}
-    defaultProps={{ spec }}
+    defaultProps={{ spec, motion: motion as Motion }}
   />
 );
