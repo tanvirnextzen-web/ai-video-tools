@@ -24,6 +24,9 @@ doc["behaviors"] = [
 ]
 # the face's middle (between the eyes and the mouth): camera framing and the speaker-in-shot check
 doc["anchors"] = {**doc.get("anchors", {}), "head": {"bone": "head", "at": [0, -479.5]}}
+# the palms, where a held prop sits (a `grab` shows the hand's grip variant around it)
+doc["anchors"].update({"grip_R": {"bone": "hand_R", "at": [-122, -172]},
+                       "grip_L": {"bone": "hand_L", "at": [122, -172]}})
 # the arms as IK chains, FK by default (mix 0): a `reach` raises the mix; the checker follows the hands
 doc["ik"] = [{"id": "handR", "bones": ["armU_R", "armL_R"], "bend": 1, "mix": 0},
              {"id": "handL", "bones": ["armU_L", "armL_L"], "bend": -1, "mix": 0}]

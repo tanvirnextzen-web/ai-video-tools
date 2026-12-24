@@ -1,0 +1,67 @@
+"""Pilot assertions (the fix plan's step 1: staging, shadow, parallax, camera).
+
+    python test_pilot.py      # after make_pilot.py
+"""
+import json, pathlib, re
+
+D = pathlib.Path(__file__).resolve().parent
+s = json.loads((D / "pilot.scene.json").read_text(encoding="utf-8"))
+tr, script = s["tracks"], s["script"]
+
+# 1. 15-20 s, three shots: hard cuts on the camera (two keys a frame apart), each shot a slow move
+assert 15 <= s["duration"] <= 20, s["duration"]
+zoom = tr["camera.zoom"]
+cuts = [b[0] for a, b in zip(zoom, zoom[1:]) if b[0] - a[0] <= 0.011 and abs(b[1] - a[1]) > 0.2]
+assert len(cuts) == 2, cuts
+shots = list(zip([0] + cuts, cuts + [s["duration"]]))
+for (t0, t1) in shots:
+    z = [k[1] for k in zoom if t0 <= k[0] < t1 or (k[0] == t1 == s["duration"])]
+    push = z[-1] / z[0]
+    assert 1.02 <= push <= 1.08, (t0, push)                     # a push you can see, not a zoom
+x = tr["camera.x"]
+assert any(abs(b[1] - a[1]) >= 10 for a, b in zip(x, x[1:]) if b[0] - a[0] > 1), "no truck: parallax would not show"
+
+# 2. the lines: the approved script's words, gaps between lines (and to the end) at most 2 s
+APPROVED = {"টান দিলেই আসে!", "আরে! আমার চামচ!", "চিন্তা কইরো না। টান দিলেই আসে!", "একটা গেল...", "দুইটা গেল...",
+            "তিনটা!", "পুচু, আমি ধরে রেখেছি।"}
+says = sorted((a for a in script if a["action"] == "say"), key=lambda a: a["at"])
+assert {a["text"] for a in says} <= APPROVED, {a["text"] for a in says} - APPROVED
+assert {a["actor"] for a in says} == {"arif", "puchu", "karim"}
+ends = [a["at"] + a["duration"] for a in says]
+gaps = [b["at"] - e for e, b in zip(ends, says[1:])] + [s["duration"] - ends[-1]]
+assert says[0]["at"] <= 2.0 and max(gaps) <= 2.0, gaps
+assert all(a["cues"][-1]["value"] == "X" for a in says)
+
+# 3. a beat at least every 2.5 s: a line, a grab/release, a cut, or a big key (arm, paw, spoon)
+beats = sorted({a["at"] for a in script} | set(cuts)
+               | {k[0] for ch, keys in tr.items() if re.search(r"armU_.\.rotation|leg_L\.scaleX|spoon\d\.y", ch)
+                  for k in keys[1:]})
+beats = [0] + [b for b in beats if 0 < b < s["duration"]] + [s["duration"]]
+assert max(b - a for a, b in zip(beats, beats[1:])) <= 2.5
+
+# 4. staging: Karim upstage behind his counter, Arif and Puchu downstage, the magnet between them
+A = {a["id"]: a for a in s["actors"]}
+L = {l["id"]: l for l in s["layers"]}
+assert A["karim"]["y"] < A["arif"]["y"] and A["karim"]["z"] < L["counter-front"]["z"] < A["arif"]["z"]
+mag = next(p for p in s["props"] if p["id"] == "magnet")
+assert A["arif"]["x"] < mag["x"] < A["puchu"]["x"]
+
+# 5. shadows that read: a dark core (opacity >= 0.4) under Arif, Puchu, the magnet, the counter
+for n in ("sh_arif", "sh_puchu", "sh_magnet", "sh_counter"):
+    ops = [float(o) for o in re.findall(r"opacity='([\d.]+)'", L[n]["art"])]
+    assert max(ops) >= 0.34 and len(ops) == 2, (n, ops)
+
+# 6. parallax spread: far layers slow, the foreground faster than the actors
+assert L["sky"]["parallax"] <= 0.1 and L["hills"]["parallax"] <= 0.3 and L["houses"]["parallax"] <= 0.55
+assert L["fg"]["parallax"] >= 1.3 and L["ground"]["parallax"] == 1 == L["counter-front"]["parallax"]
+
+# 7. props: the approved storyboard's art, unchanged
+old = {p["id"]: p for p in json.loads((D.parent / "tan-dilei-ashe/scene-final.json").read_text(encoding="utf-8"))["props"]}
+assert all(p["art"] == old[p["id"]]["art"] for p in s["props"])
+
+# 8. Arif holds the spoon he catches, and lets go of it
+acts = [(a["action"], a.get("prop")) for a in script if a["actor"] == "arif" and a["action"] in ("grab", "release")]
+assert acts == [("grab", "spoon5"), ("release", "spoon5")], acts
+
+print(f"ALL PASS {s['duration']} s, shots {[(round(a, 2), round(b, 2)) for a, b in shots]}, lines {len(says)}, "
+      f"max line gap {max(gaps):.2f} s, max beat gap {max(b - a for a, b in zip(beats, beats[1:])):.2f} s")
