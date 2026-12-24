@@ -153,6 +153,27 @@ class Cut:
             out[rk.elbow_bucket(ang, step, signed=len(signs) > 1)] = patch
         return out
 
+    def inpaint(self, region, source, sigma=6, lines=0.36):
+        """A sheet-res RGBA canvas: `region` painted with the colours of the `source` pixels round it:
+        a normalised blur at sigma, then 2x and 4x sigma where no source is near (single nearest
+        pixels left stair-stepped chunks), the nearest source pixel only as a last resort; lines are
+        not sources."""
+        S = self.S
+        src = source & self.a & ~ndimage.binary_dilation(self.luma < lines, iterations=2)
+        idx = ndimage.distance_transform_edt(~src, return_distances=False, return_indices=True)
+        rgb = S[..., :3][idx[0], idx[1]].astype(np.float32)
+        done = np.zeros(src.shape, bool)
+        for sg in (sigma, 2 * sigma, 4 * sigma):
+            wgt = ndimage.gaussian_filter(src.astype(np.float32), sg)
+            sm = np.stack([ndimage.gaussian_filter(S[..., k].astype(np.float32) * src, sg) for k in range(3)], axis=2)
+            ok = (wgt > 0.05) & ~done
+            rgb = np.where(ok[..., None], sm / np.maximum(wgt[..., None], 1e-6), rgb)
+            done |= ok
+        out = np.zeros((self.H, self.W, 4), np.uint8)
+        out[..., :3] = np.clip(rgb, 0, 255).round().astype(np.uint8)
+        out[..., 3] = region * 255
+        return out
+
     # ---------------------------------------------------------------- face pieces (Gemini)
     def place(self, piece, scale, x, y):
         """A Gemini piece on a RES canvas: scale (piece -> sheet) and top-left (sheet px)."""
@@ -161,11 +182,21 @@ class Cut:
         im = im.resize((max(2, round(im.width * s)), max(2, round(im.height * s))), Image.LANCZOS)
         return rk.paste((self.H * self.RES, self.W * self.RES), np.asarray(im), round(x * self.RES), round(y * self.RES))
 
-    def face_patch(self, placed, clip):
-        """Clip a placed patch; match its skin to the sheet in a ring at the clip edge."""
+    def face_patch(self, placed, clip, max_off=30, own_edge=None):
+        """Clip a placed patch; match its skin to the sheet's: the median offset over the pixels in the
+        clip's soft edge where both are skin and close already (a tongue or teeth under the edge is
+        not skin to match: it pulled whole mouths yellow), at most `max_off` per channel."""
         a = placed[..., 3] > 200
         ring = a & (clip > 0.05) & (clip < 0.95)
-        placed = rk.colour_match(placed, self.S2, ring)
+        ring &= rk.skin_like(placed) & rk.skin_like(self.S2)
+        ring &= (np.abs(placed[..., :3].astype(int) - self.S2[..., :3].astype(int)) < 50).all(axis=-1)
+        if ring.sum() >= 20:
+            off = np.median(self.S2[..., :3][ring].astype(np.float32), axis=0) - np.median(placed[..., :3][ring].astype(np.float32), axis=0)
+            placed = rk.shift(placed, np.clip(off, -max_off, max_off))
+        if own_edge:
+            # never the patch's own rim (Gemini's keyed edge showed as a faint dotted ring)
+            inner = ndimage.binary_erosion(placed[..., 3] > 200, iterations=own_edge * self.RES)
+            clip = np.minimum(clip, ndimage.gaussian_filter(inner.astype(np.float32), self.RES))
         return rk.with_alpha(placed, clip)
 
 

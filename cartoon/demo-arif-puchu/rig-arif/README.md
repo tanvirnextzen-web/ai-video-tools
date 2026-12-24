@@ -1,16 +1,17 @@
 # Arif front cut-out rig (NOT locked, proof only)
 
 The locked front sheet (`assets-library/characters/arif-front.png`, 297x697) plus the Gemini
-layer candidates (`assets-library/candidates/arif-layers/`, REVIEW-ALL: all PASS). Built with the
-shared tools (`tools/layers/cutout.py`): the arm, elbow, armpit gusset, armhole cover and hand
-attachment are the Karim rig's (`build_arm`, `build_hands`), with Arif's measurements.
+layer candidates (`assets-library/candidates/arif-layers/`, REVIEW-ALL: all PASS). Built by the
+shared human builder `tools/layers/human_rig.py` from the config in `build_rig.py`: the arm,
+elbow, armpit gusset, armhole cover and hand attachment are the Karim rig's (`cutout.build_arm`,
+`build_hands`), with Arif's measurements.
 
 ## What comes from where
 | Piece | Source |
 |---|---|
 | head (hair, ears, face, eyes open, brows, the open smile), both arms (sleeve + upper arm, forearm, relaxed hand), the rest of the body (neck, shirt, shorts, legs, shoes) | the locked sheet's own pixels, cut |
 | body under the arms and the head (sleeveless, neck stub) | Gemini `01-body` (shift 0, diff 1.8) |
-| mouths closed / slight / open / wide / o / smile | Gemini `03-face`, scale from the smile registered on the sheet's smile (0.26, NCC 0.95), lined up on the upper lip, clipped to the mouth |
+| mouths closed / slight / open / wide / o / smile | Gemini `03-face`, scale from the smile registered on the sheet's smile (0.26, NCC 0.95), lined up on the upper lip, clipped to the mouth (under the nose, inside the jaw line), over the sheet's mouth painted out with the skin round it (so a small mouth never shows the open smile's corners) |
 | eyelids half / closed | Gemini `03-face`, at the open eyes' registered scale (NCC 0.95), clipped to each eye |
 | brows raised / angry / sad | Gemini `03-face`, at the neutral brows' registered scale (NCC 0.83), clipped to the brows (rest = the sheet's) |
 | hands open / point / fist / grip / thumbs-up, both sides | Gemini `02-hands` (relaxed registered on the sheet's hand: NCC 0.82 / 0.80; skin matched) |
@@ -37,8 +38,8 @@ bucket (one shape, one sheet-thick outline, no line inside), the Gemini hand's w
 and faded over the forearm's end.
 
 ## Files
-- `build_rig.py` slices the candidates (into `build/`), cuts and places every piece, writes
-  `parts/*.png` (review) and `arif-rig.svg`.
+- `build_rig.py`: the config; `python build_rig.py` slices the candidates (into `build/`), cuts
+  and places every piece, writes `parts/*.png` (review) and `arif-rig.svg`.
 - `arif-rig.toon.json` is `toon import arif-rig.svg`; `make_rigtest.py` adds controls and
   behaviours and writes `rigtest.scene.json` (8 s: rest, talk with brows, wave, point, thumbs-up,
   fist; anticipation dips, ease-out with overshoot, the forearm a few frames late).
@@ -50,8 +51,9 @@ Rebuild (cartoon/.venv, PYTHONUTF8=1):
 - `toon validate` rig and scene: PASS. `toon check` every frame: 0 errors, 0 warnings, 0 hints.
 - Rest pose against the sheet (2x, behaviours off): mean difference 1.7/255 (pixels over 40:
   0.05 %), head 2.0, arms 2.6 / 2.4, neck 2.1.
-- Frames looked at: every 12th; wave, point and thumbs-up at 2.6x and 4.5x (elbow, shoulder).
-- Render: 46 ms/frame (7 workers), SVG 2.7 MB.
+- Frames looked at: every 12th; wave, point and thumbs-up at 2.6x and 4.5x (elbow, shoulder);
+  every mouth, lid and brow at 6x.
+- Render: 32–46 ms/frame (7 workers), SVG 2.7 MB.
 - `tools/qa/video_qa.py rigtest.mp4`: PASS.
 
 ## Known limits (khunt)
