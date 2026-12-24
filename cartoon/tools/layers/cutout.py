@@ -182,13 +182,15 @@ class Cut:
         im = im.resize((max(2, round(im.width * s)), max(2, round(im.height * s))), Image.LANCZOS)
         return rk.paste((self.H * self.RES, self.W * self.RES), np.asarray(im), round(x * self.RES), round(y * self.RES))
 
-    def face_patch(self, placed, clip, max_off=30, own_edge=None):
+    def face_patch(self, placed, clip, max_off=30, own_edge=None, colour_ok=None):
         """Clip a placed patch; match its skin to the sheet's: the median offset over the pixels in the
         clip's soft edge where both are skin and close already (a tongue or teeth under the edge is
-        not skin to match: it pulled whole mouths yellow), at most `max_off` per channel."""
+        not skin to match: it pulled whole mouths yellow), at most `max_off` per channel. colour_ok
+        (rgb -> bool): what counts as skin (default skin-like; a light fur needs its own)."""
+        ok = colour_ok or rk.skin_like
         a = placed[..., 3] > 200
         ring = a & (clip > 0.05) & (clip < 0.95)
-        ring &= rk.skin_like(placed) & rk.skin_like(self.S2)
+        ring &= ok(placed) & ok(self.S2)
         ring &= (np.abs(placed[..., :3].astype(int) - self.S2[..., :3].astype(int)) < 50).all(axis=-1)
         if ring.sum() >= 20:
             off = np.median(self.S2[..., :3][ring].astype(np.float32), axis=0) - np.median(placed[..., :3][ring].astype(np.float32), axis=0)
