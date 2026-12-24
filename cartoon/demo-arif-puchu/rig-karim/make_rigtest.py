@@ -21,6 +21,11 @@ doc["behaviors"] = [
     {"type": "breathe", "id": "breathe", "bone": "body", "amount": 0.008, "period": 3.2},
     {"type": "sway", "id": "sway", "bone": "body", "angle": 0.5, "period": 4.4},
 ]
+# the face's middle (between the eyes and the mouth): camera framing and the speaker-in-shot check
+doc["anchors"] = {**doc.get("anchors", {}), "head": {"bone": "head", "at": [-1.5, -596]}}
+# the arms as IK chains, FK by default (mix 0): a `reach` raises the mix; the checker follows the hands
+doc["ik"] = [{"id": "handR", "bones": ["armU_R", "armL_R"], "bend": 1, "mix": 0},
+             {"id": "handL", "bones": ["armU_L", "armL_L"], "bend": -1, "mix": 0}]
 p.write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
 
 W, H, G = 1280, 720, 690
@@ -39,13 +44,13 @@ scene = {
     "tracks": {
         "actors.karim.bones.head.rotation": [[0, 0], [1.2, 0], [1.6, -3, E], [2.3, 2.5, E], [3.0, -1.5, E], [3.5, 0, E], [8, 0]],
         # his right arm (viewer's left): up, bend, wave
-        "actors.karim.bones.armU_R.rotation": [[0, 0], [3.4, 0], [3.9, 46, E], [5.2, 44], [5.6, 0, E], [8, 0]],
-        "actors.karim.bones.armL_R.rotation": [[0, 0], [3.4, 0], [3.95, 118, E], [4.2, 96, E], [4.45, 122, E], [4.7, 96, E],
-                                               [4.95, 120, E], [5.2, 108, E], [5.6, 0, E], [8, 0]],
+        "actors.karim.bones.armU_R.rotation": [[0, 0], [3.4, 0], [3.5, -9, E], [3.9, 46, E], [5.2, 44], [5.34, 50, E], [5.62, 0, E], [8, 0]],
+        "actors.karim.bones.armL_R.rotation": [[0, 0], [3.45, 0], [3.55, -12, E], [3.95, 118, E], [4.2, 96, E], [4.45, 122, E], [4.7, 96, E],
+                                               [4.95, 120, E], [5.2, 108, E], [5.32, 114, E], [5.62, 0, E], [8, 0]],
         "actors.karim.parts.hand_R.variant": [[0, "relaxed"], [3.8, "open"], [5.45, "relaxed"]],
         # his left arm (viewer's right): point out to the side
-        "actors.karim.bones.armU_L.rotation": [[0, 0], [5.4, 0], [5.8, -62, E], [7.0, -60], [7.4, 0, E], [8, 0]],
-        "actors.karim.bones.armL_L.rotation": [[0, 0], [5.4, 0], [5.8, -18, E], [7.0, -20], [7.4, 0, E], [8, 0]],
+        "actors.karim.bones.armU_L.rotation": [[0, 0], [5.4, 0], [5.48, 9, E], [5.8, -62, E], [7.0, -60], [7.14, -66, E], [7.42, 0, E], [8, 0]],
+        "actors.karim.bones.armL_L.rotation": [[0, 0], [5.4, 0], [5.52, 8, E], [5.8, -18, E], [7.0, -20], [7.14, -26, E], [7.42, 0, E], [8, 0]],
         "actors.karim.parts.hand_L.variant": [[0, "relaxed"], [5.55, "point"], [6.3, "fist"], [6.7, "glass"], [7.25, "relaxed"]],
     },
     "script": [

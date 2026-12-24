@@ -23,6 +23,8 @@ doc["behaviors"] = [
     {"type": "breathe", "id": "breathe", "bone": "body", "amount": 0.008, "period": 2.6},
     {"type": "sway", "id": "sway", "bone": "body", "angle": 0.4, "period": 4.4},
 ]
+# the face's middle (between the eyes and the mouth): camera framing and the speaker-in-shot check
+doc["anchors"] = {**doc.get("anchors", {}), "head": {"bone": "head", "at": [-32.5, -375]}}
 p.write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
 
 W, H, G = 1280, 720, 690

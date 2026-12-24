@@ -27,6 +27,8 @@ doc["behaviors"] = [
 # the tall ears: a spring each on the head (they lag its moves and the hop's and swing back; no
 # gravity: they stand up on the sheet, and the rest pose is the sheet's)
 doc["physics"] = [{"type": "spring", "bones": [f"ear_{s}"], "stiffness": 0.5, "damping": 0.28} for s in "LR"]
+# the face's middle (between the eyes and the mouth): camera framing and the speaker-in-shot check
+doc["anchors"] = {**doc.get("anchors", {}), "head": {"bone": "head", "at": [-0.5, -350.5]}}
 p.write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
 
 W, H, G = 1280, 720, 690

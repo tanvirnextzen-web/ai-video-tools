@@ -22,6 +22,11 @@ doc["behaviors"] = [
     {"type": "breathe", "id": "breathe", "bone": "body", "amount": 0.008, "period": 3.0},
     {"type": "sway", "id": "sway", "bone": "body", "angle": 0.5, "period": 4.4},
 ]
+# the face's middle (between the eyes and the mouth): camera framing and the speaker-in-shot check
+doc["anchors"] = {**doc.get("anchors", {}), "head": {"bone": "head", "at": [1, -573]}}
+# the arms as IK chains, FK by default (mix 0): a `reach` raises the mix; the checker follows the hands
+doc["ik"] = [{"id": "handR", "bones": ["armU_R", "armL_R"], "bend": 1, "mix": 0},
+             {"id": "handL", "bones": ["armU_L", "armL_L"], "bend": -1, "mix": 0}]
 p.write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
 
 W, H, G = 1280, 720, 700
@@ -48,9 +53,9 @@ scene = {
         "actors.rahim.bones.armL_R.rotation": [[0, 0], [3.45, 0], [3.95, 9, OUT], [4.05, 8, E], [4.6, 7.5],
                                               [4.92, 0, IO], [8, 0]],
         # his left arm (viewer's right): point out to the side, then a thumbs-up, then a fist
-        "actors.rahim.bones.armU_L.rotation": [[0, 0], [5.4, 0], [5.48, 3, E], [5.8, -62, OUT], [5.9, -59, E], [6.2, -58],
-                                              [6.4, -24, IO], [7.0, -22], [7.4, 0, IO], [8, 0]],
-        "actors.rahim.bones.armL_L.rotation": [[0, 0], [5.45, 0], [5.85, -18, OUT], [6.2, -20], [6.45, -96, IO], [7.0, -92],
+        "actors.rahim.bones.armU_L.rotation": [[0, 0], [5.4, 0], [5.48, 9, E], [5.8, -62, OUT], [5.9, -59, E], [6.2, -58],
+                                              [6.4, -24, IO], [7.0, -22], [7.14, -28, E], [7.42, 0, IO], [8, 0]],
+        "actors.rahim.bones.armL_L.rotation": [[0, 0], [5.45, 0], [5.52, 8, E], [5.85, -18, OUT], [6.2, -20], [6.45, -96, IO], [7.0, -92], [7.14, -100, E],
                                               [7.45, 0, IO], [8, 0]],
         "actors.rahim.parts.hand_L.variant": [[0, "relaxed"], [5.55, "point"], [6.3, "glass"], [6.85, "fist"], [7.25, "relaxed"]],
     },

@@ -26,6 +26,11 @@ doc["behaviors"] = [
 # them hanging (a head tilt turns them about half as much); hung straight down, the rest is the sheet's
 doc["physics"] = [{"type": "spring", "bones": [f"braid_{s}"], "stiffness": 0.3, "damping": 0.25, "inertia": 1,
                    "gravity": [0, 1500]} for s in "RL"]
+# the face's middle (between the eyes and the mouth): camera framing and the speaker-in-shot check
+doc["anchors"] = {**doc.get("anchors", {}), "head": {"bone": "head", "at": [0, -498]}}
+# the arms as IK chains, FK by default (mix 0): a `reach` raises the mix; the checker follows the hands
+doc["ik"] = [{"id": "handR", "bones": ["armU_R", "armL_R"], "bend": 1, "mix": 0},
+             {"id": "handL", "bones": ["armU_L", "armL_L"], "bend": -1, "mix": 0}]
 p.write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
 
 W, H, G = 1280, 720, 700
@@ -47,16 +52,16 @@ scene = {
         "actors.mitu.parts.brows.variant": [[0, "rest"], [1.15, "raised"], [1.9, "rest"], [2.3, "sad"], [2.8, "angry"],
                                             [3.2, "rest"], [3.75, "raised"], [4.4, "rest"], [6.25, "raised"], [6.9, "rest"]],
         # her right arm (viewer's left): a small dip first, up with an overshoot, the forearm late; wave
-        "actors.mitu.bones.armU_R.rotation": [[0, 0], [3.4, 0], [3.5, -3, E], [3.9, 52, OUT], [4.0, 50, E], [5.2, 48],
-                                              [5.6, 0, IO], [8, 0]],
-        "actors.mitu.bones.armL_R.rotation": [[0, 0], [3.45, 0], [3.55, -4, E], [4.0, 118, OUT], [4.1, 110, E],
-                                              [4.3, 92, IO], [4.5, 116, IO], [4.7, 92, IO], [4.9, 114, IO], [5.15, 104, IO],
+        "actors.mitu.bones.armU_R.rotation": [[0, 0], [3.4, 0], [3.5, -9, E], [3.9, 52, OUT], [4.0, 50, E], [5.2, 48], [5.34, 54, E],
+                                              [5.62, 0, IO], [8, 0]],
+        "actors.mitu.bones.armL_R.rotation": [[0, 0], [3.45, 0], [3.55, -12, E], [4.0, 118, OUT], [4.1, 110, E],
+                                              [4.3, 92, IO], [4.5, 116, IO], [4.7, 92, IO], [4.9, 114, IO], [5.15, 104, IO], [5.32, 114, E],
                                               [5.65, 0, IO], [8, 0]],
         "actors.mitu.parts.hand_R.variant": [[0, "relaxed"], [3.8, "wave"], [5.45, "relaxed"]],
         # her left arm (viewer's right): point out to the side, then a thumbs-up, then a fist
-        "actors.mitu.bones.armU_L.rotation": [[0, 0], [5.4, 0], [5.48, 3, E], [5.8, -62, OUT], [5.9, -59, E], [6.2, -58],
-                                              [6.4, -24, IO], [7.0, -22], [7.4, 0, IO], [8, 0]],
-        "actors.mitu.bones.armL_L.rotation": [[0, 0], [5.45, 0], [5.85, -18, OUT], [6.2, -20], [6.45, -96, IO], [7.0, -92],
+        "actors.mitu.bones.armU_L.rotation": [[0, 0], [5.4, 0], [5.48, 9, E], [5.8, -62, OUT], [5.9, -59, E], [6.2, -58],
+                                              [6.4, -24, IO], [7.0, -22], [7.14, -28, E], [7.42, 0, IO], [8, 0]],
+        "actors.mitu.bones.armL_L.rotation": [[0, 0], [5.45, 0], [5.52, 8, E], [5.85, -18, OUT], [6.2, -20], [6.45, -96, IO], [7.0, -92], [7.14, -100, E],
                                               [7.45, 0, IO], [8, 0]],
         "actors.mitu.parts.hand_L.variant": [[0, "relaxed"], [5.55, "point"], [6.3, "fist"], [6.85, "grip"], [7.25, "relaxed"]],
     },
