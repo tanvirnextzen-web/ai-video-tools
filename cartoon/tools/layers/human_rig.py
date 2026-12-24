@@ -16,8 +16,10 @@ CFG (sheet px):
                inside box (x0, y0, x1, y1), plus any `add` polygons
       sh, wr, tip, hem                    shoulder pivot, wrist, hand tip, the inner seam's hem end
       under_r, under_add, smooth, inner_ink   optional: see _arm_mask, _arm_src
+      light_sleeve                        a white / cream sleeve (its elbow patches take its colour)
   elbow_y, wrist_y, fore_end              rows (or per side in the arm's dict)
-  hands: {folder, variants, boxes {R, L}, caps {R, L}, mirror "L"|"R"|"auto"|None, scales}
+  hands: {folder, variants (a list, or {R, L}: per side), boxes {R, L}, caps {R, L},
+          mirror "L"|"R"|"auto"|None, scales}
                                           (mirror "L": the left hand is the right row mirrored, when
                                           Gemini drew both rows as the same hand)
   face: {folder, mouth {ref, box, scales, ell (cx, cy, rx, ry), variants},
@@ -94,6 +96,12 @@ def _trim_inner(S, am, y0, y1, side):
         else:
             am[y, :max(0, xs.min() - 2)] = False
     return am
+
+
+def _light(rgb):
+    """A white / cream sleeve's colour: light, not a line."""
+    a = rgb[..., :3].astype(np.float32)
+    return (0.299 * a[..., 0] + 0.587 * a[..., 1] + 0.114 * a[..., 2]) / 255 > 0.6
 
 
 def _disk(r):
@@ -195,6 +203,7 @@ def build(cfg, D):
                            src=_arm_src(C, am, under, over, ca.get("inner_ink"), s,
                                         ca.get("wrist_y", cfg.get("wrist_y"))), torso_side=torso_side, fore_end=ca.get("fore_end", cfg.get("fore_end")),
                            wrist_y=ca.get("wrist_y", cfg.get("wrist_y")),
+                           colour_ok=_light if ca.get("light_sleeve") else None,
                            sh_r=ca.get("sh_r", 14), sh_cover=ca.get("sh_cover", 20), gusset_drop=ca.get("gusset_drop", 22))
         j["el"] = ARM[s]["el"]
         JOINTS[s] = j
@@ -206,7 +215,8 @@ def build(cfg, D):
     hand_choice = {}
     for s in "RL":
         mode = ch.get("mirror")
-        own, flip = _hand_pieces(part, ch["folder"], s, ch["variants"], mode in ("auto", s))
+        variants = ch["variants"][s] if isinstance(ch["variants"], dict) else ch["variants"]
+        own, flip = _hand_pieces(part, ch["folder"], s, variants, mode in ("auto", s))
         use = own
         if flip and mode == s:       # this side always takes the other row, mirrored
             use = flip

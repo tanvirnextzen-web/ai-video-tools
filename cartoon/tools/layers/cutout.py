@@ -206,12 +206,13 @@ def unit(a, b):
 
 
 def build_arm(C, am, sh, el_y, wr, hem, side, body, src=None, own=None, torso_side=None, sh_r=14, sh_cover=20,
-              gusset_drop=22, elbow_ink=3.0, elbow_max=144, fore_end=None, wrist_y=None):
+              gusset_drop=22, elbow_ink=3.0, elbow_max=144, fore_end=None, wrist_y=None, colour_ok=None):
     """A sleeved arm cut from the sheet (the Karim rig's arm, for any character), sheet px in:
     am the arm's sheet-res mask (sleeve + bare arm + hand, cut along the sleeve's inner seam),
     sh the shoulder pivot, el_y the elbow's row (its x is the arm's middle there), wr the wrist,
     hem the inner seam's lower end at the sleeve's hem; side "R" (his right, viewer's left: the
-    forearm bends clockwise) or "L"; body the painted body (RES), for the armpit gusset.
+    forearm bends clockwise) or "L"; body the painted body (RES), for the armpit gusset; colour_ok
+    (rgb -> bool) the sleeve's colour for the elbow patches (default skin-like; a white sleeve needs its own).
     Returns {gusset, shoulder, cover, U, L, hand, elbows, mask, el, er}: see the Karim README."""
     R = C.RES
     src = C.S2 if src is None else src
@@ -242,7 +243,7 @@ def build_arm(C, am, sh, el_y, wr, hem, side, body, src=None, own=None, torso_si
     fore = am2 * np.maximum(C.beyond(el, bl), C.inside(el, er - 1)) * (1 - C.beyond((0, fore_end), (0, 1)))
     fore_rgba = C.rgba(fore, src=src)
     elbows = C.joint_patches(C.rgba(upper, src=src), fore_rgba, el, er, bu, signs=(1,) if side == "R" else (-1,),
-                             max_deg=elbow_max, ink=elbow_ink)
+                             max_deg=elbow_max, ink=elbow_ink, colour_ok=colour_ok)
     # armpit gusset: a thin triangle of shirt beside the seam (shoulder, hem end, a point into the
     # body), riding the upper arm behind the body, outlined along its hem-to-torso edge
     n = np.array([bu[1], -bu[0]]) if side == "R" else np.array([-bu[1], bu[0]])
