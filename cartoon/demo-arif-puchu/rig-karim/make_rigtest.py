@@ -6,9 +6,11 @@
 5.4-7.2  his left arm points off to the side, hand -> point; then a fist; then the glass grip
 7.2-8.0  back to rest
 """
-import json, pathlib
+import json, pathlib, sys
 
 D = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(D.parents[1] / "tools/layers"))
+from rigkit import bend_switch  # noqa: E402
 p = D / "karim-rig.toon.json"
 doc = json.loads(p.read_text(encoding="utf-8"))
 doc["controls"] = {"mouth": {"type": "viseme", "part": "mouth",
@@ -50,5 +52,8 @@ scene = {
         {"at": 1.0, "actor": "karim", "action": "say", "text": "...", "duration": 2.3, "bubble": False, "cues": cues},
     ],
 }
+tr = scene["tracks"]
+for side in "RL":   # the elbow's outline shows while the elbow is bent
+    tr[f"actors.karim.parts.elbow_{side}.variant"] = bend_switch(tr[f"actors.karim.bones.armL_{side}.rotation"])
 (D / "rigtest.scene.json").write_text(json.dumps(scene, ensure_ascii=False), encoding="utf-8")
 print("ok")

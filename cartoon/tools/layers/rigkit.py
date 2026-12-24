@@ -129,6 +129,30 @@ def cap_end(piece, side):
     return np.array([float(c0), (ys[0] + ys[-1]) / 2])
 
 
+def trim_cap(piece, side, frac=0.9, ramp=10, look=40):
+    """Cut a hand's wrist stub back to where it is `frac` of its full width (the drawn stub ends in a
+    rounded, outlined tip with a key fringe that showed on the forearm), fading in over `ramp` px.
+    Returns (piece, px cut from the cap end, in piece px)."""
+    a = piece[..., 3] > 128
+    flip_t = side in ("left", "right")
+    rev = side in ("bottom", "right")
+    v = a.T if flip_t else a
+    v = v[::-1] if rev else v
+    rows = np.nonzero(v.any(axis=1))[0]
+    r0 = rows[0]
+    wid = np.array([np.ptp(np.nonzero(v[r])[0]) if v[r].any() else 0 for r in range(r0, min(r0 + look, v.shape[0]))])
+    full = wid.max()
+    cut = int(np.argmax(wid >= frac * full))
+    ramp_a = np.clip((np.arange(v.shape[0]) - (r0 + cut)) / ramp, 0, 1).astype(np.float32)
+    ramp_a = ramp_a[::-1] if rev else ramp_a
+    out = piece.copy()
+    if flip_t:
+        out[..., 3] = (out[..., 3] * ramp_a[None, :]).round().astype(np.uint8)
+    else:
+        out[..., 3] = (out[..., 3] * ramp_a[:, None]).round().astype(np.uint8)
+    return out, cut
+
+
 FINGER_DIR = {"top": np.array([0.0, 1.0]), "bottom": np.array([0.0, -1.0]), "left": np.array([1.0, 0.0]), "right": np.array([-1.0, 0.0])}
 
 
@@ -185,3 +209,26 @@ def svg_image_sheet(arr):
 
 def svg_image_placed(arr, x, y, w, h):
     return f"<image x='{x:.2f}' y='{y:.2f}' width='{w:.2f}' height='{h:.2f}' href='{png_href(arr)}'/>"
+
+
+def bend_switch(keys, thresh=12.0, fps=24, on="on", off="off"):
+    """A variant track for a joint-outline switch from a rotation track's keys ([t, deg] or
+    [t, deg, easing]; eased segments taken as sineInOut): `on` while |angle| > thresh."""
+    def at(t):
+        if t <= keys[0][0]:
+            return keys[0][1]
+        for (t0, v0, *_), (t1, v1, *e) in zip(keys, keys[1:]):
+            if t0 <= t <= t1:
+                u = 0.0 if t1 == t0 else (t - t0) / (t1 - t0)
+                if e:
+                    u = (1 - np.cos(np.pi * u)) / 2
+                return v0 + (v1 - v0) * u
+        return keys[-1][1]
+    out, cur = [], None
+    for i in range(int(round(keys[-1][0] * fps)) + 1):
+        t = i / fps
+        v = on if abs(at(t)) > thresh else off
+        if v != cur:
+            out.append([round(t, 4), v])
+            cur = v
+    return out

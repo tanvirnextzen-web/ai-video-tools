@@ -37,6 +37,9 @@ Render time on this PC (Intel Iris Xe, ANGLE): about 30 s for 192 frames.
   Results: 1280x720, 24 fps, 8.00 s, still frames 1.6 %, no black/white frames, no pops,
   no dwell. The contact sheet is `proof-hybrid-qa.jpg`.
 - Looked at frame by frame in the contact sheet and at full size (frames 100, 150).
+- Re-rendered after the arm-joint fix (shoulder ball and armpit gussets, elbow outline,
+  wrist, the wave now elbow-out with the forearm up): validate PASS, check 0/0,
+  video_qa PASS (still 1.6 %). Frames 34, 86, 160 compared before/after at full size.
 
 ## Open points
 - Needs Tanvir's look, then Gemini's score. Nothing here is locked or posted.

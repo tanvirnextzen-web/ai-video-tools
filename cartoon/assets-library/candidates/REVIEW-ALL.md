@@ -29,7 +29,7 @@ Every L1 sits on its sheet with no shift, so the cut-out rig can use the sheet's
 | Rasel | PASS | PASS | PASS | PASS |
 | Arif | PASS | PASS | PASS | PASS |
 | Mitu | PASS (braids removed) | PASS (+ 2 braids) | PASS | PASS |
-| Ma | **REDO**: the viewer-left blouse sleeve is still there, and the outline is open on that shoulder | usable*: rows 1 and 2 are the same hand, not mirrored, so the left hand will be a flip in code. Hand 6 (glass) has a flat cut top edge. | PASS | PASS |
+| Ma | **PASS (v2, 21cbd3b)**: the sleeve is gone and the shoulder outline is closed. Shift 0, diff 5.3. The canvas is 6 px taller (3060 against 3054, 0.2 %), which does not matter. v1 had the sleeve left on. | usable*: rows 1 and 2 are the same hand, not mirrored, so the left hand will be a flip in code. Hand 6 (glass) has a flat cut top edge. | PASS | PASS |
 | Bhulu | PASS | PASS (tail shorter than the sheet) | PASS (neck stub is flat-topped and gets hidden under the head) | PASS |
 | Mini | PASS | PASS | PASS | PASS |
 | Puchu | PASS | PASS | PASS | PASS |
@@ -41,7 +41,7 @@ Every L1 sits on its sheet with no shift, so the cut-out rig can use the sheet's
 - Where a part is visible in the locked sheet (Puchu, Bhulu, Mini tails in the front view; heads), **cut it from the sheet first**. The Gemini piece is only a fallback for hidden poses.
 - Some backgrounds are not pure #FF00FF (soft gradient, faint ghost shapes). The key will need a tolerance plus despill.
 
-## Redo: 1 image
+## Redo: 1 image (done: `ma-layers/01-body-v2.png`, passed 2026-12-24)
 
 ### Ma L1 v2 · Attach `characters/ma-front.png` AND `ma-layers/01-body.png` · Save as `ma-layers/01-body-v2.png`
 ```
