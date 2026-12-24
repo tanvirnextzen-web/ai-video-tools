@@ -19,7 +19,7 @@ their skin is matched to the sheet's (`tools/layers/rigkit.py`). Mouth scores 0.
 0.72, hands 0.83 / 0.80 (normalised cross-correlation of line drawings).
 
 ## Rig
-Bones: body, head (neck pivot), gamchha (hung from his left shoulder, for secondary motion),
+Bones: body, head (neck pivot), gamchha + gamchha2 (hung from his left shoulder: the drawing cut in two at y -430, a 2-node spring, see make_rigtest.py),
 armU/armL/hand for each side.
 Switch parts: `mouth` (rest, slight, open, wide, o, smile, mapped from visemes A–H, X),
 `eyes` (open, half, closed: blink behaviour), `hand_R` / `hand_L` (relaxed, open, point,

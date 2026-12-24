@@ -1,11 +1,29 @@
 # Pilot: Arif, Puchu, Karim (18.2 s, 3 shots)
 
-This is the fix plan's pilot (42 → 70+). This folder covers **step 1** (staging, shadow, parallax, camera), **step 2** (voice, mouth, sound, subtitles) and **step 3** (weight).
+This is the fix plan's pilot (42 → 70+). This folder covers **step 1** (staging, shadow, parallax, camera), **step 2** (voice, mouth, sound, subtitles), **step 3** (weight), **step 4** (joints) and **step 5** (cloth).
 
 - The lines come from the approved script "টান দিলেই আসে!". Arif's line is from proof v4.
 - The props (magnet, spoons) are the approved storyboard's art, unchanged.
 - Voices: Tanvir's AI Studio takes in `voices/` (Puchu Zephyr, Karim Orus, Arif Puck). Karim's Orus is pending Tanvir's listen.
 - Nothing is locked or posted.
+
+## The fix plan, point by point
+
+| Step | Point | Done | How |
+|---|---|---|---|
+| 1 | zero edge crop, zero hand overlap | yes | `staging_qa.py`, every frame: 0 problems |
+| 1 | stronger shadow, bigger parallax, a clear slow push, no push-in on a line-up | yes | two-ellipse shadows, core ≥ 0.34; depth 0.08–1.35; each shot one slow move, a 1.02–1.08× push with a truck (`test_pilot.py` check 1) |
+| 2 | real Bangla voices, RMS/phoneme sync, hold-min, blink apart, brow lift, listener reaction | yes | `voice_pilot.py`: cues on the speech intervals and the loudness, 2 frames min; Arif's brows on Karim's counts |
+| 2 | voice age gate | **Tanvir** | I can measure a voice, not hear it: the listen is his |
+| 2 | −14 LUFS, peak ≤ −1, BGM + SFX, one Bangla subtitle per line | yes | −14.1 LUFS, −4.4 dBTP; libass `shaping=complex` |
+| 3 | 2–3 frame wind-up, ease, overshoot, breathing and hip coupled, on every rig | yes | `weight()`; arms settle past rest; breathing 1.5 % / 2 % on all 9 rigs; `test_pilot.py` check 11 |
+| 4 | Ma clamped above 40° | yes | bone limits (2–3 px notch from 34°, at 3x only) |
+| 4 | Mitu's ink in close-up | yes | the dotted inner-arm line is gone; a short double line remains on the dress when her arm is up |
+| 4 | the wrist step | **no** | needs per-variant wrist patches or redrawn hands: an art call |
+| 4 | grip: object held, fingers and thumb wrap, contact shadow | yes | grip fist over the spoon, `grip_shadow` |
+| 5 | 2-node spring: gamchha | yes | Karim's gamchha cut in two on a spring chain |
+| 5 | 2-node spring: pallu, lungi | **no** | no bone: they are inside the static body. New cut-out pieces need Tanvir's pass. Neither is in this pilot |
+| 5 | background | **Tanvir** | `bg.png` is his decision |
 
 ```
 cd cartoon/demo-arif-puchu/pilot-akp
@@ -204,8 +222,18 @@ Karim's pitch still varies from take to take (median 105–205 Hz). I can measur
 - **Tests:** `tools/tests/test_rig_joints.py` (Ma's caps, Arif's grip shadow). All tool tests: 24 / 24.
 - **Checks:** `check` 0 / 0 / 0 on the pilot and on the Arif, Ma and Mitu rigtests. `test_pilot.py`: ALL PASS.
 
-## Not done yet (step 5)
+## Step 5: cloth (2026-12-25)
 
-- **Step 5: cloth.**
-  - Karim's gamchha has no spring yet. It has its own bone.
+- **Karim's gamchha is a 2-node spring** (`rig-karim/make_rigtest.py`).
+  - Its drawing, the sheet's pixels, is cut in two across its bone at y −430. The lower half hangs on a second bone, `gamchha2`, from the first.
+  - The upper half runs 3 rows past the cut, under the lower one. At rest, without physics, the rig draws the same picture as before: 0 pixels differ by more than 30.
+  - The chain is a spring: stiffness 0.5, damping 0.4 (heavy cotton), no gravity.
+    - With gravity it sagged off its drawn hang at rest.
+    - Without it, the rest frame differs by 4 pixels: the breath's lag.
+  - In the pilot it lags Karim's lean and settles: after "আরে!", 2218 pixels differ from a stiff gamchha at 2.75 s, 868 at 3.0 s, 356 at 3.3 s. Checked at 2.5x: no gap at the joint.
+- **Not done:**
+  - Ma's pallu and a lungi have no bone. Both are inside the static body.
+  - A spring needs them cut out as their own pieces, with the body painted behind them: new derived art for Tanvir's pass.
+  - Neither Ma nor a lungi is in this pilot. Karim's lungi is behind the counter.
   - The background stays the vector set. `bg.png` is Tanvir's decision.
+- **Test:** `tools/tests/test_rig_joints.py` (the 2-bone chain, its spring, the parts' order). All tool tests: 25 / 25.

@@ -18,6 +18,17 @@ def test_ma_arm_raise_capped_at_40():
     assert lo >= -62 and hi > 0           # her left (under the pallu) is clean to its -62 point
 
 
+def test_karim_gamchha_two_node_spring():
+    rig = _rig("karim")
+    bones = {b["id"]: b for b in rig["skeleton"]}
+    assert bones["gamchha2"]["parent"] == "gamchha" and bones["gamchha"]["to"] == bones["gamchha2"]["from"]
+    spring = [p for p in rig["physics"] if p["type"] == "spring"]
+    assert [p["bones"] for p in spring] == [["gamchha", "gamchha2"]]
+    assert "gravity" not in spring[0]            # it hangs at its drawn rest, no sag off the sheet
+    ids = [p["id"] for p in rig["parts"]]
+    assert ids.index("gamchha2") == ids.index("gamchha") + 1      # the lower half over the upper's overlap
+
+
 def test_arif_grip_contact_shadow():
     rig = _rig("arif")
     ids = [p["id"] for p in rig["parts"]]

@@ -26,6 +26,54 @@ doc["anchors"] = {**doc.get("anchors", {}), "head": {"bone": "head", "at": [-1.5
 # the arms as IK chains, FK by default (mix 0): a `reach` raises the mix; the checker follows the hands
 doc["ik"] = [{"id": "handR", "bones": ["armU_R", "armL_R"], "bend": 1, "mix": 0},
              {"id": "handL", "bones": ["armU_L", "armL_L"], "bend": -1, "mix": 0}]
+
+
+# the gamchha as a 2-node spring: its drawing (the sheet's pixels) cut in two across its bone at
+# GAM_CUT, the lower half on a second bone hung from the first, the chain on a spring. The upper half
+# runs OVERLAP rows past the cut under the lower one, so the rest pose is the drawing unchanged and a
+# bend opens no gap. Idempotent: a doc already split is left as it is.
+GAM_CUT, OVERLAP = -430, 3
+
+
+def split_gamchha(doc):
+    if any(b["id"] == "gamchha2" for b in doc["skeleton"]):
+        return
+    import base64, io, re
+    import numpy as np
+    from PIL import Image
+    g = next(b for b in doc["skeleton"] if b["id"] == "gamchha")
+    (x0, y0), (x1, y1) = g["from"], g["to"]
+    mid = [round(x0 + (x1 - x0) * (GAM_CUT - y0) / (y1 - y0), 2), GAM_CUT]
+    g["to"] = mid
+    doc["skeleton"].insert(doc["skeleton"].index(g) + 1, {"id": "gamchha2", "parent": "gamchha", "from": mid, "to": [x1, y1]})
+    part = next(pt for pt in doc["parts"] if pt["id"] == "gamchha")
+    art = part["art"]
+    tx, ty = (float(v) for v in re.search(r"matrix\(1 0 0 1 ([-\d.]+) ([-\d.]+)\)", art).groups())
+    im = re.search(r'<image x="([-\d.]+)" y="([-\d.]+)" width="([\d.]+)" height="([\d.]+)"([^>]*)href="data:image/png;base64,([^"]+)"', art)
+    iy, ih = float(im.group(2)), float(im.group(4))
+    arr = np.asarray(Image.open(io.BytesIO(base64.b64decode(im.group(6)))).convert("RGBA"))
+    row = int(round((GAM_CUT - ty - iy) / ih * arr.shape[0]))        # the cut, in image rows
+    ov = int(round(OVERLAP / ih * arr.shape[0]))
+
+    def piece(a, ident):
+        buf = io.BytesIO()
+        Image.fromarray(a).save(buf, "PNG")
+        s = art[:im.start(6)] + base64.b64encode(buf.getvalue()).decode() + art[im.end(6):]
+        return s.replace("part:gamchha@gamchha", ident)
+
+    up, lo = arr.copy(), arr.copy()
+    up[row + ov:, :, 3] = 0
+    lo[:row, :, 3] = 0
+    part["art"] = piece(up, "part:gamchha@gamchha")
+    i = doc["parts"].index(part)
+    doc["parts"].insert(i + 1, {**{k: v for k, v in part.items() if k not in ("id", "bone", "art")},
+                                "id": "gamchha2", "bone": "gamchha2", "art": piece(lo, "part:gamchha2@gamchha2")})
+
+
+split_gamchha(doc)
+# cloth on a spring: the gamchha lags the body's moves and swings back (heavy cotton: damped)
+doc["physics"] = [{"type": "spring", "bones": ["gamchha", "gamchha2"], "stiffness": 0.5, "damping": 0.4,
+                   "inertia": 1}]
 p.write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
 
 W, H, G = 1280, 720, 690
