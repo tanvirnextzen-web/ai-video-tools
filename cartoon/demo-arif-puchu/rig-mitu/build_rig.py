@@ -90,7 +90,7 @@ CFG = {
                    "under_r": 0, "under_add": [SLEEVE_R], "inner_ink": 398, "smooth": 2.0},
              "L": {"diff": True, "box": (204, 285, 329, 545), "sh": (253, 322), "wr": (298, 488), "tip": (304, 535), "hem": (241, 392),
                    "under_r": 0, "under_add": [SLEEVE_L], "inner_ink": 398, "smooth": 2.0}},
-    "elbow_y": 445, "wrist_y": 488, "fore_end": 482,
+    "elbow_y": 410, "wrist_y": 488, "fore_end": 482,
     "hands": {"folder": "02-hands", "variants": ["relaxed", "open", "point", "fist", "grip", "wave"], "mirror": None,
               "boxes": {"R": (0, 470, 75, 545), "L": (254, 470, 329, 545)},
               "caps": {"R": {"grip": "left"}, "L": {"grip": "right"}}, "scales": (0.165, 0.18)},

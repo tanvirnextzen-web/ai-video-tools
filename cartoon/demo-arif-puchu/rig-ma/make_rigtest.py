@@ -43,10 +43,10 @@ scene = {
         "actors.ma.parts.brows.variant": [[0, "rest"], [1.15, "raised"], [1.9, "rest"], [2.3, "sad"], [2.8, "angry"],
                                             [3.2, "rest"], [3.75, "raised"], [4.4, "rest"], [6.25, "raised"], [6.9, "rest"]],
         # her right arm (viewer's left): a small dip first, up with an overshoot, the forearm late; wave
-        "actors.ma.bones.armU_R.rotation": [[0, 0], [3.4, 0], [3.5, -3, E], [3.9, 30, OUT], [4.0, 28, E], [5.2, 26],
+        "actors.ma.bones.armU_R.rotation": [[0, 0], [3.4, 0], [3.5, -3, E], [3.9, 42, OUT], [4.0, 40, E], [5.2, 38],
                                               [5.6, 0, IO], [8, 0]],
-        "actors.ma.bones.armL_R.rotation": [[0, 0], [3.45, 0], [3.55, -4, E], [4.0, 140, OUT], [4.1, 132, E],
-                                              [4.3, 112, IO], [4.5, 136, IO], [4.7, 110, IO], [4.9, 134, IO], [5.15, 120, IO],
+        "actors.ma.bones.armL_R.rotation": [[0, 0], [3.45, 0], [3.55, -4, E], [4.0, 118, OUT], [4.1, 110, E],
+                                              [4.3, 92, IO], [4.5, 116, IO], [4.7, 92, IO], [4.9, 114, IO], [5.15, 104, IO],
                                               [5.65, 0, IO], [8, 0]],
         "actors.ma.parts.hand_R.variant": [[0, "relaxed"], [3.8, "open"], [5.45, "relaxed"]],
         # her left arm (viewer's right): point out to the side, then a glass, then a fist

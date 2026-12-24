@@ -37,7 +37,7 @@ from PIL import Image
 from scipy import ndimage
 
 import rigkit as rk
-from cutout import Cut, Svg, build_arm, build_hands, save_parts
+from cutout import Cut, Svg, build_arm, build_hands, inpaint, save_parts
 from register import register
 from slice import slice_folder
 
@@ -208,6 +208,24 @@ def build(cfg, D):
         j["el"] = ARM[s]["el"]
         JOINTS[s] = j
     arms_any = ARM["R"]["mask"] | ARM["L"]["mask"]
+    # armpit fill (cfg "armpit": px below the shoulder): the torso behind each arm's top, on the torso side
+    # of the seam (shoulder -> hem), painted from the torso round it; the sheet has the sleeve there
+    # and Gemini's body stops short, so a raised arm showed the background in the armpit
+    ARMPIT = None
+    if cfg.get("armpit"):
+        ARMPIT = np.zeros((H, W, 4), np.uint8)
+        dark = C.luma < 0.36
+        Yg, Xg = np.mgrid[0:H, 0:W]
+        for s in "RL":
+            j = JOINTS[s]
+            sh, hem = np.array(j["sh"], float), np.array(j["hem"], float)
+            e = hem - sh
+            nrm = np.array([e[1], -e[0]]) if s == "R" else np.array([-e[1], e[0]])
+            side = ((Xg - sh[0]) * nrm[0] + (Yg - sh[1]) * nrm[1]) > -1
+            rows = (Yg >= sh[1] - 4) & (Yg <= sh[1] + cfg["armpit"])
+            region = ARM[s]["mask"] & side & rows & ~headz
+            src = A & ~arms_any & ~headz & ~over & (Yg >= sh[1] - 4) & (Yg <= sh[1] + cfg["armpit"] + 8)
+            ARMPIT = np.maximum(ARMPIT, inpaint(S, A, dark, region, src, sigma=5))
 
     # hands: each side's relaxed piece registered on the sheet's hand; with mirror "auto", the other
     # side's pieces flipped are used instead when they match the sheet's hand better
@@ -304,7 +322,7 @@ def build(cfg, D):
         STATIC = ctx["STATIC"]
 
     # review PNGs
-    pieces = {"body": BODY, "static": STATIC, "head": HEAD}
+    pieces = {"body": BODY, "static": STATIC, "head": HEAD, **({"armpit": ARMPIT} if ARMPIT is not None else {})}
     for s in "RL":
         for k in ("gusset", "shoulder", "cover", "U", "L", "hand"):
             pieces[f"arm_{s}_{k}"] = ARM[s][k]
@@ -333,6 +351,8 @@ def build(cfg, D):
     for f in ctx["behind"]:
         f(g)
     g.part("bodyL1", "body", BODY)
+    if ARMPIT is not None:
+        g.part("armpit", "body", ARMPIT)
     g.part("static", "body", STATIC)
     for s in "LR":
         g.arm(s, ARM[s], HANDS[s])

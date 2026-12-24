@@ -20,7 +20,7 @@ Not used yet: `04-legs` (thighs, shins, shorts, sit_crossed: walk / sit later).
 
 ## Rig
 Bones: body (root at the feet, (154, 682)); head (pivot at the chin, (155, 258)); armU / armL /
-hand each side (shoulders (62, 322) / (246, 322), elbows at y 420, wrists (36, 472) / (272, 472)).
+hand each side (shoulders (62, 322) / (246, 322), elbows at y 402, wrists (36, 472) / (272, 472)).
 Switch parts: `mouth` (rest = sheet, closed, slight, open, wide, o, smile), `eyes` (open, half,
 closed), `brows` (rest, raised, angry, sad), `hand_R` / `hand_L` (relaxed, open, point, fist,
 grip, thumbsup), `elbow_R` / `elbow_L` (off, d004 … d144). Each arm (with its sleeve) is where
@@ -40,7 +40,15 @@ Rebuild (cartoon/.venv, PYTHONUTF8=1):
 - Rest pose against the sheet (2x, behaviours off): mean difference 1.7/255 (pixels over 40:
   0.15 %), head 2.1, arms 1.8 / 1.8.
 - Frames looked at: wave, point, thumbs-up, fist; every mouth, lid and brow at 6x.
-- Render: 50 ms/frame (7 workers). `tools/qa/video_qa.py`: PASS.
+- Render: 34–50 ms/frame (7 workers). `tools/qa/video_qa.py`: PASS.
+
+## Arm fix (2026-12-24)
+The elbow sat 65 % of the way from shoulder to wrist (forearm 52 px), so a wave folded the
+forearm back onto the upper arm and the arm read short. It is now at y 402 (53 %, forearm 70 px), the
+rest pose unchanged (rest diff 1.65). The wave lifts the upper arm 50° (was 30°) with the forearm bent
+92–118° (was 110–140°), so the hand rises above the shoulder.
+An armpit fill (`armpit`: 24, human_rig) paints the shirt just under each shoulder behind the arm
+(a raised arm showed a background notch there).
 
 ## Known limits (khunt)
 - The sheet's smile has dimple creases beside the mouth; they stay for every mouth (read as cheeks).

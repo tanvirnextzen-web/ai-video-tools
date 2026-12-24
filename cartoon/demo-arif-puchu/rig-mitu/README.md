@@ -22,7 +22,7 @@ Not used yet: `04-legs` (shins, dress hem, sit pieces: walk / sit later); `02-ha
 ## Rig
 Bones: body (root at the feet, (165, 702)); head (pivot at the chin, (165, 270)); braid_R /
 braid_L on the head (roots under the ears (86, 238) / (244, 238)); armU / armL / hand each side
-(shoulders (76, 322) / (253, 322), elbows at y 445, wrists (31, 488) / (298, 488)).
+(shoulders (76, 322) / (253, 322), elbows at y 410, wrists (31, 488) / (298, 488)).
 Switch parts: `mouth` (rest = sheet, closed, slight, open, wide, o, smile), `eyes` (open, half,
 closed), `brows` (rest, raised, angry, sad), `hand_R` / `hand_L` (relaxed, open, point, fist,
 grip, wave), `elbow_R` / `elbow_L` (off, d004 … d144). Joints as Karim.
@@ -58,12 +58,19 @@ Rebuild (cartoon/.venv, PYTHONUTF8=1):
   0.13 %), head 1.9, arms 2.3 / 2.3, braids 2.0.
 - Frames looked at: wave, point, fist, grip (arm edges at 3x); every mouth, lid and brow at 6x;
   braids with and without the springs.
-- Render: 38–42 ms/frame (7 workers). `tools/qa/video_qa.py`: PASS.
+- Render: 37–42 ms/frame (7 workers). `tools/qa/video_qa.py`: PASS.
+
+## Arm fix (2026-12-24)
+The elbow sat 74 % of the way from shoulder to wrist (forearm 43 px), so a wave folded the
+forearm back onto the upper arm and the arm read short. It is now at y 410 (53 %, forearm 78 px), the
+rest pose unchanged (rest diff 1.76). The wave lifts the upper arm 50° (was 30°) with the forearm bent
+92–118° (was 110–140°), so the hand rises above the shoulder.
 
 ## Known limits (khunt)
 - The sleeve under a braid is painted (soft, no folds) and its seam is a drawn line with sheet-px
   steps: seen only when the arm is raised or a braid swings off it.
 - Gemini's hands are narrower than hers: the wrist steps in a little at wave / point.
+- At 3x the puffed sleeve under each braid shows broken ink dashes (the painted sleeve's edge); not seen at 1x.
 - Angry brows bring Gemini's small creases; closed lids keep Gemini's lid crease.
 - The braids are one bone each (they swing, they do not bend); head tilt: keep within ±3°.
 - Legs are part of the static body (the sheet's feet are cut at the bottom edge); front view only.

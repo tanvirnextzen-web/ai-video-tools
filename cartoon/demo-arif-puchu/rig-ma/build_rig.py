@@ -38,7 +38,7 @@ CFG = {
     "arms": {"R": {"diff": True, "box": (0, 212, 110, 525), "sh": (62, 262), "wr": (27, 442), "tip": (22, 505), "hem": (76, 330)},
              "L": {"diff": True, "box": (215, 212, 314, 525), "add": [SLEEVE_L],
                    "sh": (266, 266), "wr": (283, 442), "tip": (290, 505), "hem": (241, 330)}},
-    "elbow_y": 380, "wrist_y": 442, "fore_end": 436,
+    "elbow_y": 357, "wrist_y": 442, "fore_end": 436, "armpit": 12,
     "hands": {"folder": "02-hands", "variants": ["relaxed", "open", "point", "fist", "plate", "glass"], "mirror": "L",
               "boxes": {"R": (0, 415, 75, 520), "L": (240, 415, 314, 520)},
               "caps": {"R": {"plate": "right", "glass": "right"}, "L": {"plate": "right", "glass": "right"}}},

@@ -37,7 +37,7 @@ import numpy as np
 from scipy import ndimage
 
 import rigkit as rk
-from cutout import Cut, Svg, save_parts, unit
+from cutout import Cut, Svg, inpaint as _inpaint, save_parts, unit
 from register import register
 from slice import slice_folder
 
@@ -46,22 +46,6 @@ def _band(H, W, y0, y1):
     m = np.zeros((H, W), bool)
     m[max(0, y0):min(H, y1)] = True
     return m
-
-
-def _inpaint(S, A, dark, region, source, sigma=6):
-    """A sheet-res RGBA canvas: `region` painted with the colours of the `source` pixels round it
-    (a normalised blur, the nearest source pixel where none is close); lines are not sources."""
-    H, W = S.shape[:2]
-    src = source & A & ~ndimage.binary_dilation(dark, iterations=2)
-    wgt = ndimage.gaussian_filter(src.astype(np.float32), sigma)
-    sm = np.stack([ndimage.gaussian_filter(S[..., k].astype(np.float32) * src, sigma) for k in range(3)], axis=2)
-    idx = ndimage.distance_transform_edt(~src, return_distances=False, return_indices=True)
-    near = S[..., :3][idx[0], idx[1]].astype(np.float32)
-    rgb = np.where(wgt[..., None] > 0.02, sm / np.maximum(wgt[..., None], 1e-6), near)
-    out = np.zeros((H, W, 4), np.uint8)
-    out[..., :3] = np.clip(rgb, 0, 255).round().astype(np.uint8)
-    out[..., 3] = region * 255
-    return out
 
 
 def build(cfg, D):

@@ -21,7 +21,7 @@ Not used yet: `04-legs` (thighs, shins, shorts, sit_crossed: for a walk / sit ri
 
 ## Rig
 Bones: body (root at the feet, (150, 694)); head (pivot at the chin, (150, 286));
-armU / armL / hand each side (shoulder (66, 340) / (233, 340), elbow at y 450 in the arm's
+armU / armL / hand each side (shoulder (66, 340) / (233, 340), elbow at y 422 in the arm's
 middle, wrist (30, 490) / (270, 490)).
 Switch parts: `mouth` (rest = sheet, closed, slight, open, wide, o, smile; visemes X rest,
 A closed, B slight, C open, D wide, E/F o, G smile, H open), `eyes` (open, half, closed: blink
@@ -53,13 +53,19 @@ Rebuild (cartoon/.venv, PYTHONUTF8=1):
   0.05 %), head 2.0, arms 2.6 / 2.4, neck 2.1.
 - Frames looked at: every 12th; wave, point and thumbs-up at 2.6x and 4.5x (elbow, shoulder);
   every mouth, lid and brow at 6x.
-- Render: 32–46 ms/frame (7 workers), SVG 2.7 MB.
+- Render: 32–46 ms/frame (7 workers; 32 after the arm fix), SVG 2.7 MB.
 - `tools/qa/video_qa.py rigtest.mp4`: PASS.
+
+## Arm fix (2026-12-24)
+The elbow sat 73 % of the way from shoulder to wrist (forearm 40 px), so a wave folded the
+forearm back onto the upper arm and the arm read short. It is now at y 422 (55 %, forearm 68 px), the
+rest pose unchanged (rest diff 1.71). The wave lifts the upper arm 50° (was 30°) with the forearm bent
+92–118° (was 110–140°), so the hand rises above the shoulder.
 
 ## Known limits (khunt)
 - At 4.5x a faint light line shows along a raised sleeve's hem (the gusset's edge) and the
   forearm's top edge is a little rough near the wrist; not seen at 1x–2.6x.
 - Head tilt: keep within ±3° (the neck under the jaw is the Gemini stub).
 - Legs are part of the static body (no walk); walking / sitting go to the side rig or L5 poses.
-- Arms raised past ~100° are not covered by the gussets. Elbow patches stop at 144°.
+- The upper arm raised past ~55° shows a seam where the sleeve's top meets the shoulder. Arms raised past ~100° are not covered by the gussets. Elbow patches stop at 144°.
 - Front view only.

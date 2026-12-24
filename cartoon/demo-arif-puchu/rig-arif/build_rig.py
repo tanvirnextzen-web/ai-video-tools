@@ -42,7 +42,7 @@ CFG = {
     "neck": (150, 286),
     "arms": {"R": {"region": [(-5, 296), *SEAM_R, (-5, H)], "sh": (66, 340), "wr": (30, 490), "tip": (27, 550), "hem": (74, 410)},
              "L": {"region": [(302, 296), *SEAM_L, (302, H)], "sh": (233, 340), "wr": (270, 490), "tip": (272, 550), "hem": (225, 410)}},
-    "elbow_y": 450, "wrist_y": 490, "fore_end": 484,
+    "elbow_y": 422, "wrist_y": 490, "fore_end": 484,
     "hands": {"folder": "02-hands", "variants": ["relaxed", "open", "point", "fist", "grip", "thumbsup"],
               "boxes": {"R": (0, 465, 80, 575), "L": (217, 465, 297, 575)},
               "caps": {"R": {"grip": "right", "thumbsup": "right"}, "L": {"grip": "right", "thumbsup": "left"}}},

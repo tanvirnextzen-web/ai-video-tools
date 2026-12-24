@@ -19,7 +19,7 @@ Not used yet: `04-legs` (saree still / steps, feet, sitting: walk / sit poses la
 
 ## Rig
 Bones: body (root at the feet, (157, 728)); head (pivot at the chin, (160, 198)); armU / armL /
-hand each side (shoulders (62, 262) / (266, 266), elbows at y 380, wrists (27, 442) / (283, 442)).
+hand each side (shoulders (62, 262) / (266, 266), elbows at y 357, wrists (27, 442) / (283, 442)).
 Switch parts: `mouth` (rest = sheet, closed, slight, open, wide, o, smile), `eyes` (open, half,
 closed), `brows` (rest, raised, angry, sad), `hand_R` / `hand_L` (relaxed, open, point, fist,
 plate, glass), `elbow_R` / `elbow_L` (off, d004 … d144).
@@ -41,12 +41,22 @@ Rebuild (cartoon/.venv, PYTHONUTF8=1):
 - Rest pose against the sheet (2x, behaviours off): mean difference 1.4/255 (pixels over 40:
   0.06 %), head 2.4, arms 1.9 / 1.6.
 - Frames looked at: every 12th; wave, point, glass; every mouth, lid and brow at 6x.
-- Render: 34 ms/frame (7 workers), `tools/qa/video_qa.py`: PASS.
+- Render: 34–36 ms/frame (7 workers), `tools/qa/video_qa.py`: PASS.
+
+## Arm fix (2026-12-24)
+The elbow sat 66 % of the way from shoulder to wrist (forearm 62 px), so a wave folded the
+forearm back onto the upper arm and the arm read short. It is now at y 357 (53 %, forearm 85 px), the
+rest pose unchanged (rest diff 1.42). The wave lifts the upper arm 40° (was 30°) with the forearm bent
+92–118° (was 110–140°), so the hand rises above the shoulder.
+An armpit fill (`armpit`: 12, human_rig) paints the blouse just under each shoulder behind the
+arm: Gemini's body stops short there and a raised arm showed the background (it was the light speck
+at the armpit seam).
 
 ## Known limits (khunt)
 - The Gemini hands are drawn a little differently from the sheet's (low NCC); with the sheet
   forearm's bangle a Gemini hand shows two bangles at the wrist (reads as bangles).
 - Mouth `o` keeps Gemini's small cheek creases.
-- A raised right arm shows a light speck at the armpit seam at 2x; head tilt: keep within ±3°.
+- Past ~42° the upper arm opens a small gap under the sleeve at the armpit (the gusset rides the
+  arm): keep a raise within 40°; head tilt: keep within ±3°.
 - The pallu does not move (no cloth sim on it yet); legs are part of the static body.
 - Front view only.

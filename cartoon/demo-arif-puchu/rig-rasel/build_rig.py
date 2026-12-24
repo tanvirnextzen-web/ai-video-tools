@@ -34,7 +34,7 @@ CFG = {
     "neck": (155, 258),
     "arms": {"R": {"diff": True, "box": (0, 270, 105, 545), "sh": (62, 322), "wr": (36, 472), "tip": (30, 528), "hem": (76, 372)},
              "L": {"diff": True, "box": (203, 270, 308, 545), "sh": (246, 322), "wr": (272, 472), "tip": (278, 528), "hem": (232, 372)}},
-    "elbow_y": 420, "wrist_y": 472, "fore_end": 466,
+    "elbow_y": 402, "wrist_y": 472, "fore_end": 466, "armpit": 24,
     "hands": {"folder": "02-hands", "variants": ["relaxed", "open", "point", "fist", "grip", "thumbsup"], "mirror": "L",
               "boxes": {"R": (0, 450, 80, 545), "L": (228, 450, 308, 545)},
               "caps": {"R": {"grip": "right", "thumbsup": "right"}, "L": {"grip": "right", "thumbsup": "right"}}},
