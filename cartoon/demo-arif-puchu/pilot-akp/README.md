@@ -1,20 +1,26 @@
-# Pilot: Arif, Puchu, Karim (17.5 s, 3 shots)
+# Pilot: Arif, Puchu, Karim (18.2 s, 3 shots)
 
-This is the fix plan's pilot (42 → 70+). This folder covers **step 1: staging, shadow, parallax and camera**.
+This is the fix plan's pilot (42 → 70+). This folder covers **step 1** (staging, shadow, parallax, camera) and **step 2** (voice, mouth, sound, subtitles).
 
 - The lines come from the approved script "টান দিলেই আসে!". Arif's line is from proof v4.
 - The props (magnet, spoons) are the approved storyboard's art, unchanged.
-- Nothing is locked or posted. No audio yet.
+- Voices: Tanvir's AI Studio takes in `voices/` (Puchu Zephyr, Karim Orus, Arif Puck). Karim's Orus is pending Tanvir's listen.
+- Nothing is locked or posted.
 
 ```
 cd cartoon/demo-arif-puchu/pilot-akp
+PYTHONUTF8=1 ../../.venv/Scripts/python.exe voice_pilot.py                  # voices/ -> voice-timeline.json
 PYTHONUTF8=1 ../../.venv/Scripts/python.exe make_pilot.py                   # -> pilot.scene.json
 npx tsx ../../packages/cli/src/bin.ts check pilot.scene.json
 PYTHONUTF8=1 ../../.venv/Scripts/python.exe test_pilot.py
 PYTHONUTF8=1 ../../.venv/Scripts/python.exe ../../tools/qa/staging_qa.py pilot.scene.json --work ../../../.scratch/pilot
 npx tsx ../../packages/cli/src/bin.ts video pilot.scene.json -o ../../../.scratch/pilot/pilot.mp4 --mute
 PYTHONUTF8=1 ../../.venv/Scripts/python.exe ../../tools/qa/video_qa.py ../../../.scratch/pilot/pilot.mp4 \
-    --size 1280x720 --fps 24 --duration 17.5 --cuts 5 9.6 --sheet ../../../.scratch/pilot/pilot-qa.jpg
+    --size 1280x720 --fps 24 --duration 18.2 --cuts 5 9.6 --sheet ../../../.scratch/pilot/pilot-qa.jpg
+PYTHONUTF8=1 ../../.venv/Scripts/python.exe mix_pilot.py                    # -> .scratch/pilot/pilot-final.mp4
+PYTHONUTF8=1 ../../.venv/Scripts/python.exe ../../tools/qa/video_qa.py ../../../.scratch/pilot/pilot-final.mp4 \
+    --size 1280x720 --fps 24 --duration 18.2 --cuts 5 9.6
+PYTHONUTF8=1 ../../.venv/Scripts/python.exe test_pilot.py                   # again: checks the finished file too
 ```
 
 ## Shots
@@ -23,7 +29,7 @@ PYTHONUTF8=1 ../../.venv/Scripts/python.exe ../../tools/qa/video_qa.py ../../../
 |---|---|---|---|
 | 0.0–5.0 | A: wide three-shot | Truck right 410 → 440, push 1.48 → 1.56 | Puchu taps the magnet: "টান দিলেই আসে!". A spoon flies off Karim's counter, over Arif, to the magnet. Karim: "আরে! আমার চামচ!" (hands up, then a point at the magnet). |
 | 5.0–9.6 | B: close-up on Puchu | Push 4.40 → 4.68, depth of field 2.6 px | "চিন্তা কইরো না। টান দিলেই আসে!", a paw tap. A second spoon lands and Puchu smiles. |
-| 9.6–17.5 | C: two-shot, Karim and Arif | Truck left 312 → 300, push 1.85 → 1.94, depth of field 1.4 px | Karim counts the spoons as they go: "একটা গেল..." "দুইটা গেল..." "তিনটা!". Arif catches the third: "পুচু, আমি ধরে রেখেছি।". It tugs him, then slips out of his fist. |
+| 9.6–18.2 | C: two-shot, Karim and Arif | Truck left 312 → 300, push 1.85 → 1.94, depth of field 1.4 px | Karim counts the spoons as they go: "একটা গেল..." "দুইটা গেল..." "তিনটা!". Arif catches the third: "পুচু, আমি ধরে রেখেছি।". It tugs him, then slips out of his fist. |
 
 ## What step 1 changed, compared with the all-cast proof
 
@@ -80,28 +86,58 @@ PYTHONUTF8=1 ../../.venv/Scripts/python.exe ../../tools/qa/video_qa.py ../../../
 - `video_qa.py`: PASS (cuts at 5 and 9.6).
 - Render time on this PC: 1464 ms/frame, 615 s for 420 frames, while the staging check also ran. Depth of field costs time.
 
-## Not done yet (steps 2–5)
+## Step 2: voice, mouth, sound, subtitles (2026-12-24)
 
-- **Step 2: voice.** The mouths now come from the text (`tools/layers/bn_visemes.py`) spread over each line's slot.
-  - Once the voices are in:
-    - the slots move to the audio;
-    - the cues are warped onto the speech;
-    - BGM and SFX are added (ding per spoon, from `assets-library/sfx`);
-    - the mix goes to −14 LUFS with peaks under −1 dBFS;
-    - one Bangla subtitle per line.
-  - Voices needed, one wav per line:
+- **Timing from the voices.** `voice_pilot.py` finds each wav's speech:
+  - 10 ms frames over −38 dBFS;
+  - gaps under 0.12 s bridged.
+  - Each line then takes its real length.
+  - "দুইটা গেল..." is 2.1 s spoken, so everything from 12.6 s on moves 0.9 s later. The pilot is now 18.2 s.
+- **Mouth sync.** Each line's sounds (`bn_visemes.py`) are warped onto the voice's own speech intervals:
+  - silences between words close the mouth;
+  - each cue holds for at least 2 frames;
+  - the cues follow the voice's loudness: a vowel said softly opens only slightly, and the mouth rests where the voice drops away.
+- **Faces.**
+  - Blinks stay on their own random clock, apart from speech.
+  - Arif's brows lift each time Karim counts a spoon gone (a listener reaction), and he frowns as he holds on.
+  - Listeners turn their heads to whoever is acting.
+- **Levels.** Every line is brought to −18 LUFS before the mix (its gain is stored in `voice-timeline.json`). The takes ranged from −12.3 to −22.9 LUFS.
+- **Sound** (`mix_pilot.py`):
+  - SFX timed from the scene:
+    - a whoosh as each spoon leaves the counter;
+    - a ding as it lands;
+    - a pop when Arif's fist closes;
+    - a slide whistle when the spoon slips.
+  - BGM: `bgm-happy-ukulele-loop`, ducked under the voices.
+  - Loudness: two-pass loudnorm. Result −14.1 LUFS, true peak −4.3 dBFS.
+- **Subtitles.** One per line, on screen for exactly its speech.
+  - They are an `.ass` file burned in by libass with complex (HarfBuzz) shaping.
+  - The engine's rasterizer (resvg) and PIL without raqm both broke the Bangla: vowel signs out of order, conjuncts unformed, letters lost.
 
-    | File | Voice | Line |
-    |---|---|---|
-    | `voices/puchu_1.wav` | Puchu (Zephyr) | টান দিলেই আসে! |
-    | `voices/karim_1.wav` | Karim (Orus) | আরে! আমার চামচ! |
-    | `voices/puchu_2.wav` | Puchu (Zephyr) | চিন্তা কইরো না। টান দিলেই আসে! |
-    | `voices/karim_2.wav` | Karim (Orus) | একটা গেল... |
-    | `voices/karim_3.wav` | Karim (Orus) | দুইটা গেল... |
-    | `voices/karim_4.wav` | Karim (Orus) | তিনটা! |
-    | `voices/arif_1.wav` | Arif (Puck) | পুচু, আমি ধরে রেখেছি। |
+### Waveform-only trims, pending Tanvir's listen
 
-  - Orus for Karim is new: it needs Tanvir's listen (the voice age gate) before it is used.
+| File | Wav | Kept | Why |
+|---|---|---|---|
+| `karim_2.wav` ("একটা গেল...") | 3.29 s | 0.02–0.94 s | After it: 2 s of silence and a breath-like tail. The take is quiet (−22.9 LUFS) and is not clearly four syllables: it may need a new take. |
+| `karim_4.wav` ("তিনটা!") | 2.19 s | 1.34–2.10 s | Before it: three short clicks and a murmur. The loud part is the word, by its shape. |
+
+Karim's pitch also varies a lot from take to take (median 112–235 Hz). I can measure the voice but I cannot hear it: the voice age gate is Tanvir's listen.
+
+## Checks, step 2 (2026-12-24, this PC)
+
+- `check`: 0 / 0 / 0 (0–18.17 s).
+- `test_pilot.py`: ALL PASS.
+  - Every line plays its own voice at its real length, with its cues.
+  - Lines never overlap.
+  - Longest gap between lines 1.91 s; longest gap between beats 1.55 s.
+  - 4 dings and 1 pop.
+  - The final file: −14.1 LUFS, true peak −4.3 dBFS, 7 subtitles in line order.
+- `video_qa.py` on `pilot-final.mp4`: PASS (audio on).
+- `staging_qa.py`: 437 frames, 0 problems.
+- Picture render: 1686 ms/frame, 437 frames in 737 s, on this PC.
+
+## Not done yet (steps 3–5)
+
 - **Step 3: weight.** The breathing is still 0.8 % in every rig.
 - **Step 4: joints.**
   - Ma above 40° is not done.

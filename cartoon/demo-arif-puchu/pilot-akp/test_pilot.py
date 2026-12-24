@@ -63,5 +63,35 @@ assert all(p["art"] == old[p["id"]]["art"] for p in s["props"])
 acts = [(a["action"], a.get("prop")) for a in script if a["actor"] == "arif" and a["action"] in ("grab", "release")]
 assert acts == [("grab", "spoon5"), ("release", "spoon5")], acts
 
+# 9. step 2: every line plays its own voice, at its real length, the mouth on that voice's cues;
+#    and the mix script times its SFX from the scene (a ding per spoon landing, a pop on the grab)
+vt_path = D / "voice-timeline.json"
+if vt_path.exists():
+    vt = {l["text"]: l for l in json.loads(vt_path.read_text(encoding="utf-8"))["lines"]}
+    for a in says:
+        v = vt[a["text"]]
+        assert v["speaker"] == a["actor"] and abs(v["dur"] - a["duration"]) < 1e-6 and a["cues"] == v["cues"], a["text"]
+        assert (D / v["file"]).exists()
+    overlaps = [(x["text"], y["text"]) for x, y in zip(says, says[1:]) if x["at"] + x["duration"] > y["at"] - 0.1]
+    assert not overlaps, overlaps
+    import sys as _s
+    _s.path.insert(0, str(D))
+    from mix_pilot import events
+    ev = events(s)
+    assert sum(e[0] == "ding.wav" for e in ev) == 4 and sum(e[0] == "pop.wav" for e in ev) == 1, ev
+
+# 10. the finished file (mix_pilot.py): sound at -14 LUFS (±1), true peak under -1 dBFS, one subtitle per line
+final = D.parents[2] / ".scratch/pilot/pilot-final.mp4"
+if final.exists():
+    import subprocess
+    e = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(final), "-vn", "-af", "ebur128=peak=true", "-f", "null", "-"],
+                       capture_output=True, text=True, errors="replace").stderr
+    lufs = float(re.findall(r"I:\s+(-?[\d.]+) LUFS", e)[-1]); peak = float(re.findall(r"Peak:\s+(-?[\d.]+) dBFS", e)[-1])
+    assert abs(lufs + 14) <= 1 and peak <= -1.0, (lufs, peak)
+    ass = (final.parent / "pilot.ass").read_text(encoding="utf-8")
+    subs = [l.split(",", 9)[9] for l in ass.splitlines() if l.startswith("Dialogue:")]
+    assert subs == [a["text"] for a in says], subs
+    print(f"final: {lufs} LUFS, peak {peak} dBFS, {len(subs)} subtitles")
+
 print(f"ALL PASS {s['duration']} s, shots {[(round(a, 2), round(b, 2)) for a, b in shots]}, lines {len(says)}, "
       f"max line gap {max(gaps):.2f} s, max beat gap {max(b - a for a, b in zip(beats, beats[1:])):.2f} s")

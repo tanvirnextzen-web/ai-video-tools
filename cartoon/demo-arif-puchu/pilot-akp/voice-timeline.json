@@ -1,0 +1,443 @@
+{
+ "lines": [
+  {
+   "lufs": -17.6,
+   "gain_db": -0.4,
+   "id": "puchu_1",
+   "speaker": "puchu",
+   "text": "টান দিলেই আসে!",
+   "file": "voices/puchu_1.wav",
+   "src_start": 0.0,
+   "src_end": 1.38,
+   "dur": 1.38,
+   "intervals": [
+    [
+     0.0,
+     1.38
+    ]
+   ],
+   "trimmed": false,
+   "cues": [
+    {
+     "start": 0.0,
+     "end": 0.083,
+     "value": "B"
+    },
+    {
+     "start": 0.083,
+     "end": 0.372,
+     "value": "D"
+    },
+    {
+     "start": 0.372,
+     "end": 0.61,
+     "value": "B"
+    },
+    {
+     "start": 0.61,
+     "end": 0.787,
+     "value": "C"
+    },
+    {
+     "start": 0.787,
+     "end": 1.203,
+     "value": "B"
+    },
+    {
+     "start": 1.203,
+     "end": 1.38,
+     "value": "C"
+    },
+    {
+     "start": 1.38,
+     "end": 1.5,
+     "value": "X"
+    }
+   ]
+  },
+  {
+   "lufs": -13.3,
+   "gain_db": -4.7,
+   "id": "karim_1",
+   "speaker": "karim",
+   "text": "আরে! আমার চামচ!",
+   "file": "voices/karim_1.wav",
+   "src_start": 0.0,
+   "src_end": 1.7,
+   "dur": 1.7,
+   "intervals": [
+    [
+     0.0,
+     0.25
+    ],
+    [
+     0.66,
+     1.7
+    ]
+   ],
+   "trimmed": false,
+   "cues": [
+    {
+     "start": 0.0,
+     "end": 0.207,
+     "value": "D"
+    },
+    {
+     "start": 0.207,
+     "end": 0.832,
+     "value": "X"
+    },
+    {
+     "start": 0.832,
+     "end": 0.986,
+     "value": "D"
+    },
+    {
+     "start": 0.986,
+     "end": 1.069,
+     "value": "A"
+    },
+    {
+     "start": 1.069,
+     "end": 1.308,
+     "value": "B"
+    },
+    {
+     "start": 1.308,
+     "end": 1.462,
+     "value": "D"
+    },
+    {
+     "start": 1.462,
+     "end": 1.545,
+     "value": "A"
+    },
+    {
+     "start": 1.545,
+     "end": 1.7,
+     "value": "X"
+    },
+    {
+     "start": 1.7,
+     "end": 1.82,
+     "value": "X"
+    }
+   ]
+  },
+  {
+   "lufs": -16.1,
+   "gain_db": -1.9,
+   "id": "puchu_2",
+   "speaker": "puchu",
+   "text": "চিন্তা কইরো না। টান দিলেই আসে!",
+   "file": "voices/puchu_2.wav",
+   "src_start": 0.0,
+   "src_end": 2.83,
+   "dur": 2.83,
+   "intervals": [
+    [
+     0.0,
+     1.21
+    ],
+    [
+     1.67,
+     2.83
+    ]
+   ],
+   "trimmed": false,
+   "cues": [
+    {
+     "start": 0.0,
+     "end": 0.45,
+     "value": "B"
+    },
+    {
+     "start": 0.45,
+     "end": 0.569,
+     "value": "E"
+    },
+    {
+     "start": 0.569,
+     "end": 0.768,
+     "value": "B"
+    },
+    {
+     "start": 0.768,
+     "end": 0.967,
+     "value": "E"
+    },
+    {
+     "start": 0.967,
+     "end": 1.115,
+     "value": "D"
+    },
+    {
+     "start": 1.115,
+     "end": 1.73,
+     "value": "X"
+    },
+    {
+     "start": 1.73,
+     "end": 2.188,
+     "value": "B"
+    },
+    {
+     "start": 2.188,
+     "end": 2.335,
+     "value": "C"
+    },
+    {
+     "start": 2.335,
+     "end": 2.83,
+     "value": "B"
+    },
+    {
+     "start": 2.83,
+     "end": 2.95,
+     "value": "X"
+    }
+   ]
+  },
+  {
+   "lufs": -22.9,
+   "gain_db": 4.9,
+   "id": "karim_2",
+   "speaker": "karim",
+   "text": "একটা গেল...",
+   "file": "voices/karim_2.wav",
+   "src_start": 0.02,
+   "src_end": 0.94,
+   "dur": 0.92,
+   "intervals": [
+    [
+     0.0,
+     0.12
+    ],
+    [
+     0.46,
+     0.92
+    ]
+   ],
+   "trimmed": true,
+   "cues": [
+    {
+     "start": 0.0,
+     "end": 0.489,
+     "value": "B"
+    },
+    {
+     "start": 0.489,
+     "end": 0.616,
+     "value": "E"
+    },
+    {
+     "start": 0.616,
+     "end": 0.765,
+     "value": "D"
+    },
+    {
+     "start": 0.765,
+     "end": 0.92,
+     "value": "B"
+    },
+    {
+     "start": 0.92,
+     "end": 1.04,
+     "value": "X"
+    }
+   ]
+  },
+  {
+   "lufs": -15.9,
+   "gain_db": -2.1,
+   "id": "karim_3",
+   "speaker": "karim",
+   "text": "দুইটা গেল...",
+   "file": "voices/karim_3.wav",
+   "src_start": 0.01,
+   "src_end": 2.1,
+   "dur": 2.09,
+   "intervals": [
+    [
+     0.0,
+     0.49
+    ],
+    [
+     0.69,
+     0.89
+    ],
+    [
+     1.09,
+     2.09
+    ]
+   ],
+   "trimmed": false,
+   "cues": [
+    {
+     "start": 0.0,
+     "end": 0.109,
+     "value": "B"
+    },
+    {
+     "start": 0.109,
+     "end": 0.419,
+     "value": "F"
+    },
+    {
+     "start": 0.419,
+     "end": 1.129,
+     "value": "X"
+    },
+    {
+     "start": 1.129,
+     "end": 1.237,
+     "value": "B"
+    },
+    {
+     "start": 1.237,
+     "end": 1.547,
+     "value": "D"
+    },
+    {
+     "start": 1.547,
+     "end": 1.656,
+     "value": "B"
+    },
+    {
+     "start": 1.656,
+     "end": 1.966,
+     "value": "C"
+    },
+    {
+     "start": 1.966,
+     "end": 2.09,
+     "value": "H"
+    },
+    {
+     "start": 2.09,
+     "end": 2.21,
+     "value": "X"
+    }
+   ]
+  },
+  {
+   "lufs": -12.3,
+   "gain_db": -5.7,
+   "id": "karim_4",
+   "speaker": "karim",
+   "text": "তিনটা!",
+   "file": "voices/karim_4.wav",
+   "src_start": 1.34,
+   "src_end": 2.1,
+   "dur": 0.76,
+   "intervals": [
+    [
+     0.0,
+     0.76
+    ]
+   ],
+   "trimmed": true,
+   "cues": [
+    {
+     "start": 0.0,
+     "end": 0.336,
+     "value": "B"
+    },
+    {
+     "start": 0.336,
+     "end": 0.563,
+     "value": "E"
+    },
+    {
+     "start": 0.563,
+     "end": 0.76,
+     "value": "B"
+    },
+    {
+     "start": 0.76,
+     "end": 0.88,
+     "value": "X"
+    }
+   ]
+  },
+  {
+   "lufs": -15.4,
+   "gain_db": -2.6,
+   "id": "arif_1",
+   "speaker": "arif",
+   "text": "পুচু, আমি ধরে রেখেছি।",
+   "file": "voices/arif_1.wav",
+   "src_start": 0.0,
+   "src_end": 1.39,
+   "dur": 1.39,
+   "intervals": [
+    [
+     0.0,
+     0.3
+    ],
+    [
+     0.55,
+     1.39
+    ]
+   ],
+   "trimmed": false,
+   "cues": [
+    {
+     "start": 0.0,
+     "end": 0.083,
+     "value": "A"
+    },
+    {
+     "start": 0.083,
+     "end": 0.254,
+     "value": "F"
+    },
+    {
+     "start": 0.254,
+     "end": 0.551,
+     "value": "X"
+    },
+    {
+     "start": 0.551,
+     "end": 0.646,
+     "value": "D"
+    },
+    {
+     "start": 0.646,
+     "end": 0.729,
+     "value": "A"
+    },
+    {
+     "start": 0.729,
+     "end": 0.914,
+     "value": "B"
+    },
+    {
+     "start": 0.914,
+     "end": 1.041,
+     "value": "C"
+    },
+    {
+     "start": 1.041,
+     "end": 1.169,
+     "value": "B"
+    },
+    {
+     "start": 1.169,
+     "end": 1.296,
+     "value": "C"
+    },
+    {
+     "start": 1.296,
+     "end": 1.39,
+     "value": "B"
+    },
+    {
+     "start": 1.39,
+     "end": 1.51,
+     "value": "X"
+    }
+   ]
+  }
+ ]
+}

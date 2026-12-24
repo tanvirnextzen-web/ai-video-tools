@@ -11,6 +11,10 @@ gives a pause.
 `cues(text, duration, intervals=None)` spreads the tokens over the line by weight. If `intervals`
 is given, they are warped onto those speech intervals, so silences in the audio stay closed. Every
 cue holds at least `hold` s (2 frames at 24 fps), and the line ends on X.
+
+With `energy` (the voice's loudness envelope, [(t, 0..1)] line-relative, 1 = the line's loudest), the
+mouth follows the voice: a vowel the voice says softly (under `soft`) opens only slightly (B), and
+under `quiet` the mouth rests (X).
 """
 
 VOWEL_SIGN = {"া": "D", "ি": "B", "ী": "B", "ু": "F", "ূ": "F", "ৃ": "B", "ে": "C", "ৈ": "C", "ো": "E", "ৌ": "E"}
@@ -74,7 +78,7 @@ def tokens(text):
     return [(v, w) for v, w in out if v != "_"]
 
 
-def cues(text, duration, intervals=None, hold=2 / 24, start=0.0):
+def cues(text, duration, intervals=None, hold=2 / 24, start=0.0, energy=None, soft=0.3, quiet=0.06):
     """Mouth cues [{start, end, value}] for `text` over `duration` s from `start` (line-relative),
     optionally warped onto speech `intervals` [(a, b)] (line-relative seconds)."""
     toks = tokens(text)
@@ -106,6 +110,20 @@ def cues(text, duration, intervals=None, hold=2 / 24, start=0.0):
         if a1 - b0 > 0.06:
             ev.append([b0, a1, "X"])
     ev.sort()
+    if energy:
+        ts = [t for t, _ in energy]
+        import bisect
+
+        def level(a, b):
+            i, j = bisect.bisect_left(ts, a), bisect.bisect_right(ts, b)
+            vals = [v for _, v in energy[i:j]] or [energy[min(i, len(energy) - 1)][1]]
+            return sum(vals) / len(vals)
+        for e in ev:
+            lv = level(e[0], e[1])
+            if lv < quiet:
+                e[2] = "X"
+            elif lv < soft and e[2] in "CDE":
+                e[2] = "B"
     # merge runs of one letter; fold cues shorter than `hold` into their neighbour
     merged = []
     for a, b, v in ev:

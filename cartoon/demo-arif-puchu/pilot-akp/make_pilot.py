@@ -24,7 +24,15 @@ sys.path.insert(0, str(D.parents[1] / "tools/layers"))
 from bn_visemes import cues as bn_cues  # noqa: E402
 from rigkit import add_elbow_tracks, add_joint_tracks  # noqa: E402
 
-W, H, FPS, DUR = 1280, 720, 24, 17.5
+W, H, FPS = 1280, 720, 24
+# The performance is keyed on a base clock; with the voices in (voice-timeline.json, voice_pilot.py)
+# the lines take their real lengths, and everything from SHIFT_AT on moves by SHIFT so the counting
+# line ("দুইটা গেল...", 2.1 s spoken) ends before "তিনটা!".
+VOICES = D / "voice-timeline.json"
+VT = {l["text"]: l for l in json.loads(VOICES.read_text(encoding="utf-8"))["lines"]} if VOICES.exists() else {}
+SHIFT_AT, SHIFT = 12.6, (0.9 if VT else 0.0)
+rt = lambda t: round(t + SHIFT, 4) if t >= SHIFT_AT else t
+DUR = rt(17.3 if VT else 17.5)
 E, OUT, IO, IN = "sineInOut", [0.33, 1, 0.68, 1], [0.65, 0, 0.35, 1], [0.5, 0, 0.75, 0]
 CUT_B, CUT_C = 5.0, 9.6
 
@@ -80,8 +88,8 @@ for i in range(1, 6):
 tracks, script = {}, []
 
 
-def T(ch, keys):
-    tracks[ch] = keys
+def T(ch, keys, retime=True):
+    tracks[ch] = [[rt(k[0])] + list(k[1:]) for k in keys] if retime else keys
 
 
 def flight(i, t0, path, off):
@@ -185,8 +193,8 @@ T("props.spoon5.x", [[0, x5], [13.0, x5], [13.22, 300, E], [GRAB_T, CATCH[0], IN
 T("props.spoon5.y", [[0, y5], [13.0, y5], [13.22, 452, OUT], [GRAB_T, CATCH[1], IN], [REL_T, REL_AT[1]], [16.6, 690, IN]])
 T("props.spoon5.rotation", [[0, R0], [12.8, R0], [12.87, R0 - 9, E], [12.94, R0 + 8, E], [13.0, R0, E], [GRAB_T, 150, E], [REL_T, 150],
                             [16.6, 400, IN]])
-script += [{"at": GRAB_T, "actor": "arif", "action": "grab", "prop": "spoon5", "anchor": "grip_R"},
-           {"at": REL_T, "actor": "arif", "action": "release", "prop": "spoon5"}]
+script += [{"at": rt(GRAB_T), "actor": "arif", "action": "grab", "prop": "spoon5", "anchor": "grip_R"},
+           {"at": rt(REL_T), "actor": "arif", "action": "release", "prop": "spoon5"}]
 
 # Arif's face and head: looks at whoever acts, follows the spoons
 T("actors.arif.bones.head.rotation", [[0, 0], [0.55, 0], [0.62, -0.6, E], [0.95, 3, OUT], [1.5, 3], [1.58, 3.5, E], [1.75, -2.5, OUT],
@@ -195,6 +203,8 @@ T("actors.arif.bones.head.rotation", [[0, 0], [0.55, 0], [0.62, -0.6, E], [0.95,
                                       [12.5, -2.5, E], [13.0, -2.5], [13.15, -4, OUT], [13.5, -1.5, E], [14.0, -1.5], [14.3, 1.5, E],
                                       [14.9, -1, E], [15.4, 1.8, E], [15.9, -1.2, E], [16.3, 3.5, OUT], [16.8, 2, E], [17.2, -2.5, E]])
 T("actors.arif.parts.brows.variant", [[0, "rest"], [1.55, "raised"], [2.9, "rest"], [4.1, "raised"], [4.6, "rest"],
+                                      # listening to Karim count: a lift on each spoon gone
+                                      [9.95, "raised"], [10.7, "rest"], [11.5, "raised"], [12.3, "rest"],
                                       [12.85, "raised"], [13.45, "angry"], [16.25, "raised"], [17.1, "rest"]])
 T("actors.arif.parts.mouth.variant", [[0, "rest"], [1.9, "o"], [2.4, "rest"], [4.2, "smile"], [4.9, "rest"],
                                       [13.3, "closed"], [13.95, "rest"], [16.3, "o"], [17.0, "rest"]])
@@ -262,22 +272,28 @@ for i in range(0, int(DUR * FPS) + 1, 3):
     tail1.append([round(t, 3), round(6 * amp * math.sin(2 * math.pi * t / 2.6), 2)])
     tail2.append([round(t, 3), round(16 * amp * math.sin(2 * math.pi * (t - 0.65) / 2.6), 2)])
 tail1[0][1] = tail2[0][1] = 0.0
-T("actors.puchu.bones.tail1.rotation", tail1)
-T("actors.puchu.bones.tail2.rotation", tail2)
+T("actors.puchu.bones.tail1.rotation", tail1, retime=False)
+T("actors.puchu.bones.tail2.rotation", tail2, retime=False)
 
 # ------------------------------------------------------------------ the lines
 for actor, text, at, dur in LINES:
-    script.append({"at": at, "actor": actor, "action": "say", "text": text, "duration": dur, "bubble": False,
-                   "cues": bn_cues(text, dur)})
+    v = VT.get(text)
+    if v:   # the voice's own length and mouth (cues warped onto its speech, following its loudness)
+        assert v["speaker"] == actor, (text, v["speaker"])
+        dur, cues = v["dur"], v["cues"]
+    else:
+        cues = bn_cues(text, dur)
+    script.append({"at": rt(at), "actor": actor, "action": "say", "text": text, "duration": dur, "bubble": False,
+                   "cues": cues})
 
 # ------------------------------------------------------------------ camera: three shots, each a slow move (no zoom on a line-up)
 H1 = CUT_B - 0.01
 H2 = CUT_C - 0.01
-T("camera.x", [[0, 410], [H1, 440, E], [CUT_B, 748], [H2, 752, E], [CUT_C, 312], [DUR, 300, E]])
-T("camera.y", [[0, 500], [H1, 496, E], [CUT_B, 624], [H2, 622, E], [CUT_C, 470], [DUR, 466, E]])
-T("camera.zoom", [[0, 1.48], [H1, 1.56, E], [CUT_B, 4.4], [H2, 4.68, E], [CUT_C, 1.85], [DUR, 1.94, E]])
+T("camera.x", [[0, 410], [H1, 440, E], [CUT_B, 748], [H2, 752, E], [CUT_C, 312], [DUR, 300, E]], retime=False)
+T("camera.y", [[0, 500], [H1, 496, E], [CUT_B, 624], [H2, 622, E], [CUT_C, 470], [DUR, 466, E]], retime=False)
+T("camera.zoom", [[0, 1.48], [H1, 1.56, E], [CUT_B, 4.4], [H2, 4.68, E], [CUT_C, 1.85], [DUR, 1.94, E]], retime=False)
 # depth of field: the set soft behind the close-up, a little in the two-shot
-T("camera.blur", [[0, 0], [H1, 0], [CUT_B, 2.6], [H2, 2.6], [CUT_C, 1.4], [DUR, 1.4]])
+T("camera.blur", [[0, 0], [H1, 0], [CUT_B, 2.6], [H2, 2.6], [CUT_C, 1.4], [DUR, 1.4]], retime=False)
 
 actors = [{"id": n, "character": n, "x": x, "y": g, "scale": SC[n], "z": z, "seed": 11 + 7 * i}
           for i, (n, (x, g, h, z)) in enumerate(CAST.items())]
