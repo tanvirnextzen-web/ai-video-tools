@@ -1,9 +1,10 @@
 # Puchu front cut-out rig (NOT locked, proof only)
 
 The locked front sheet (`assets-library/characters/puchu-front.png`, 367x590, a sitting cat)
-plus the Gemini layer candidates (`assets-library/candidates/puchu-layers/`). The pieces are
-cut with the shared tools (`tools/layers/cutout.py`, the Karim rig's methods generalised:
-soft cuts at 2x, `fringe`/`underlap`, drawn joint patches, Gemini face patches).
+plus the Gemini layer candidates (`assets-library/candidates/puchu-layers/`). Built by the
+shared quadruped builder `tools/layers/quad_rig.py` (this rig's code generalised, Bhulu uses it
+too) from the config in `build_rig.py`, with the shared tools (`tools/layers/cutout.py`: soft cuts
+at 2x, `fringe`/`underlap`, drawn joint patches, Gemini face patches).
 
 ## What comes from where
 | Piece | Source |
@@ -50,8 +51,11 @@ How the joints work:
   sheet-thick outline, no line inside), both directions, 4° buckets to ±40°.
 
 ## Files
-- `build_rig.py` slices the candidates (into `build/`), cuts and places every piece, writes
-  `parts/*.png` (for review) and `puchu-rig.svg`.
+- `build_rig.py`: the config; it slices the candidates (into `build/`), cuts and places every
+  piece, writes `parts/*.png` (for review) and `puchu-rig.svg`. (Moved onto `quad_rig.py` the
+  output was byte-identical; then the mouths and lids got `own_edge` 2, the patch's keyed rim
+  off, which took a dotted pink arc off under the mouths and lids, and the lids' clip grew to
+  42x37 so a closed lid covers the eye's green corners.)
 - `puchu-rig.toon.json` is `toon import puchu-rig.svg`; `make_rigtest.py` adds the controls and
   behaviours and writes `rigtest.scene.json` (8 s: rest, blink, ear twitches, meow talk with
   head tilts, paw lift + two waves, smile, head bob; the tail sways all through, its tip a
@@ -63,11 +67,11 @@ Rebuild (cartoon/.venv, PYTHONUTF8=1):
 ## Checks (2026-12-24)
 - `toon validate` rig and scene: PASS. `toon check` every frame: 0 errors, 0 warnings, 0 hints.
 - Rest pose against the sheet, both rendered at 2x over the same colour (behaviours off): mean
-  difference 1.9/255 (pixels over 40: 0.04 %), head 2.4; the difference image shows only
+  difference 1.86/255 (pixels over 40: 0.04 %), head 2.4; the difference image shows only
   resampled line edges, no seam.
 - Frames looked at (every 12th, and the ear twitches, the head tilts at −5° / +5°, the paw at
   its highest, the tail at its widest bends).
-- Render: 43–64 ms/frame (7 workers, 192 frames in 8–12 s, varies with load), SVG 2.5 MB.
+- Render: 43–64 ms/frame (7 workers, 192 frames in 8–12 s, varies with load; 48 on the rebuild), SVG 2.5 MB.
 - `tools/qa/video_qa.py rigtest.mp4`: PASS (1280x720, 24 fps, 8 s, still 0 %).
 
 ## Known limits (khunt)
