@@ -214,11 +214,14 @@ def svg_image_placed(arr, x, y, w, h):
 ELBOW_STEP = 4          # degrees between the elbow's drawn bend buckets
 
 
-def elbow_bucket(deg, step=ELBOW_STEP):
-    """The variant name of the elbow outline drawn for a forearm bent `deg` from rest:
-    "off" near rest (the sheet's own pixels), else "d<nnn>", the nearest multiple of `step`."""
+def elbow_bucket(deg, step=ELBOW_STEP, signed=False):
+    """The variant name of the joint outline drawn for a far piece bent `deg` from rest:
+    "off" near rest (the sheet's own pixels), else "d<nnn>", the nearest multiple of `step`
+    (signed: "p<nnn>" clockwise, "m<nnn>" anticlockwise, for joints that bend both ways)."""
     b = int(round(abs(deg) / step)) * step
-    return "off" if b == 0 else f"d{b:03d}"
+    if b == 0:
+        return "off"
+    return (("p" if deg > 0 else "m") if signed else "d") + f"{b:03d}"
 
 
 def sample_tracks(scene_path, names):
@@ -231,26 +234,32 @@ def sample_tracks(scene_path, names):
     return json.loads(r.stdout)
 
 
-def bend_track(values, fps=24, step=ELBOW_STEP):
-    """A variant track for an elbow-outline switch from a forearm's per-frame angles."""
+def bend_track(values, fps=24, step=ELBOW_STEP, signed=False):
+    """A variant track for a joint-outline switch from the far piece's per-frame angles."""
     out, cur = [], None
     for i, v in enumerate(values):
-        name = elbow_bucket(v, step)
+        name = elbow_bucket(v, step, signed)
         if name != cur:
             out.append([round(i / fps, 4), name])
             cur = name
     return out
 
 
-def add_elbow_tracks(scene_path, actor, sides="RL", fps=24):
-    """Sample the actor's forearm rotations in a written scene and add its elbow switch tracks."""
+def add_joint_tracks(scene_path, actor, joints, fps=24, step=ELBOW_STEP):
+    """Sample the far bones' rotations in a written scene and add the joints' switch tracks.
+    joints: {switch name: (far bone name, signed)}."""
     scene_path = pathlib.Path(scene_path)
     scene = json.loads(scene_path.read_text(encoding="utf-8"))
-    names = [f"actors.{actor}.bones.armL_{s}.rotation" for s in sides
-             if f"actors.{actor}.bones.armL_{s}.rotation" in scene["tracks"]]
+    keys = {sw: f"actors.{actor}.bones.{bone}.rotation" for sw, (bone, _) in joints.items()}
+    names = [k for k in keys.values() if k in scene["tracks"]]
     vals = sample_tracks(scene_path, names) if names else {}
-    for s in sides:
-        key = f"actors.{actor}.bones.armL_{s}.rotation"
-        scene["tracks"][f"actors.{actor}.parts.elbow_{s}.variant"] = bend_track(vals[key], fps) if key in vals else [[0, "off"]]
+    for sw, (bone, signed) in joints.items():
+        k = keys[sw]
+        scene["tracks"][f"actors.{actor}.parts.{sw}.variant"] = bend_track(vals[k], fps, step, signed) if k in vals else [[0, "off"]]
     scene_path.write_text(json.dumps(scene, ensure_ascii=False), encoding="utf-8")
     return scene
+
+
+def add_elbow_tracks(scene_path, actor, sides="RL", fps=24):
+    """Sample the actor's forearm rotations in a written scene and add its elbow switch tracks."""
+    return add_joint_tracks(scene_path, actor, {f"elbow_{s}": (f"armL_{s}", False) for s in sides}, fps)

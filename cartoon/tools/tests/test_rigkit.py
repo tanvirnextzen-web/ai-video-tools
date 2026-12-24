@@ -20,3 +20,11 @@ def test_bend_track_keys_only_changes():
     tr = rk.bend_track(vals, fps=24, step=8)
     assert [v for _, v in tr] == ["off", "d008", "d032", "off"]
     assert tr[0][0] == 0 and tr[1][0] == round(2 / 24, 4)
+
+
+def test_signed_buckets_for_joints_that_bend_both_ways():
+    assert rk.elbow_bucket(8, step=4, signed=True) == "p008"
+    assert rk.elbow_bucket(-8, step=4, signed=True) == "m008"
+    assert rk.elbow_bucket(1, step=4, signed=True) == "off"
+    tr = rk.bend_track([0, 9, -9, 0], fps=24, step=4, signed=True)
+    assert [v for _, v in tr] == ["off", "p008", "m008", "off"]
