@@ -15,12 +15,18 @@ CFG (sheet px):
       diff     True: the arm is where the sheet differs from the Gemini body (diff_t, default 90)
                inside box (x0, y0, x1, y1), plus any `add` polygons
       sh, wr, tip, hem                    shoulder pivot, wrist, hand tip, the inner seam's hem end
+      under_r, under_add, smooth, inner_ink   optional: see _arm_mask, _arm_src
   elbow_y, wrist_y, fore_end              rows (or per side in the arm's dict)
   hands: {folder, variants, boxes {R, L}, caps {R, L}, mirror "L"|"R"|"auto"|None, scales}
                                           (mirror "L": the left hand is the right row mirrored, when
                                           Gemini drew both rows as the same hand)
   face: {folder, mouth {ref, box, scales, ell (cx, cy, rx, ry), variants},
          eyes {box, scales, centres, r (rx, ry)}, brows {box, scales, centres, r, variants} | None}
+                                          (any of the three: reg {scale, x, y} instead of registering, when
+                                          the Gemini piece is drawn too unlike the sheet to find: measured)
+  overlay(C) -> mask                      optional: sheet pixels lying over the arms that belong to other
+                                          pieces (braids): kept out of the arms' diff, the arm under them
+                                          painted with its own colours and outline, holed in the static body
   extra(ctx) -> None                      optional: more pieces (ctx has C, S, A, parts, svg hooks)
 """
 import json
@@ -34,7 +40,8 @@ from register import register
 from slice import slice_folder
 
 
-def _arm_mask(C, cfg_arm, body1, headz):
+def _arm_mask(C, cfg_arm, body1, headz, over):
+    """(the arm's mask, the part of it under `over`)."""
     A = C.a
     if cfg_arm.get("region"):
         m = A & rk.poly_mask(C.S.shape, cfg_arm["region"]) & ~headz
@@ -45,15 +52,90 @@ def _arm_mask(C, cfg_arm, body1, headz):
         x0, y0, x1, y1 = cfg_arm["box"]
         box = np.zeros(A.shape, bool)
         box[y0:y1, x0:x1] = True
-        m = (diff > cfg_arm.get("diff_t", 90)) & A & box & ~headz
+        m = (diff > cfg_arm.get("diff_t", 90)) & A & box & ~headz & ~over
         m = ndimage.binary_opening(m, iterations=1)
         m = rk.largest(m)
         for poly in cfg_arm.get("add", []):
             m |= A & rk.poly_mask(C.S.shape, poly) & ~headz
         m = ndimage.binary_fill_holes(ndimage.binary_closing(m, iterations=2)) & A & box
         # the arm's outline pixels next to it that the body does not have
-        m |= ndimage.binary_dilation(m, iterations=2) & A & box & (diff > 40) & ~headz
-    return rk.largest(m)
+        m |= ndimage.binary_dilation(m, iterations=2) & A & box & (diff > 40) & ~headz & ~over
+    m = rk.largest(m)
+    # the overlay where the arm runs on under it: its concavities across the overlay closed
+    # (under_r 0: only the `under_add` polygons, where the overlay hides the arm's whole edge)
+    r = cfg_arm.get("under_r", 30)
+    under = np.zeros(m.shape, bool)
+    if r:
+        pad = np.pad(m, r + 2)
+        under = ndimage.binary_closing(pad, structure=_disk(r))[r + 2:-r - 2, r + 2:-r - 2] & over & ~m
+    for poly in cfg_arm.get("under_add", []):
+        under |= over & rk.poly_mask(C.S.shape, poly)
+    m = m | under
+    # smooth: the diff's edge against the body steps pixel by pixel (sigma, sheet px)
+    sg = cfg_arm.get("smooth", 0)
+    if sg:
+        m = rk.largest((ndimage.gaussian_filter(m.astype(np.float32), sg) > 0.5) & A & ~headz)
+        under &= m
+    return m, under
+
+
+def _trim_inner(S, am, y0, y1, side):
+    """Rows y0..y1: the arm cut 2 px past its last skin pixel on the body's side (the diff's edge
+    there wanders through the dress's outline and the keyed gap)."""
+    a = S[..., :3].astype(int)
+    skin = rk.skin_like(S) & (a[..., 1] - a[..., 2] < 70) & am      # not the yellow dress
+    am = am.copy()
+    for y in range(y0, y1):
+        xs = np.nonzero(skin[y])[0]
+        if len(xs) < 4:
+            continue
+        if side == "R":
+            am[y, xs.max() + 3:] = False
+        else:
+            am[y, :max(0, xs.min() - 2)] = False
+    return am
+
+
+def _disk(r):
+    y, x = np.mgrid[-r:r + 1, -r:r + 1]
+    return x * x + y * y <= r * r
+
+
+def _arm_src(C, am, under, over, inner_ink=None, side="R", wrist_y=None):
+    """The sheet at RES with the arm under an overlay painted from its own pixels round it, and the
+    arm's outline drawn along the painted part's edge; the rest of the overlay painted from what is
+    round it (no braid in the armpit's gusset). inner_ink (a row): from it to the wrist, the arm's
+    inner edge (the body's side) inked 2 px wide and opaque (where the arm's outline and the dress's
+    are one line on the sheet the cut left half of it, and the keyed gap's light fringe)."""
+    if not over.any() and inner_ink is None:
+        return None
+    S = C.S.copy()
+    if inner_ink is not None:
+        band = am & ndimage.binary_dilation(~am, iterations=2)
+        band[:inner_ink] = False
+        if wrist_y is not None:
+            band[wrist_y:] = False
+        ys, xs = np.nonzero(am)
+        mid = np.zeros(am.shape[0])
+        for y in np.unique(ys):
+            r = xs[ys == y]
+            mid[y] = (r.min() + r.max()) / 2
+        X = np.arange(am.shape[1])[None, :]
+        band &= (X > mid[:, None]) if side == "R" else (X < mid[:, None])
+        S[band] = rk.INK
+        S[..., 3] = np.where(band, 255, S[..., 3])
+        fringe = ndimage.binary_dilation(band, iterations=3) & ~am      # the keyed edge's light halo: ink
+        S[fringe, :3] = rk.INK[:3]
+    rest = over & ~under
+    ip = C.inpaint(rest, C.a & ~over & ~am)
+    S[rest] = ip[rest]
+    if under.any():
+        ip = C.inpaint(under, am & ~under)
+        S[under] = ip[under]
+    edge = under & ndimage.binary_dilation(~am, iterations=2)
+    S[edge] = rk.INK
+    S[..., 3] = np.where(under, 255, S[..., 3])
+    return rk.resize(S, (C.W * C.RES, C.H * C.RES))
 
 
 def _hand_pieces(part, folder, side, variants, mirror):
@@ -63,6 +145,12 @@ def _hand_pieces(part, folder, side, variants, mirror):
     other = "L" if side == "R" else "R"
     flip = {v: np.ascontiguousarray(part(folder, f"hand_{other}_{v}")[:, ::-1]) for v in variants}
     return own, flip
+
+
+def _reg(S, piece, f):
+    if f.get("reg"):
+        return {**f["reg"], "score": None}
+    return register(S, piece, f["box"], f.get("scales", (0.15, 0.5)))
 
 
 def _centred(C, piece, ref_piece, reg):
@@ -95,13 +183,17 @@ def build(cfg, D):
 
     # arms
     ARM, HANDS, JOINTS = {}, {}, {}
+    over = cfg["overlay"](C) if cfg.get("overlay") else np.zeros(A.shape, bool)
     for s in "RL":
         ca = cfg["arms"][s]
-        am = _arm_mask(C, ca, body1, headz)
+        am, under = _arm_mask(C, ca, body1, headz, over)
+        if ca.get("inner_ink") is not None:
+            am = _trim_inner(S, am, ca["inner_ink"], ca.get("wrist_y", cfg.get("wrist_y")), s)
         j = {k: tuple(ca[k]) for k in ("sh", "wr", "tip", "hem")}
-        torso_side = A & ~am & ~headz
+        torso_side = A & ~am & ~headz & ~over
         ARM[s] = build_arm(C, am, j["sh"], ca.get("elbow_y", cfg.get("elbow_y")), j["wr"], j["hem"], s, BODY,
-                           torso_side=torso_side, fore_end=ca.get("fore_end", cfg.get("fore_end")),
+                           src=_arm_src(C, am, under, over, ca.get("inner_ink"), s,
+                                        ca.get("wrist_y", cfg.get("wrist_y"))), torso_side=torso_side, fore_end=ca.get("fore_end", cfg.get("fore_end")),
                            wrist_y=ca.get("wrist_y", cfg.get("wrist_y")),
                            sh_r=ca.get("sh_r", 14), sh_cover=ca.get("sh_cover", 20), gusset_drop=ca.get("gusset_drop", 22))
         j["el"] = ARM[s]["el"]
@@ -134,7 +226,12 @@ def build(cfg, D):
                                cap=caps, scales=ch.get("scales", (0.12, 0.35)))
 
     # static body: the sheet with holes where the moving pieces are
-    holes = head_inner | arms_any | (ndimage.binary_dilation(arms_any, iterations=4) & ~A)
+    holes = head_inner | arms_any | over | (ndimage.binary_dilation(arms_any | over, iterations=4) & ~A)
+    if cfg.get("static_min"):        # the keyed fringe's islands left beside the arms' cut
+        keep = (S[..., 3] > 0) & ~holes
+        lab, n = ndimage.label(keep)
+        sz = ndimage.sum(keep, lab, range(1, n + 1))
+        holes |= keep & np.isin(lab, 1 + np.nonzero(sz < cfg["static_min"])[0])
     STATIC = S.copy()
     STATIC[..., 3] = (S[..., 3] * ~holes).astype(np.uint8)
 
@@ -150,7 +247,7 @@ def build(cfg, D):
     if fm.get("top"):
         clip_m = clip_m * np.clip((C.Y2 - fm["top"]) / 2.0, 0, 1)
     ref = part(cf["folder"], f"mouth_{fm['ref']}")
-    rm = register(S, ref, fm["box"], fm.get("scales", (0.15, 0.5)))
+    rm = _reg(S, ref, fm)
     lip_y = rm["y"] + rk.first_dark_row(ref) * rm["scale"]
     mid_x = rm["x"] + ref.shape[1] * rm["scale"] / 2
     # under every mouth but the sheet's own: the sheet's mouth painted out with the skin round it, so
@@ -168,7 +265,7 @@ def build(cfg, D):
         MOUTHS[name] = C.over(patch, BASE)
     fe = cf["eyes"]
     eo = part(cf["folder"], "eyes_open")
-    re_ = register(S, eo, fe["box"], fe.get("scales", (0.15, 0.5)))
+    re_ = _reg(S, eo, fe)
     ex_r, ey_r = fe["r"]
     lids = np.clip(sum(rk.ellipse_mask(R2, ex * RES, ey * RES, ex_r * RES, ey_r * RES, feather=2 * RES)
                        for ex, ey in fe["centres"]), 0, 1) * head2_in
@@ -177,15 +274,20 @@ def build(cfg, D):
     fb = cf.get("brows")
     if fb:
         bn = part(cf["folder"], "brows_neutral")
-        rb = register(S, bn, fb["box"], fb.get("scales", (0.15, 0.5)))
+        rb = _reg(S, bn, fb)
         bx_r, by_r = fb["r"]
         clip_b = np.clip(sum(rk.ellipse_mask(R2, bx * RES, by * RES, bx_r * RES, by_r * RES, feather=2 * RES)
                              for bx, by in fb["centres"]), 0, 1) * head2_in
+        if fb.get("no_hair"):        # the hair's mass (bangs) stays the sheet's: brows go under it
+            lum = C.luma if C.luma.max() <= 1 else C.luma / 255
+            hair = rk.largest(head_a & (lum < 0.3))
+            clip_b = clip_b * ndimage.gaussian_filter((~C.up_hard(ndimage.binary_dilation(hair, iterations=2))).astype(np.float32), RES)
         for name in fb.get("variants", ["raised", "angry", "sad"]):
-            BROWS[name] = C.face_patch(_centred(C, part(cf["folder"], f"brows_{name}"), bn, rb), clip_b)
+            BROWS[name] = C.face_patch(_centred(C, part(cf["folder"], f"brows_{name}"), bn, rb), clip_b,
+                                       own_edge=fb.get("own_edge"))
 
     ctx = {"C": C, "S": S, "A": A, "W": W, "H": H, "RES": RES, "part": part, "BODY": BODY, "body1": body1,
-           "headz": headz, "head_a": head_a, "ARM": ARM, "JOINTS": JOINTS, "STATIC": STATIC,
+           "headz": headz, "head_a": head_a, "over": over, "ARM": ARM, "JOINTS": JOINTS, "STATIC": STATIC,
            "behind": [], "front": [], "head_front": [], "bones": [], "pieces": {}}
     if cfg.get("extra"):
         cfg["extra"](ctx)
