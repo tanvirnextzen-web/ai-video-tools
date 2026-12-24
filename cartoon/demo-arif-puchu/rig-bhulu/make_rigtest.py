@@ -20,7 +20,7 @@ doc["controls"] = {"mouth": {"type": "viseme", "part": "mouth",
                                      "E": "slight", "F": "closed", "G": "smile", "H": "tongue"}}}
 doc["behaviors"] = [
     {"type": "blink", "id": "blink", "part": "eyes", "open": "open", "closed": "closed", "interval": [1.8, 2.8], "duration": 0.14},
-    {"type": "breathe", "id": "breathe", "bone": "body", "amount": 0.008, "period": 2.6},
+    {"type": "breathe", "id": "breathe", "bone": "body", "amount": 0.02, "period": 2.6},
     {"type": "sway", "id": "sway", "bone": "body", "angle": 0.4, "period": 4.4},
 ]
 # the floppy ears: a spring each, hung from the head (they lag its moves and swing back; no gravity:

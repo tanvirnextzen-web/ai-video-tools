@@ -176,7 +176,7 @@ u_rel, l_rel = armU[-1][1], armL[-1][1]
 REL_AT = palm_r(u_rel, l_rel, TUG[-1][3])
 # let go: the arm flies after the spoon then swings back; the body overshoots back and settles
 armU += [[16.32, u_rel - 14, OUT], [16.62, 8, E], [16.95, -3, E], [17.25, 0, E]]
-armL += [[16.32, l_rel + 18, OUT], [16.62, 16, E], [16.95, 4, E], [17.25, 0, E]]
+armL += [[16.32, l_rel + 18, OUT], [16.62, 16, E], [16.95, -5, E], [17.25, 0, E]]   # past rest, back
 body += [[16.3, 4.2, OUT], [16.55, -2.2, E], [16.85, 0.8, E], [17.15, 0, E]]
 T("actors.arif.bones.armU_R.rotation", armU)
 T("actors.arif.bones.armL_R.rotation", armL)
@@ -184,7 +184,7 @@ T("actors.arif.bones.body.rotation", body)
 # the other arm swings out for balance while he is pulled
 T("actors.arif.bones.armU_L.rotation", [[0, 0], [13.45, 0], [13.6, 3, E], [13.95, -14, OUT], [15.0, -10, E], [15.9, -16, E],
                                         [16.3, -6, E], [16.6, -12, E], [17.0, 0, E]])
-T("actors.arif.bones.armL_L.rotation", [[0, 0], [13.5, 0], [14.0, -18, OUT], [15.9, -22, E], [16.4, -8, E], [17.0, 0, E]])
+T("actors.arif.bones.armL_L.rotation", [[0, 0], [13.5, 0], [13.58, 3, E], [14.0, -18, OUT], [15.9, -22, E], [16.4, -8, E], [17.0, 3, E], [17.2, 0, E]])
 T("actors.arif.parts.hand_L.variant", [[0, "relaxed"], [13.9, "open"], [16.9, "relaxed"]])
 T("actors.arif.parts.hand_R.variant", [[0, "relaxed"], [13.05, "open"], [16.7, "relaxed"]])
 # spoon 5: off the counter into his hand, then (let go) on to the magnet out of the shot
@@ -222,16 +222,16 @@ T("actors.karim.bones.armU_R.rotation", [[0, 0], [2.42, 0], [2.5, -7, E], [2.72,
 T("actors.karim.bones.armL_R.rotation", [[0, 0], [2.45, 0], [2.53, -10, E], [2.78, 122, OUT], [2.9, 116, E], [3.55, 112], [3.72, 96, E], [3.95, 0, E],
                                          [12.68, 0], [12.76, -10, E], [13.0, 124, OUT], [13.15, 118, E], [13.8, 112], [13.97, 96, E], [14.25, 0, E],
                                          [16.3, 0], [16.36, -9, E], [16.56, 120, OUT], [16.7, 114, E], [17.1, 110]])
-T("actors.karim.bones.armU_L.rotation", [[0, 0], [2.55, 0], [2.63, 7, E], [2.85, -30, OUT], [2.98, -27, E], [3.5, -26],
-                                         [3.66, -24, E], [3.88, -58, OUT], [3.98, -55, E], [4.5, -54], [4.62, -58, E], [4.95, 0, E],
+T("actors.karim.bones.armU_L.rotation", [[0, 0], [2.55, 0], [2.63, 7, E], [2.85, -30, OUT], [2.98, -27, E], [3.58, -26],
+                                         [3.66, -21, E], [3.88, -58, OUT], [3.98, -55, E], [4.5, -54], [4.62, -58, E], [4.95, 0, E],
                                          [9.95, 0], [10.0, 5, E], [10.2, -28, OUT], [10.3, -26, E], [11.25, -25], [11.4, -22, E],
-                                         [11.55, -30, OUT], [12.5, -28], [12.7, 0, E],
+                                         [11.55, -30, OUT], [12.5, -28], [12.7, 2, E],
                                          [12.79, 0], [12.87, 7, E], [13.08, -32, OUT], [13.22, -29, E], [13.9, -27], [14.3, 0, E],
                                          [16.33, 0], [16.4, 6, E], [16.6, -30, OUT], [16.73, -27, E], [17.1, -25]])
 T("actors.karim.bones.armL_L.rotation", [[0, 0], [2.58, 0], [2.66, 10, E], [2.92, -122, OUT], [3.05, -116, E], [3.5, -112],
                                          [3.68, -34, E], [3.88, -14, OUT], [3.98, -17, E], [4.5, -18], [4.95, 0, E],
                                          [9.97, 0], [10.03, 8, E], [10.24, -112, OUT], [10.34, -106, E], [11.25, -104], [11.4, -96, E],
-                                         [11.58, -112, OUT], [12.5, -106], [12.7, 0, E],
+                                         [11.58, -112, OUT], [12.5, -106], [12.7, 4, E],
                                          [12.81, 0], [12.89, 10, E], [13.12, -124, OUT], [13.26, -118, E], [13.9, -112], [14.3, 0, E],
                                          [16.35, 0], [16.42, 9, E], [16.63, -120, OUT], [16.76, -114, E], [17.1, -110]])
 T("actors.karim.parts.hand_R.variant", [[0, "relaxed"], [2.7, "open"], [3.9, "relaxed"], [12.93, "open"], [14.2, "relaxed"],
@@ -274,6 +274,49 @@ for i in range(0, int(DUR * FPS) + 1, 3):
 tail1[0][1] = tail2[0][1] = 0.0
 T("actors.puchu.bones.tail1.rotation", tail1, retime=False)
 T("actors.puchu.bones.tail2.rotation", tail2, retime=False)
+
+# ------------------------------------------------------------------ weight (step 3)
+# Every action goes through the body, not just the arm: the body squash (along the body bone, from
+# the feet: shoulders, head and arms ride on it, so the breath and the hip move as one) is keyed per
+# beat as a wind-up 2-3 frames before the move, an overshoot as it goes, a settle.
+WINDUP = 0.1   # 2.4 frames
+
+
+def weight(beats):
+    """beats: (t, wind, go) = the move starts at t; the body squashes to `wind` over the WINDUP before
+    it, reaches `go` 0.2 s after, passes back a third the other way and settles."""
+    keys = [[0, 0]]
+    for t, wind, go in beats:
+        keys += [[round(t - WINDUP, 3), 0], [t, wind, E], [round(t + 0.2, 3), go, OUT],
+                 [round(t + 0.38, 3), round(-go / 3, 4), E], [round(t + 0.56, 3), 0, E]]
+    return keys
+
+
+def settle(keys, at, over, after=0.15):
+    """The key at `at` (an arm coming back to rest) overshoots to `over`, then settles at rest."""
+    i = next(i for i, k in enumerate(keys) if k[0] == at)
+    keys[i:i + 1] = [[at, over, E], [round(at + after, 3), keys[i][1], E]]
+    return keys
+
+
+# Karim: a crouch before each burst (arms up, pointing, counting), a stretch as it goes
+T("actors.karim.bones.body.squash", weight([(2.5, -0.03, 0.025), (3.66, -0.012, 0.012), (10.0, -0.02, 0.018),
+                                            (11.4, -0.012, 0.012), (12.74, -0.03, 0.025), (16.34, -0.03, 0.025)]))
+# and leans with them: back from the shock, then towards the magnet he points at
+T("actors.karim.bones.body.rotation", [[0, 0], [2.4, 0], [2.5, 0.4, E], [2.75, -1.3, OUT], [3.55, -1.1], [3.75, 1.4, OUT], [4.6, 1.2],
+                                       [5.0, 0, E], [9.9, 0], [10.0, -0.3, E], [10.22, 1.2, OUT], [12.5, 1.0], [12.64, 0.4, E],
+                                       [12.97, -1.4, OUT], [13.9, -1.1], [14.3, 0.3, E], [14.45, 0, E],
+                                       [16.24, 0], [16.34, 0.4, E], [16.56, -1.3, OUT], [17.1, -1.1]])
+# Karim's arms coming down overshoot rest and settle (they used to stop dead)
+for ch, pts in {"armU_R": [(3.95, -2), (14.25, -2)], "armL_R": [(3.95, -6), (14.25, -6)],
+                "armU_L": [(4.95, 3), (14.3, 3)], "armL_L": [(4.95, 2), (14.3, 6)]}.items():
+    keys = tracks[f"actors.karim.bones.{ch}.rotation"]
+    for at, over in pts:
+        settle(keys, rt(at), over)
+# Arif: a crouch as his arm winds up for the spoon, a stretch into the reach; a stagger when it slips
+T("actors.arif.bones.body.squash", weight([(12.97, -0.025, 0.02), (16.3, -0.02, 0.02)]))
+# Puchu: the body rises with the paw and squashes as it slaps the magnet
+T("actors.puchu.bones.body.squash", weight([(0.38, 0.02, -0.04), (7.08, 0.02, -0.04)]))   # paw up 0.35, slap 0.55
 
 # ------------------------------------------------------------------ the lines
 for actor, text, at, dur in LINES:

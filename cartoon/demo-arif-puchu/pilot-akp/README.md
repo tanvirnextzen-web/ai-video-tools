@@ -1,6 +1,6 @@
 # Pilot: Arif, Puchu, Karim (18.2 s, 3 shots)
 
-This is the fix plan's pilot (42 → 70+). This folder covers **step 1** (staging, shadow, parallax, camera) and **step 2** (voice, mouth, sound, subtitles).
+This is the fix plan's pilot (42 → 70+). This folder covers **step 1** (staging, shadow, parallax, camera), **step 2** (voice, mouth, sound, subtitles) and **step 3** (weight).
 
 - The lines come from the approved script "টান দিলেই আসে!". Arif's line is from proof v4.
 - The props (magnet, spoons) are the approved storyboard's art, unchanged.
@@ -138,9 +138,44 @@ Karim's pitch still varies from take to take (median 105–205 Hz). I can measur
 - `staging_qa.py`: 437 frames, 0 problems.
 - Picture render: 1686 ms/frame, 437 frames in 737 s, on this PC.
 
-## Not done yet (steps 3–5)
+## Step 3: weight (2026-12-25)
 
-- **Step 3: weight.** The breathing is still 0.8 % in every rig.
+- **Breathing, all 9 rigs.**
+  - It was 0.8 % of the body, about 2 px on a figure: it did not show.
+  - Now 1.5 % for the humans and 2 % for Puchu, Bhulu and Mini, who breathe faster.
+  - The breath squashes the body bone from the feet, so the shoulders, arms and head rise and fall with it: breath and hip move as one.
+  - All 9 rigtests: `check` 0 / 0 / 0.
+- **The body takes every action** (`weight()` in `make_pilot.py`, the body's `squash` per beat):
+  - a crouch over the 2.4 frames before the move (the wind-up);
+  - a stretch 0.2 s into it (the overshoot);
+  - a third of that back the other way, then rest.
+- **Karim** used to stand dead still while his arms moved.
+  - He now crouches and stretches on all 6 bursts: "আরে!", the point, each count, both times his hands go up.
+  - He leans back from the shock, and towards the magnet he points at.
+- **Arif** crouches as his arm winds up for the spoon, and staggers when it slips.
+- **Puchu's** body rises with the paw and squashes as it slaps the magnet.
+- **Arms coming down** now pass rest and settle. Before, they stopped dead:
+  - Karim's arms after each burst;
+  - Arif's arms after the slip, and his balancing arm.
+- **Wind-ups.**
+  - Karim's point at the magnet wound up over 4 frames: now 2.
+  - Arif's balancing arm had no wind-up: it has one now.
+- **`test_pilot.py` check 11:**
+  - Every limb move of 20° or more that starts from a hold winds up the other way in the 3 frames before it.
+  - Every one ends past where it stops.
+  - Each actor's body squashes before its moves.
+  - The rigs breathe at 1.5 % or more.
+
+### Checks, step 3 (this PC)
+
+- `check`: 0 / 0 / 0. `test_pilot.py`: ALL PASS (check 11 included).
+- `staging_qa.py`: 437 frames, 0 problems.
+- `video_qa.py`: PASS, on `pilot.mp4` and on `pilot-final.mp4` (audio on).
+- The final file: −14.1 LUFS, true peak −4.4 dBFS.
+- Picture render: 1661 ms/frame, 437 frames in 730 s.
+
+## Not done yet (steps 4–5)
+
 - **Step 4: joints.**
   - Ma above 40° is not done.
   - Mitu's ink in close-up is not checked.

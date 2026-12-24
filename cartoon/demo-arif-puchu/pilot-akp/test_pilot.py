@@ -80,6 +80,50 @@ if vt_path.exists():
     ev = events(s)
     assert sum(e[0] == "ding.wav" for e in ev) == 4 and sum(e[0] == "pop.wav" for e in ev) == 1, ev
 
+# 11. step 3, weight: every big limb move (a run of keys one way, >= 20 deg) that leaves rest winds up the
+#     other way in the 3 frames before it, and every one ends past where it stops (an overshoot coming
+#     back, within a short hold); each actor's body squashes before its moves; the rigs breathe visibly
+def runs(keys):
+    """Groups of consecutive keys moving one way (holds dropped): [(sign, i0, i1)] key indices."""
+    out = []
+    for k in range(1, len(keys)):
+        d = keys[k][1] - keys[k - 1][1]
+        if d == 0:
+            continue
+        sg = 1 if d > 0 else -1
+        if out and out[-1][0] == sg and out[-1][2] == k - 1:
+            out[-1][2] = k
+        else:
+            out.append([sg, k - 1, k])
+    return out
+
+
+limb = re.compile(r"actors\.\w+\.bones\.(arm|leg)\w*\.rotation")
+weak = []
+for ch, keys in tr.items():
+    if not limb.match(ch):
+        continue
+    rs = runs(keys)
+    for j, (sg, i0, i1) in enumerate(rs):
+        a, b = keys[i0][1], keys[i1][1]
+        if abs(b - a) < 20:
+            continue
+        prev = rs[j - 1] if j else None
+        wound = prev and prev[0] == -sg and prev[2] == i0 and keys[i0][0] - keys[i0 - 1][0] <= 0.13
+        from_still = i0 == 0 or keys[i0 - 1][1] == a        # it starts from a hold, not mid-motion (a tug's jerks)
+        if abs(b) > abs(a) and from_still and not wound:
+            weak.append((ch, keys[i0][0], "no wind-up"))
+        nxt = rs[j + 1] if j + 1 < len(rs) else None
+        if not (nxt and nxt[0] == -sg and keys[nxt[1]][0] - keys[i1][0] <= 0.15):
+            weak.append((ch, keys[i1][0], "no overshoot"))
+assert not weak, weak
+for n in ("arif", "karim", "puchu"):
+    sq = tr[f"actors.{n}.bones.body.squash"]
+    assert sum(1 for x, y in zip(sq, sq[1:]) if y[1] != 0 and x[1] == 0) >= 2, n     # at least two beats
+    rig = json.loads((D / s["characters"][n]).read_text(encoding="utf-8"))
+    br = next(b for b in rig["behaviors"] if b["type"] == "breathe")
+    assert br["amount"] >= 0.015, (n, br)
+
 # 10. the finished file (mix_pilot.py): sound at -14 LUFS (±1), true peak under -1 dBFS, one subtitle per line
 final = D.parents[2] / ".scratch/pilot/pilot-final.mp4"
 if final.exists():

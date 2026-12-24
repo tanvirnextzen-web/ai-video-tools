@@ -19,7 +19,7 @@ doc["controls"] = {"mouth": {"type": "viseme", "part": "mouth",
                                      "E": "o", "F": "o", "G": "smile", "H": "open"}}}
 doc["behaviors"] = [
     {"type": "blink", "id": "blink", "part": "eyes", "open": "open", "closed": "closed", "interval": [1.8, 2.8], "duration": 0.14},
-    {"type": "breathe", "id": "breathe", "bone": "body", "amount": 0.008, "period": 3.0},
+    {"type": "breathe", "id": "breathe", "bone": "body", "amount": 0.015, "period": 3.0},
     {"type": "sway", "id": "sway", "bone": "body", "angle": 0.5, "period": 4.4},
 ]
 # the braids: a spring each, hung from the head: they lag its moves and swing back, and gravity keeps
