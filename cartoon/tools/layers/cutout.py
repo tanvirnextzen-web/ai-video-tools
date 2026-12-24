@@ -169,6 +169,100 @@ class Cut:
         return rk.with_alpha(placed, clip)
 
 
+def unit(a, b):
+    v = np.subtract(b, a).astype(float)
+    return v / np.linalg.norm(v)
+
+
+def build_arm(C, am, sh, el_y, wr, hem, side, body, src=None, own=None, torso_side=None, sh_r=14, sh_cover=20,
+              gusset_drop=22, elbow_ink=3.0, elbow_max=144, fore_end=None, wrist_y=None):
+    """A sleeved arm cut from the sheet (the Karim rig's arm, for any character), sheet px in:
+    am the arm's sheet-res mask (sleeve + bare arm + hand, cut along the sleeve's inner seam),
+    sh the shoulder pivot, el_y the elbow's row (its x is the arm's middle there), wr the wrist,
+    hem the inner seam's lower end at the sleeve's hem; side "R" (his right, viewer's left: the
+    forearm bends clockwise) or "L"; body the painted body (RES), for the armpit gusset.
+    Returns {gusset, shoulder, cover, U, L, hand, elbows, mask, el, er}: see the Karim README."""
+    R = C.RES
+    src = C.S2 if src is None else src
+    own = am if own is None else own
+    fore_end = wr[1] - 6 if fore_end is None else fore_end
+    wrist_y = wr[1] if wrist_y is None else wrist_y
+    am2 = C.up(am)
+    row = np.nonzero(own[el_y])[0]
+    el = ((row[0] + row[-1]) / 2, el_y)
+    er = (row[-1] - row[0]) / 2 + 1
+    bu, bl = unit(sh, el), unit(el, wr)
+    X2, Y2 = C.X2, C.Y2
+    # shoulder ball turning in place; the sleeve above it stays on the body (runs 1.5 px under the ball)
+    ball = C.inside(sh, sh_r)
+    below_sh = C.beyond(sh, bu)
+    hump = am2 * (1 - C.inside(sh, sh_r - 1.5)) * (1 - C.beyond(sh, bu, 1.5))
+    # armhole cover: the torso's side of the shoulder round the pivot with the seam's ink, over the arm
+    torso_side = (C.a & ~am) if torso_side is None else torso_side
+    seam_ink = am & ndimage.binary_dilation(torso_side, iterations=3)
+    cover = C.up(torso_side | seam_ink) * np.clip((sh_cover - np.hypot(X2 - sh[0], Y2 - sh[1])) / 2, 0, 1)
+    # upper arm: ball, sleeve and arm to the elbow line, then the round end's lower half without the
+    # outline band (the halves add up across the line: a max left a hairline)
+    lower = C.beyond(el, bu)
+    d_in = ndimage.distance_transform_edt(am2 > 0.5) / R
+    am_in = np.clip(d_in - elbow_ink, 0, 1)
+    upper = np.maximum(ball * am2, np.clip(am2 * below_sh * (1 - lower) + am_in * C.inside(el, er) * lower, 0, 1))
+    # forearm with a round top of the sheet's own pixels, down to fore_end
+    fore = am2 * np.maximum(C.beyond(el, bl), C.inside(el, er - 1)) * (1 - C.beyond((0, fore_end), (0, 1)))
+    fore_rgba = C.rgba(fore, src=src)
+    elbows = C.joint_patches(C.rgba(upper, src=src), fore_rgba, el, er, bu, signs=(1,) if side == "R" else (-1,),
+                             max_deg=elbow_max, ink=elbow_ink)
+    # armpit gusset: a thin triangle of shirt beside the seam (shoulder, hem end, a point into the
+    # body), riding the upper arm behind the body, outlined along its hem-to-torso edge
+    n = np.array([bu[1], -bu[0]]) if side == "R" else np.array([-bu[1], bu[0]])
+    hem = np.array(hem, float)
+    tpt = np.array(sh, float) + n * gusset_drop
+    tri = np.ones_like(X2)
+    for a_, b_, c_ in ((sh, hem, tpt), (hem, tpt, sh), (tpt, sh, hem)):
+        e = np.subtract(b_, a_); nn = np.array([-e[1], e[0]]) / np.linalg.norm(e)
+        if np.dot(np.subtract(c_, a_), nn) < 0:
+            nn = -nn
+        tri = tri * C.beyond(a_, nn, -0.5)
+    gus = body.copy()
+    gus[..., 3] = np.clip(tri * body[..., 3], 0, 255).round().astype(np.uint8)
+    gus = C.over(gus, C.rgba(tri, src=src))
+    e = tpt - hem; e /= np.linalg.norm(e)
+    nrm = np.array([-e[1], e[0]])
+    line = np.clip((1.2 - np.abs((X2 - hem[0]) * nrm[0] + (Y2 - hem[1]) * nrm[1])) * R, 0, 1)
+    line = line * C.beyond(hem, e, -1) * C.beyond(tpt, -e, -1)
+    gusset = C.over(C.rgba(line, np.array(rk.INK)), gus)
+    hand = am2 * C.beyond((0, wrist_y - 10), (0, 1))
+    return {"gusset": gusset, "shoulder": C.rgba(hump, src=src), "cover": C.rgba(cover, src=src),
+            "U": C.rgba(upper, src=src), "L": fore_rgba, "hand": C.rgba(hand), "elbows": elbows,
+            "mask": own, "el": el, "er": er}
+
+
+CAP = {"relaxed": "top", "open": "bottom", "point": "bottom", "fist": "bottom", "grip": "top", "glass": "right",
+       "thumbsup": "right", "wave": "bottom"}
+
+
+def build_hands(C, pieces, box, wr, tip, sheet_hand, cap=None, scales=(0.12, 0.35), back=12):
+    """Gemini hands for one side: `pieces` {variant: RGBA} with "relaxed" registered on the sheet's
+    own hand inside `box`; each variant's wrist cap trimmed and `back` px up the forearm from the
+    wrist, fingers along wr->tip. Returns {scale, score, skin_offset, trim, variants: {v: (arr, box)}}."""
+    from register import register
+    cap = {**CAP, **(cap or {})}
+    rh = register(C.S, pieces["relaxed"], box, scales)
+    bone = np.subtract(tip, wr).astype(float)
+    bone /= np.linalg.norm(bone)
+    anchor = np.array(wr, float) - bone * back
+    off = rk.skin_offset(pieces["relaxed"], sheet_hand)
+    out = {"scale": rh["scale"], "score": rh["score"], "skin_offset": [round(float(v), 1) for v in off],
+           "trim": {}, "variants": {}}
+    for v, pc in pieces.items():
+        if v == "relaxed":
+            continue
+        piece, cut = rk.trim_cap(rk.shift(pc, off), cap[v])
+        out["trim"][v] = round(cut * rh["scale"], 1)
+        out["variants"][v] = rk.attach(piece, rh["scale"], cap[v], anchor, bone, C.RES)
+    return out
+
+
 class Svg:
     """bone:/part:/switch: layers for `toon import`, in the sheet's units."""
 
@@ -199,6 +293,28 @@ class Svg:
     def placed(self, name, variant, bone, arr, box):
         x, y, w, h = box
         self.L.append(f"<g id='switch:{name}/{variant}@{bone}'>{rk.svg_image_placed(arr, x, y, w, h)}</g>")
+
+    def arm(self, s, arm, hands):
+        """One arm's layers (above the body): shoulder, forearm, hand switch, upper arm, elbow switch,
+        armhole cover. The gusset goes behind the body: `part:gusset_{s}@armU_{s}`, see gusset()."""
+        self.part(f"shoulder_{s}", "body", arm["shoulder"])
+        self.part(f"armL_{s}", f"armL_{s}", arm["L"])
+        self.switch(f"hand_{s}", "relaxed", f"hand_{s}", arm["hand"])
+        for v, (arr, box) in hands["variants"].items():
+            self.placed(f"hand_{s}", v, f"hand_{s}", arr, box)
+        self.part(f"armU_{s}", f"armU_{s}", arm["U"])
+        self.switch(f"elbow_{s}", "off", f"armU_{s}")
+        for b, arr in arm["elbows"].items():
+            self.switch(f"elbow_{s}", b, f"armU_{s}", arr)
+        self.part(f"cover_{s}", "body", arm["cover"])
+
+    def gusset(self, s, arm):
+        self.part(f"gusset_{s}", f"armU_{s}", arm["gusset"])
+
+    def arm_bones(self, s, sh, el, wr, tip, parent="body"):
+        self.bone(f"armU_{s}", sh, el, parent)
+        self.bone(f"armL_{s}", el, wr, f"armU_{s}")
+        self.bone(f"hand_{s}", wr, tip, f"armL_{s}")
 
     def write(self, path):
         svg = f"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 {self.c.W} {self.c.H}'>\n" + "\n".join(self.L) + "\n</svg>"

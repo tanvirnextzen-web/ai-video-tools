@@ -62,9 +62,9 @@ Rebuild (cartoon/.venv, PYTHONUTF8=1):
 
 ## Checks (2026-12-24)
 - `toon validate` rig and scene: PASS. `toon check` every frame: 0 errors, 0 warnings, 0 hints.
-- Rest pose against the sheet, both rendered at 2x over the same colour: mean difference
-  3.3/255 (pixels over 40: 0.8 %), head 4.6, legs 2.1, tail 3.1; the difference image shows
-  only resampled line edges, no seam.
+- Rest pose against the sheet, both rendered at 2x over the same colour (behaviours off): mean
+  difference 1.9/255 (pixels over 40: 0.04 %), head 2.4; the difference image shows only
+  resampled line edges, no seam.
 - Frames looked at (every 12th, and the ear twitches, the head tilts at −5° / +5°, the paw at
   its highest, the tail at its widest bends).
 - Render: 43–64 ms/frame (7 workers, 192 frames in 8–12 s, varies with load), SVG 2.5 MB.
