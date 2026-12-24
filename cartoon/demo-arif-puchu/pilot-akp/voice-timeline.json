@@ -1,8 +1,6 @@
 {
  "lines": [
   {
-   "lufs": -17.6,
-   "gain_db": -0.4,
    "id": "puchu_1",
    "speaker": "puchu",
    "text": "টান দিলেই আসে!",
@@ -17,6 +15,8 @@
     ]
    ],
    "trimmed": false,
+   "lufs": -17.6,
+   "gain_db": -0.4,
    "cues": [
     {
      "start": 0.0,
@@ -56,8 +56,6 @@
    ]
   },
   {
-   "lufs": -13.3,
-   "gain_db": -4.7,
    "id": "karim_1",
    "speaker": "karim",
    "text": "আরে! আমার চামচ!",
@@ -76,6 +74,8 @@
     ]
    ],
    "trimmed": false,
+   "lufs": -13.3,
+   "gain_db": -4.7,
    "cues": [
     {
      "start": 0.0,
@@ -125,8 +125,6 @@
    ]
   },
   {
-   "lufs": -16.1,
-   "gain_db": -1.9,
    "id": "puchu_2",
    "speaker": "puchu",
    "text": "চিন্তা কইরো না। টান দিলেই আসে!",
@@ -145,6 +143,8 @@
     ]
    ],
    "trimmed": false,
+   "lufs": -16.1,
+   "gain_db": -1.9,
    "cues": [
     {
      "start": 0.0,
@@ -199,57 +199,51 @@
    ]
   },
   {
-   "lufs": -22.9,
-   "gain_db": 4.9,
    "id": "karim_2",
    "speaker": "karim",
    "text": "একটা গেল...",
    "file": "voices/karim_2.wav",
-   "src_start": 0.02,
-   "src_end": 0.94,
-   "dur": 0.92,
+   "src_start": 0.01,
+   "src_end": 1.13,
+   "dur": 1.12,
    "intervals": [
     [
      0.0,
-     0.12
-    ],
-    [
-     0.46,
-     0.92
+     1.12
     ]
    ],
-   "trimmed": true,
+   "trimmed": false,
+   "lufs": -20.2,
+   "gain_db": 2.2,
    "cues": [
     {
      "start": 0.0,
-     "end": 0.489,
+     "end": 0.533,
      "value": "B"
     },
     {
-     "start": 0.489,
-     "end": 0.616,
-     "value": "E"
-    },
-    {
-     "start": 0.616,
-     "end": 0.765,
+     "start": 0.533,
+     "end": 0.821,
      "value": "D"
     },
     {
-     "start": 0.765,
-     "end": 0.92,
-     "value": "B"
+     "start": 0.821,
+     "end": 1.035,
+     "value": "C"
     },
     {
-     "start": 0.92,
-     "end": 1.04,
+     "start": 1.035,
+     "end": 1.12,
+     "value": "H"
+    },
+    {
+     "start": 1.12,
+     "end": 1.24,
      "value": "X"
     }
    ]
   },
   {
-   "lufs": -15.9,
-   "gain_db": -2.1,
    "id": "karim_3",
    "speaker": "karim",
    "text": "দুইটা গেল...",
@@ -272,6 +266,8 @@
     ]
    ],
    "trimmed": false,
+   "lufs": -15.9,
+   "gain_db": -2.1,
    "cues": [
     {
      "start": 0.0,
@@ -321,48 +317,41 @@
    ]
   },
   {
-   "lufs": -12.3,
-   "gain_db": -5.7,
    "id": "karim_4",
    "speaker": "karim",
    "text": "তিনটা!",
    "file": "voices/karim_4.wav",
-   "src_start": 1.34,
-   "src_end": 2.1,
-   "dur": 0.76,
+   "src_start": 0.0,
+   "src_end": 0.62,
+   "dur": 0.62,
    "intervals": [
     [
      0.0,
-     0.76
+     0.62
     ]
    ],
-   "trimmed": true,
+   "trimmed": false,
+   "lufs": -13.4,
+   "gain_db": -4.6,
    "cues": [
     {
      "start": 0.0,
-     "end": 0.336,
+     "end": 0.459,
      "value": "B"
     },
     {
-     "start": 0.336,
-     "end": 0.563,
-     "value": "E"
+     "start": 0.459,
+     "end": 0.62,
+     "value": "D"
     },
     {
-     "start": 0.563,
-     "end": 0.76,
-     "value": "B"
-    },
-    {
-     "start": 0.76,
-     "end": 0.88,
+     "start": 0.62,
+     "end": 0.74,
      "value": "X"
     }
    ]
   },
   {
-   "lufs": -15.4,
-   "gain_db": -2.6,
    "id": "arif_1",
    "speaker": "arif",
    "text": "পুচু, আমি ধরে রেখেছি।",
@@ -381,6 +370,8 @@
     ]
    ],
    "trimmed": false,
+   "lufs": -15.4,
+   "gain_db": -2.6,
    "cues": [
     {
      "start": 0.0,

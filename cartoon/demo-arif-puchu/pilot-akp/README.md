@@ -101,7 +101,7 @@ PYTHONUTF8=1 ../../.venv/Scripts/python.exe test_pilot.py                   # ag
   - Blinks stay on their own random clock, apart from speech.
   - Arif's brows lift each time Karim counts a spoon gone (a listener reaction), and he frowns as he holds on.
   - Listeners turn their heads to whoever is acting.
-- **Levels.** Every line is brought to −18 LUFS before the mix (its gain is stored in `voice-timeline.json`). The takes ranged from −12.3 to −22.9 LUFS.
+- **Levels.** Every line is brought to −18 LUFS before the mix (its gain is stored in `voice-timeline.json`). The takes range from −13.3 to −20.2 LUFS.
 - **Sound** (`mix_pilot.py`):
   - SFX timed from the scene:
     - a whoosh as each spoon leaves the counter;
@@ -114,14 +114,16 @@ PYTHONUTF8=1 ../../.venv/Scripts/python.exe test_pilot.py                   # ag
   - They are an `.ass` file burned in by libass with complex (HarfBuzz) shaping.
   - The engine's rasterizer (resvg) and PIL without raqm both broke the Bangla: vowel signs out of order, conjuncts unformed, letters lost.
 
-### Waveform-only trims, pending Tanvir's listen
+### Karim retakes (0334289)
 
-| File | Wav | Kept | Why |
+The first `karim_2` and `karim_4` takes held more than the line and were trimmed from the waveform alone. Tanvir replaced both. The new takes are one clean burst each, so `TRIM` is now empty and every wav is used whole.
+
+| File | Wav | Speech | Loudness |
 |---|---|---|---|
-| `karim_2.wav` ("একটা গেল...") | 3.29 s | 0.02–0.94 s | After it: 2 s of silence and a breath-like tail. The take is quiet (−22.9 LUFS) and is not clearly four syllables: it may need a new take. |
-| `karim_4.wav` ("তিনটা!") | 2.19 s | 1.34–2.10 s | Before it: three short clicks and a murmur. The loud part is the word, by its shape. |
+| `karim_2.wav` ("একটা গেল...") | 1.34 s | 0.01–1.13 s | −20.2 LUFS |
+| `karim_4.wav` ("তিনটা!") | 0.73 s | 0.00–0.62 s | −13.4 LUFS |
 
-Karim's pitch also varies a lot from take to take (median 112–235 Hz). I can measure the voice but I cannot hear it: the voice age gate is Tanvir's listen.
+Karim's pitch still varies from take to take (median 105–205 Hz). I can measure the voice but I cannot hear it: the voice age gate is Tanvir's listen.
 
 ## Checks, step 2 (2026-12-24, this PC)
 

@@ -28,10 +28,8 @@ LINES = {
     "arif_1": ("arif", "পুচু, আমি ধরে রেখেছি।"),
 }
 # (start, end) s in the wav: the part kept. Waveform-only guesses, pending Tanvir's listen.
-TRIM = {
-    "karim_2": (0.0, 1.05),   # a 2 s silence and a breath-like tail at 3.0 s dropped
-    "karim_4": (1.28, 2.19),  # three short clicks and a murmur before the word dropped
-}
+# Empty since the karim_2 / karim_4 retakes (0334289): each is one clean burst.
+TRIM = {}
 FLOOR_DB, BRIDGE, MIN_BURST, HOP = -38.0, 0.12, 0.05, 0.01
 LINE_LUFS = -18.0          # every line brought to one loudness before the mix (the gain is stored)
 
