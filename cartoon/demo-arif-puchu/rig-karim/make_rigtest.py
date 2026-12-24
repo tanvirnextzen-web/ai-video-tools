@@ -39,9 +39,9 @@ scene = {
     "tracks": {
         "actors.karim.bones.head.rotation": [[0, 0], [1.2, 0], [1.6, -3, E], [2.3, 2.5, E], [3.0, -1.5, E], [3.5, 0, E], [8, 0]],
         # his right arm (viewer's left): up, bend, wave
-        "actors.karim.bones.armU_R.rotation": [[0, 0], [3.4, 0], [3.9, 28, E], [5.2, 26], [5.6, 0, E], [8, 0]],
-        "actors.karim.bones.armL_R.rotation": [[0, 0], [3.4, 0], [3.95, 150, E], [4.2, 168, E], [4.45, 140, E], [4.7, 168, E],
-                                               [4.95, 142, E], [5.2, 155, E], [5.6, 0, E], [8, 0]],
+        "actors.karim.bones.armU_R.rotation": [[0, 0], [3.4, 0], [3.9, 46, E], [5.2, 44], [5.6, 0, E], [8, 0]],
+        "actors.karim.bones.armL_R.rotation": [[0, 0], [3.4, 0], [3.95, 118, E], [4.2, 96, E], [4.45, 122, E], [4.7, 96, E],
+                                               [4.95, 120, E], [5.2, 108, E], [5.6, 0, E], [8, 0]],
         "actors.karim.parts.hand_R.variant": [[0, "relaxed"], [3.8, "open"], [5.45, "relaxed"]],
         # his left arm (viewer's right): point out to the side
         "actors.karim.bones.armU_L.rotation": [[0, 0], [5.4, 0], [5.8, -62, E], [7.0, -60], [7.4, 0, E], [8, 0]],

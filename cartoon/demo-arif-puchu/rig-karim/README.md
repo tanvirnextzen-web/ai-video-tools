@@ -36,7 +36,8 @@ Arm joints (sheet px; the arm pieces are cut at 2x with soft cut edges):
   An armhole cover (the torso's side of the shoulder within 20 px of the pivot, with the seam's
   ink) is drawn on the body over the arm: a raised sleeve turns under it, so its top's outline no
   longer hooks over the torso's shoulder line, and the armhole seam stays on the shirt.
-- Elbow halfway down the bare arm (y 405, at the arm's middle). At rest the upper arm's round
+- Elbow at y 382 (57 % of the way from shoulder to wrist, 22 px under the sleeve's hem; it was
+  at y 405, 65 %, and a bent arm read short). At rest the upper arm's round
   end is only the arm's inside; the forearm under it (with a round top of the sheet's pixels)
   draws the outline. Bent, `elbow_*` = `d<nnn>` draws a patch over both pieces: the upper arm
   over the forearm turned by that bend plus the whole round end as one shape, every line inside
@@ -72,6 +73,10 @@ Rebuild (cartoon/.venv, PYTHONUTF8=1):
 - `toon debug`: `invalid-number` on every frame is the known false alarm (the letters "NaN"
   inside base64 image data; 0 outside `data:` URIs, checked).
 - `tools/qa/video_qa.py rigtest.mp4`: PASS (1280x720, 24 fps, 8 s, no black/white frames, pops or dwell).
+
+Rigtest wave (2026-12-24): upper arm 46°, forearm 96–122° (was 28° / 140–168°, past the patches'
+144°); validate/check 0/0/0, video_qa PASS, 64 ms/frame; rest pose unchanged (mean 3.67, as
+before the elbow move). `hybrid-karim/proof-hybrid.mp4` re-rendered with it.
 
 ## Known limits
 - Head tilt: keep within ±3°. At ±4° a sliver of the gamchha's corner under the jaw shows.
