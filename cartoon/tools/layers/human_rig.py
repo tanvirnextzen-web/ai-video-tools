@@ -16,7 +16,9 @@ CFG (sheet px):
                inside box (x0, y0, x1, y1), plus any `add` polygons
       sh, wr, tip, hem                    shoulder pivot, wrist, hand tip, the inner seam's hem end
   elbow_y, wrist_y, fore_end              rows (or per side in the arm's dict)
-  hands: {folder, variants, boxes {R, L}, caps {R, L}, mirror "auto"|None, scales}
+  hands: {folder, variants, boxes {R, L}, caps {R, L}, mirror "L"|"R"|"auto"|None, scales}
+                                          (mirror "L": the left hand is the right row mirrored, when
+                                          Gemini drew both rows as the same hand)
   face: {folder, mouth {ref, box, scales, ell (cx, cy, rx, ry), variants},
          eyes {box, scales, centres, r (rx, ry)}, brows {box, scales, centres, r, variants} | None}
   extra(ctx) -> None                      optional: more pieces (ctx has C, S, A, parts, svg hooks)
@@ -111,9 +113,13 @@ def build(cfg, D):
     ch = cfg["hands"]
     hand_choice = {}
     for s in "RL":
-        own, flip = _hand_pieces(part, ch["folder"], s, ch["variants"], ch.get("mirror"))
+        mode = ch.get("mirror")
+        own, flip = _hand_pieces(part, ch["folder"], s, ch["variants"], mode in ("auto", s))
         use = own
-        if flip:
+        if flip and mode == s:       # this side always takes the other row, mirrored
+            use = flip
+            hand_choice[s] = {"used": "mirrored (forced)"}
+        elif flip:
             r_own = register(S, own["relaxed"], ch["boxes"][s], ch.get("scales", (0.12, 0.35)))
             r_flip = register(S, flip["relaxed"], ch["boxes"][s], ch.get("scales", (0.12, 0.35)))
             if r_flip["score"] > r_own["score"]:

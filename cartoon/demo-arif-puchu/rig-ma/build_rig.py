@@ -10,8 +10,8 @@ Sheet px throughout (314x731). Her right arm is "R" (viewer's left). Her arms to
 (no gap to cut along), so each arm is where the sheet differs from the Gemini body v2 (which has
 no arms and no sleeves: its shoulder outline is closed, the pallu hangs whole behind her left
 arm); her left sleeve, under the pallu's border, is added as a polygon (teal over teal).
-REVIEW-ALL: the Gemini hands' two rows are the same hand: each side takes the pieces (its own
-or the other row's, mirrored) that match the sheet's hand better.
+REVIEW-ALL: the Gemini hands' two rows are the same (right) hand: her left hand is the right row
+mirrored.
 """
 import pathlib, sys
 
@@ -39,7 +39,7 @@ CFG = {
              "L": {"diff": True, "box": (215, 212, 314, 525), "add": [SLEEVE_L],
                    "sh": (266, 266), "wr": (283, 442), "tip": (290, 505), "hem": (241, 330)}},
     "elbow_y": 380, "wrist_y": 442, "fore_end": 436,
-    "hands": {"folder": "02-hands", "variants": ["relaxed", "open", "point", "fist", "plate", "glass"], "mirror": "auto",
+    "hands": {"folder": "02-hands", "variants": ["relaxed", "open", "point", "fist", "plate", "glass"], "mirror": "L",
               "boxes": {"R": (0, 415, 75, 520), "L": (240, 415, 314, 520)},
               "caps": {"R": {"plate": "right", "glass": "right"}, "L": {"plate": "right", "glass": "right"}}},
     "face": {"folder": "03-face",

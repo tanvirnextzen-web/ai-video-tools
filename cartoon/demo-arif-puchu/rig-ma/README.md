@@ -13,7 +13,7 @@ patches) from the config in `build_rig.py`; nothing here is Ma-only code.
 | mouths closed / slight / open / wide / o / smile | Gemini `03-face` (closed registered on the sheet's mouth, NCC 0.66), lined up on the upper lip, over the sheet's mouth painted out with the skin round it |
 | eyelids half / closed | Gemini `03-face` (open eyes registered, NCC 0.96), clipped to each eye |
 | brows raised / angry / sad | Gemini `03-face` (neutral registered, NCC 0.88), clipped to the brows |
-| hands open / point / fist / plate / glass | Gemini `02-hands`; REVIEW-ALL found both rows are the same hand, so each side uses the row (its own or the other, mirrored) that matches the sheet's hand better: both sides take the mirrored row (NCC 0.43 / 0.45 against 0.43 / 0.44: the Gemini hands differ from the sheet's) |
+| hands open / point / fist / plate / glass | Gemini `02-hands`; REVIEW-ALL found both rows are the same (right) hand, so her left hand is the right row mirrored (`mirror: "L"`; relaxed registered on the sheet's hands at NCC 0.43 / 0.45: the Gemini hands are drawn a little differently) |
 
 Not used yet: `04-legs` (saree still / steps, feet, sitting: walk / sit poses later).
 
