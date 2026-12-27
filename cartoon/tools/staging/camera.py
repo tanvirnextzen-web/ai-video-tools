@@ -1,0 +1,284 @@
+"""Shots from the cast's places: a shot names its type and who it is on; the camera is measured.
+
+Camera space is the engine's: camera (x, y) is the world point at the frame's centre, and the frame
+shows canvas_w / zoom by canvas_h / zoom world px.
+
+Shot types (subjects are figure boxes: feet at the mark, the drawn height and width):
+  establish  the whole set (its bounds)
+  wide       the subjects head to toe with room round them
+  full       the subjects head to toe, tight
+  two/group  the subjects from the knees up (the bottom edge may cut the legs)
+  medium     one subject (or more) from the hips up
+  close      a human's head and shoulders (the cast's heads are big: the top half); a quad's whole body
+
+Each shot is one slow move (every shot moves a little: far things then move less than near ones):
+  {"push": 0.05}  ends on the framing, starts 5 % wider       {"pull": 0.05}  the other way
+  {"truck": 0.03} slides sideways by 3 % of the frame width (negative: to the left)
+A move is planned so the subjects stay inside the frame from its first frame to its last.
+
+A pan travels across the set: "panTo": the cast ids (or set marks) the shot ends on. The shot opens
+on its "on" subjects, framed by its type, and pans to the panTo ones at one zoom (the wider of the
+two framings). On a panorama set (a world wider than the frame, layers at several depths) it shows
+the place itself, so a location never reads as the same still picture shot after shot.
+"""
+import math
+
+E = "sineInOut"
+TYPES = ("establish", "wide", "full", "two", "group", "medium", "close")
+MOVE_KEYS = {"push", "pull", "truck"}
+SHOT_KEYS = {"at", "type", "on", "move", "blur", "place", "panTo", "about"}
+DEFAULT_MOVE = {"establish": {"push": 0.03}, "wide": {"truck": 0.035, "push": 0.05}, "full": {"push": 0.04},
+                "two": {"truck": -0.018, "push": 0.045}, "group": {"truck": 0.02, "push": 0.04},
+                "medium": {"push": 0.05}, "close": {"push": 0.06}}
+DEFAULT_BLUR = {"establish": 0.0, "wide": 0.0, "full": 0.6, "two": 1.4, "group": 1.0, "medium": 1.8, "close": 2.6}
+MIN_SHOT = 0.4
+
+
+def box(p):
+    """A placed figure's box in world px: (left, top, right, bottom)."""
+    return (p["x"] - p["width"] / 2, p["y"] - p["height"], p["x"] + p["width"] / 2, p["y"])
+
+
+def _union(bs):
+    return (min(b[0] for b in bs), min(b[1] for b in bs), max(b[2] for b in bs), max(b[3] for b in bs))
+
+
+def frame_box(kind, subjects):
+    """The world box the shot must show, and how much room goes above it (a share of the spare height)."""
+    hs = [s["height"] for s in subjects]
+    h = max(hs)
+    full = _union([box(s) for s in subjects])
+    if kind == "wide":
+        pad = 0.16 * h
+        return (full[0] - pad, full[1] - 0.22 * h, full[2] + pad, full[3] + 0.08 * h), 0.45
+    if kind == "full":
+        pad = 0.07 * h
+        return (full[0] - pad, full[1] - 0.1 * h, full[2] + pad, full[3] + 0.04 * h), 0.4
+    tops = min(s["y"] - s["height"] for s in subjects)
+    if kind in ("two", "group"):
+        bottom = max(s["y"] - (0.22 * s["height"] if s["kind"] == "human" else -0.04 * s["height"]) for s in subjects)
+        pad = 0.08 * h
+        return (full[0] - pad, tops - 0.1 * h, full[2] + pad, bottom), 0.35
+    if kind == "medium":
+        bottom = max(s["y"] - (0.36 * s["height"] if s["kind"] == "human" else -0.05 * s["height"]) for s in subjects)
+        pad = 0.06 * h
+        return (full[0] - pad, tops - 0.1 * h, full[2] + pad, bottom), 0.3
+    if kind == "close":
+        if all(s["kind"] == "quad" for s in subjects):       # small: the whole body, room round it
+            pad = 0.1 * h
+            return (full[0] - pad, tops - 0.28 * h, full[2] + pad, full[3] + 0.17 * h), 0.4
+        bottom = max(s["y"] - (0.5 * s["height"] if s["kind"] == "human" else -0.06 * s["height"]) for s in subjects)
+        pad = 0.05 * h
+        return (full[0] - pad, tops - 0.12 * h, full[2] + pad, bottom), 0.3
+    raise ValueError(f"unknown shot type {kind!r}; types: {TYPES}")
+
+
+class Camera:
+    def __init__(self, canvas, bounds):
+        self.cw, self.ch = canvas
+        self.bounds = bounds
+        self.aspect = self.cw / self.ch
+
+    def view(self, x, y, zoom):
+        w, h = self.cw / zoom, self.ch / zoom
+        return (x - w / 2, y - h / 2, x + w / 2, y + h / 2)
+
+    def min_zoom(self):
+        bx0, by0, bx1, by1 = self.bounds
+        return max(self.cw / (bx1 - bx0), self.ch / (by1 - by0))
+
+    def clamp(self, x, y, zoom):
+        """Keep the frame inside the set's bounds (never show past the drawn world)."""
+        zoom = max(zoom, self.min_zoom())
+        w, h = self.cw / zoom, self.ch / zoom
+        bx0, by0, bx1, by1 = self.bounds
+        x = min(max(x, bx0 + w / 2), bx1 - w / 2)
+        y = min(max(y, by0 + h / 2), by1 - h / 2)
+        return x, y, zoom
+
+    def fit(self, b, headroom, place="center"):
+        """The camera that shows box b, the spare height split `headroom` above / the rest below."""
+        bw, bh = b[2] - b[0], b[3] - b[1]
+        vw = max(bw, bh * self.aspect)
+        vh = vw / self.aspect
+        cx = (b[0] + b[2]) / 2
+        if place in ("left", "right") and bw < vw * 0.62:     # the subject on a third, room on the other side
+            cx += (vw / 6) * (1 if place == "left" else -1)
+        cy = b[1] - (vh - bh) * headroom + vh / 2
+        return cx, cy, self.cw / vw
+
+
+def _targets(names, placed, marks, like):
+    """Figures for a pan's end: cast ids as placed, set marks as a figure the size of `like` standing there."""
+    out = []
+    for n in names:
+        if n in placed:
+            out.append(placed[n])
+        elif marks and n in marks:
+            m = marks[n]
+            out.append(dict(like, x=m["x"], y=m["y"]))
+        else:
+            raise KeyError(f"panTo {n!r} is neither in the cast nor a mark of the set")
+    return out
+
+
+def _frame(s, kind, on, subj, move, placed, cam, bounds, marks, place):
+    """One framing of a shot with its subjects on a `place` (center / left / right third): its two cameras,
+    who the frame's side or top cuts among its subjects, and who else is half in it."""
+    if kind == "establish":
+        bx0, by0, bx1, by1 = bounds
+        x, y, z = cam.clamp((bx0 + bx1) / 2, (by0 + by1) / 2, cam.min_zoom())
+    else:
+        b, head = frame_box(kind, subj)
+        truck = move.get("truck", 0.0)
+        if truck:                                      # wide enough for the whole slide
+            vw0 = max(b[2] - b[0], (b[3] - b[1]) * cam.aspect)
+            d = abs(truck) * vw0
+            b = (b[0] - d / 2, b[1], b[2] + d / 2, b[3])
+        x, y, z = cam.fit(b, head, place)
+    if s.get("panTo"):
+        ends = _targets(s["panTo"], placed, marks, subj[0])
+        b2, head2 = frame_box(kind if kind != "establish" else "wide", ends)
+        x2, y2, z2 = cam.fit(b2, head2, place)
+        z = min(z, z2)
+        a, bb = cam.clamp(x, y, z), cam.clamp(x2, y2, z)
+        on_end = [n for n in s["panTo"] if n in placed]
+        checks = [(n, (a,)) for n in on] + [(n, (bb,)) for n in on_end]
+    else:
+        push, pull, truck = move.get("push", 0.0), move.get("pull", 0.0), move.get("truck", 0.0)
+        za, zb = (z / (1 + push), z) if push else ((z, z / (1 + pull)) if pull else (z, z))
+        dx = truck * cam.cw / z
+        a = cam.clamp(x - dx / 2, y, za)
+        bb = cam.clamp(x + dx / 2, y, zb)
+        on_end = on
+        checks = [(n, (a, bb, tuple((p + q) / 2 for p, q in zip(a, bb)))) for n in on]
+    cut = []
+    for n, cams in checks:                 # the bottom edge may cut legs: a framing cut
+        fb = box(placed[n])
+        if any(fb[0] < v[0] - 0.5 or fb[2] > v[2] + 0.5 or fb[1] < v[1] - 0.5 for v in map(lambda c: cam.view(*c), cams)):
+            cut.append(n)
+    half = []
+    for n, p in placed.items():            # someone else half in the frame: cut by an edge (staging_qa fails it)
+        if n in on or n in on_end:
+            continue
+        fb = box(p)
+        for v in (cam.view(*a), cam.view(*bb)):
+            inside = fb[2] > v[0] and fb[0] < v[2] and fb[3] > v[1] and fb[1] < v[3]
+            whole = fb[0] >= v[0] and fb[2] <= v[2] and fb[1] >= v[1]
+            if inside and not whole:
+                half.append(n)
+                break
+    return {"a": a, "b": bb, "cut": sorted(set(cut)), "half": half,
+            "small": kind != "establish" and z < cam.min_zoom() - 1e-9}
+
+
+def plan(shots, placed, canvas, bounds, duration, strict=True, marks=None):
+    """shots: [{at, type, on, move?, blur?, place?}] in time order; placed: {id: figure}.
+    Returns (planned shots with their two cameras a, b; tracks; warnings). Raises on errors."""
+    cam = Camera(canvas, bounds)
+    errors, warns, out = [], [], []
+    shots = sorted(shots, key=lambda s: s["at"])
+    for i, s in enumerate(shots):
+        extra = set(s) - SHOT_KEYS
+        if extra:
+            errors.append(f"shot {i}: unknown field(s) {sorted(extra)}")
+            continue
+        t0 = s["at"]
+        t1 = shots[i + 1]["at"] if i + 1 < len(shots) else duration
+        kind = s["type"]
+        if kind not in TYPES:
+            errors.append(f"shot {i} at {t0}: unknown type {kind!r} (types: {TYPES})")
+            continue
+        if t1 - t0 < MIN_SHOT:
+            errors.append(f"shot {i} at {t0}: {t1 - t0:.2f} s is shorter than {MIN_SHOT} s (reads as a blink)")
+        on = s.get("on") or list(placed)
+        missing = [n for n in on if n not in placed]
+        if missing:
+            errors.append(f"shot {i} at {t0}: {missing} are not in the cast")
+            continue
+        move = dict(DEFAULT_MOVE[kind] if "move" not in s else (s["move"] or {}))
+        if set(move) - MOVE_KEYS:
+            errors.append(f"shot {i}: unknown move(s) {sorted(set(move) - MOVE_KEYS)}")
+            continue
+        subj = [placed[n] for n in on]
+        places = [s["place"]] if "place" in s else ["center", "left", "right"]
+        tried = []
+        for pl in places:
+            try:
+                r = _frame(s, kind, on, subj, move, placed, cam, bounds, marks, pl)
+            except KeyError as e:
+                r = None
+                errors.append(f"shot {i} at {t0}: {e.args[0]}")
+                break
+            tried.append(r)
+            if not r["cut"] and not r["half"]:
+                break
+        if r is None:
+            continue
+        r = next((c for c in tried if not c["cut"] and not c["half"]), tried[0])
+        a, bb = r["a"], r["b"]
+        if r["small"]:
+            warns.append(f"shot {i} at {t0} ({kind} on {on}): the set is too small for this framing; "
+                         f"the frame is held inside the bounds and may cut someone")
+        errors += [f"shot {i} at {t0} ({kind}): {n} is cut by the frame's side or top" for n in r["cut"]]
+        warns += [f"shot {i} at {t0} ({kind} on {on}): {n} is half in the frame (cut by an edge)" for n in r["half"]]
+        rnd = lambda c: [round(c[0], 2), round(c[1], 2), round(c[2], 4)]    # zoom to 1e-4: under 0.1 px at the edge
+        out.append({"at": t0, "to": t1, "type": kind, "on": on, "a": rnd(a), "b": rnd(bb),
+                    "blur": s.get("blur", DEFAULT_BLUR[kind])})
+    # a cut must change the picture: same subjects and nearly the same framing is a jump cut
+    for p, q in zip(out, out[1:]):
+        zr = max(p["b"][2], q["a"][2]) / min(p["b"][2], q["a"][2])
+        vw = cam.cw / p["b"][2]
+        moved = math.hypot(p["b"][0] - q["a"][0], p["b"][1] - q["a"][1]) / vw
+        if zr < 1.3 and moved < 0.2:
+            errors.append(f"cut at {q['at']}: a jump cut ({p['type']} {p['on']} -> {q['type']} {q['on']}, "
+                          f"zoom x{zr:.2f}, moved {moved:.0%} of the frame): change the shot size or the subjects")
+    if errors and strict:
+        raise ValueError("staging: " + "; ".join(errors))
+    return out, tracks(out, duration), warns + errors
+
+
+def tracks(planned, duration):
+    """Camera tracks: each shot eases from a to b, a hard cut (keys 0.01 s apart) between shots."""
+    tr = {"camera.x": [], "camera.y": [], "camera.zoom": [], "camera.blur": []}
+    for i, s in enumerate(planned):
+        t1 = s["to"] - 0.01 if i + 1 < len(planned) else duration
+        for k, ch in enumerate(("camera.x", "camera.y", "camera.zoom")):
+            tr[ch] += [[s["at"], s["a"][k]], [round(t1, 4), s["b"][k], E]]
+        tr["camera.blur"] += [[s["at"], s["blur"]], [round(t1, 4), s["blur"]]]
+    return tr
+
+
+def auto_shots(lines, placed, duration, opening=2.5, min_len=1.6):
+    """A shot list from the lines, the way a sitcom covers a scene: a wide on everyone first; then a cut
+    just before a line when its speaker is not the shot's subject (a close-up on a lone speaker, a two-shot
+    of the speaker and the one spoken to); never a shot shorter than `min_len`; back to the wide when a
+    line is spoken to everyone. lines: [{actor, at, duration, to?}] in time."""
+    everyone = list(placed)
+    shots = [{"at": 0.0, "type": "wide", "on": everyone}]
+    for ln in sorted(lines, key=lambda l: l["at"]):
+        who, to = ln["actor"], ln.get("to")
+        cur = shots[-1]
+        if who in cur["on"] and (cur["type"] in ("close", "medium") or (to and to in cur["on"])):
+            continue
+        if to == "all":
+            want = {"type": "wide", "on": everyone}
+        elif to and to in placed:
+            want = {"type": "two", "on": sorted({who, to}, key=lambda n: placed[n]["x"])}
+        else:
+            want = {"type": "close", "on": [who]}
+        if want["type"] == cur["type"] and want["on"] == cur["on"]:
+            continue
+        at = round(max(ln["at"] - 0.15, 0.0), 3)
+        if at < (opening if len(shots) == 1 else cur["at"] + min_len) or duration - at < min_len:
+            continue
+        shots.append(dict(want, at=at))
+    # alternate the moves' sides so consecutive slides do not all go one way
+    side = 1
+    for s in shots:
+        m = dict(DEFAULT_MOVE[s["type"]])
+        if "truck" in m:
+            m["truck"] = abs(m["truck"]) * side
+            side = -side
+        s["move"] = m
+    return shots

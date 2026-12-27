@@ -1,0 +1,70 @@
+{
+ "id": "uthan",
+ "name": "উঠান",
+ "status": "draft",
+ "about": "A locked background as one image layer (never split or redrawn): everyone stands in front of it. Floor and marks measured by eye on a 100 px grid: tune them on stills before an episode.",
+ "world": [
+  1920,
+  1080
+ ],
+ "bounds": [
+  0,
+  0,
+  1920,
+  1080
+ ],
+ "background": "#e9d3a8",
+ "floor": {
+  "y": 1040,
+  "horizon": 560,
+  "unit": 1.73
+ },
+ "lighting": {
+  "vignette": {
+   "color": "#3a2410",
+   "opacity": 0.2
+  }
+ },
+ "focus": {
+  "depth": 1,
+  "range": 0.6
+ },
+ "marks": {
+  "yard-left": {
+   "x": 520,
+   "y": 960
+  },
+  "yard-center": {
+   "x": 980,
+   "y": 930
+  },
+  "yard-right": {
+   "x": 1300,
+   "y": 900
+  },
+  "porch": {
+   "x": 860,
+   "y": 780
+  },
+  "bench": {
+   "x": 1500,
+   "y": 905
+  },
+  "pump": {
+   "x": 1480,
+   "y": 990
+  }
+ },
+ "layers": [
+  {
+   "id": "bg",
+   "z": -100,
+   "parallax": 1.0,
+   "image": "backgrounds/bg-uthan-new.png",
+   "x": 0,
+   "y": 0,
+   "width": 1920,
+   "height": 1080
+  }
+ ]
+}

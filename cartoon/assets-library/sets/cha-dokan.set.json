@@ -1,0 +1,66 @@
+{
+ "id": "cha-dokan",
+ "name": "করিমের চায়ের দোকান",
+ "status": "draft",
+ "about": "A locked background as one image layer (never split or redrawn): everyone stands in front of it. Floor and marks measured by eye on a 100 px grid: tune them on stills before an episode.",
+ "world": [
+  1920,
+  1080
+ ],
+ "bounds": [
+  0,
+  0,
+  1920,
+  1080
+ ],
+ "background": "#e9d3a8",
+ "floor": {
+  "y": 1040,
+  "horizon": 560,
+  "unit": 1.85
+ },
+ "lighting": {
+  "vignette": {
+   "color": "#3a2410",
+   "opacity": 0.2
+  }
+ },
+ "focus": {
+  "depth": 1,
+  "range": 0.6
+ },
+ "marks": {
+  "front-left": {
+   "x": 330,
+   "y": 1050
+  },
+  "front-center": {
+   "x": 870,
+   "y": 1060
+  },
+  "road": {
+   "x": 1330,
+   "y": 960
+  },
+  "road-far": {
+   "x": 1230,
+   "y": 800
+  },
+  "right": {
+   "x": 1560,
+   "y": 1010
+  }
+ },
+ "layers": [
+  {
+   "id": "bg",
+   "z": -100,
+   "parallax": 1.0,
+   "image": "backgrounds/bg-cha-dokan-new.png",
+   "x": 0,
+   "y": 0,
+   "width": 1920,
+   "height": 1080
+  }
+ ]
+}

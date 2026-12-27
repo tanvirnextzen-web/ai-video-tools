@@ -11,8 +11,10 @@
              ("একটা গেল..." "দুইটা গেল..." "তিনটা!"); Arif catches the third:
              "পুচু, আমি ধরে রেখেছি।"; it tugs him and slips out of his fist
 
-Staging: Karim behind his counter (upstage), Arif and Puchu downstage, the magnet between them;
-nobody crosses anybody (tests/test_pilot.py and tools/qa/staging_qa.py check it per frame).
+Staging: pilot.staging.json (the set, who stands on which mark, the shots), built by tools/staging:
+Karim behind his counter (upstage), Arif and Puchu downstage, the magnet between them; nobody
+crosses anybody (tests/test_pilot.py and tools/qa/staging_qa.py check it per frame). The camera is
+measured from the marks, so a staging with other marks or another set re-frames by itself.
 The line timings are placeholders until the voices are in (step 2): the mouths come from the text
 (tools/layers/bn_visemes.py) over each line's slot.
 """
@@ -21,10 +23,13 @@ import json, math, pathlib, sys
 D = pathlib.Path(__file__).resolve().parent
 RIGS = D.parent
 sys.path.insert(0, str(D.parents[1] / "tools/layers"))
+sys.path.insert(0, str(D.parents[1] / "tools"))
 from bn_visemes import cues as bn_cues  # noqa: E402
 from rigkit import add_elbow_tracks, add_joint_tracks  # noqa: E402
+import staging  # noqa: E402
 
-W, H, FPS = 1280, 720, 24
+STAGING = json.loads((D / "pilot.staging.json").read_text(encoding="utf-8"))
+FPS = STAGING["fps"]
 # The performance is keyed on a base clock; with the voices in (voice-timeline.json, voice_pilot.py)
 # the lines take their real lengths, and everything from SHIFT_AT on moves by SHIFT so the counting
 # line ("দুইটা গেল...", 2.1 s spoken) ends before "তিনটা!".
@@ -32,15 +37,8 @@ VOICES = D / "voice-timeline.json"
 VT = {l["text"]: l for l in json.loads(VOICES.read_text(encoding="utf-8"))["lines"]} if VOICES.exists() else {}
 SHIFT_AT, SHIFT = 12.6, (0.9 if VT else 0.0)
 rt = lambda t: round(t + SHIFT, 4) if t >= SHIFT_AT else t
-DUR = rt(17.3 if VT else 17.5)
+DUR = rt(17.3 if VT else STAGING["duration"])
 E, OUT, IO, IN = "sineInOut", [0.33, 1, 0.68, 1], [0.65, 0, 0.35, 1], [0.5, 0, 0.75, 0]
-CUT_B, CUT_C = 5.0, 9.6
-
-# ------------------------------------------------------------------ cast: x, feet y, figure height
-ORIGIN_Y = {"arif": 694, "puchu": 590, "karim": 742}
-WIDTH = {"arif": 286, "puchu": 355, "karim": 371}
-CAST = {"karim": (175, 610, 300, 6), "arif": (470, 682, 215, 8), "puchu": (730, 684, 110, 8)}
-SC = {n: round(h / ORIGIN_Y[n], 4) for n, (_, _, h, _) in CAST.items()}
 
 # ------------------------------------------------------------------ lines (approved script; slots until the voices)
 LINES = [  # (actor, text, at, duration)
@@ -53,33 +51,37 @@ LINES = [  # (actor, text, at, duration)
     ("arif", "পুচু, আমি ধরে রেখেছি।", 14.0, 1.9),
 ]
 
-# ------------------------------------------------------------------ set: the vector set, depths spread wider
-src = json.loads((RIGS / "tv-proof-15s-newcode/scene.json").read_text(encoding="utf-8"))
-DEPTH = {"sky": 0.08, "hills": 0.25, "houses": 0.5, "veranda": 0.8, "stall": 1.0, "counter-front": 1.0,
-         "ground": 1.0, "fg": 1.35}
-layers = [dict(l, parallax=DEPTH[l["id"]]) for l in src["layers"] if l["id"] in DEPTH]
+# ------------------------------------------------------------------ the lines' real slots (the voices'), for the staging's checks
+def line_slot(text, at, dur):
+    v = VT.get(text)
+    return rt(at), (v["dur"] if v else dur)
+
+
+SLOTS = [{"actor": a, "at": line_slot(t, at, d)[0], "duration": line_slot(t, at, d)[1]} for a, t, at, d in LINES]
+
+# ------------------------------------------------------------------ set, cast on their marks, shadows, camera: the staging
+OUT_PATH = D / "pilot.scene.json"
+base, stage = staging.build(STAGING, OUT_PATH, duration=DUR, lines=SLOTS)
+for w in stage["warnings"]:
+    print("staging:", w)
+P = stage["placed"]
+SET = stage["set"]
+layers = base["layers"]
 
 
 def shadow(id_, x, y, rx, ry, core=0.46, soft=0.24):
-    """A contact shadow: a dark core and a wider soft penumbra (both on the ground plane)."""
-    return {"id": id_, "z": -5, "x": x, "y": y,
-            "art": (f"<ellipse cx='0' cy='0' rx='{rx * 1.45:.1f}' ry='{ry * 1.6:.1f}' fill='#3a2410' opacity='{soft}'/>"
-                    f"<ellipse cx='0' cy='0' rx='{rx:.1f}' ry='{ry:.1f}' fill='#2a1808' opacity='{core}'/>")}
+    return {"id": id_, "z": -5, "x": x, "y": y, "art": staging.shadow_art(rx, ry, core, soft)}
 
 
-for n in ("arif", "puchu"):
-    x, g, h, _ = CAST[n]
-    rx = WIDTH[n] * SC[n] * 0.4
-    layers.append(shadow(f"sh_{n}", x, g + 1, rx, max(4.5, rx * 0.16)))
-layers.append(shadow("sh_counter", 172, 622, 168, 7, core=0.34, soft=0.18))      # under the counter's front
 layers.append(dict(shadow("sh_pile", 696, 691, 30, 4.5, core=0.4, soft=0.2), opacity=0))  # the spoons' heap
 
 # ------------------------------------------------------------------ props (the approved storyboard's art, unchanged)
 old = {p["id"]: p for p in json.loads((RIGS / "tan-dilei-ashe/scene-final.json").read_text(encoding="utf-8"))["props"]}
-MAG = (694, 686)
+MAG = SET.mark("ground-front")[:2]
 props = [{"id": "magnet", "art": old["magnet"]["art"], "x": MAG[0], "y": MAG[1], "rotation": -62, "scale": 0.8, "z": 7.5}]
 layers.append(shadow("sh_magnet", MAG[0] + 2, MAG[1] + 6, 15, 3.2, core=0.4, soft=0.2))
-SPOON0 = {i: (78 + 34 * (i - 1), 446) for i in range(1, 6)}
+CT = SET.mark("counter-top")[:2]
+SPOON0 = {i: (CT[0] + 34 * (i - 1), CT[1]) for i in range(1, 6)}
 R0 = 52            # lying on the counter (the art stands at 38°), clear of Karim's chest
 for i in range(1, 6):
     props.append({"id": f"spoon{i}", "art": old[f"spoon{i}"]["art"], "x": SPOON0[i][0], "y": SPOON0[i][1],
@@ -119,8 +121,8 @@ T("layers.sh_pile.opacity", [[0, 0], [2.28, 0], [2.32, 0.55], [8.33, 0.55], [8.3
 
 # ------------------------------------------------------------------ Arif's catch: the right arm solved to the spoon (FK, so the elbow
 # patches bake from real angles), then held; the spoon sits in the grip while held
-AX, AY, _, _ = CAST["arif"]
-S_A = SC["arif"]
+AX, AY = P["arif"]["x"], P["arif"]["y"]
+S_A = P["arif"]["scale"]
 SH_R = (-84, -354)
 U0 = (-21, 82)               # upper arm, shoulder -> elbow (setup)
 F0 = (-15 - 1.35, 68 + 27)   # forearm + palm (the grip anchor): elbow -> palm
@@ -329,23 +331,10 @@ for actor, text, at, dur in LINES:
     script.append({"at": rt(at), "actor": actor, "action": "say", "text": text, "duration": dur, "bubble": False,
                    "cues": cues})
 
-# ------------------------------------------------------------------ camera: three shots, each a slow move (no zoom on a line-up)
-H1 = CUT_B - 0.01
-H2 = CUT_C - 0.01
-T("camera.x", [[0, 410], [H1, 440, E], [CUT_B, 748], [H2, 752, E], [CUT_C, 312], [DUR, 300, E]], retime=False)
-T("camera.y", [[0, 500], [H1, 496, E], [CUT_B, 624], [H2, 622, E], [CUT_C, 470], [DUR, 466, E]], retime=False)
-T("camera.zoom", [[0, 1.48], [H1, 1.56, E], [CUT_B, 4.4], [H2, 4.68, E], [CUT_C, 1.85], [DUR, 1.94, E]], retime=False)
-# depth of field: the set soft behind the close-up, a little in the two-shot
-T("camera.blur", [[0, 0], [H1, 0], [CUT_B, 2.6], [H2, 2.6], [CUT_C, 1.4], [DUR, 1.4]], retime=False)
-
-actors = [{"id": n, "character": n, "x": x, "y": g, "scale": SC[n], "z": z, "seed": 11 + 7 * i}
-          for i, (n, (x, g, h, z)) in enumerate(CAST.items())]
-scene = {"format": "toon-scene", "version": 1, "width": W, "height": H, "fps": FPS, "background": "#ffe9c4",
-         "duration": DUR, "layers": layers, "characters": {n: f"../rig-{n}/{n}-rig.toon.json" for n in CAST},
-         "camera": {"x": 410, "y": 500, "zoom": 1.48, "focus": 1, "focusRange": 0.6},
-         "lighting": {"vignette": {"color": "#3a2410", "opacity": 0.22}},
-         "actors": actors, "props": props, "tracks": tracks, "script": sorted(script, key=lambda a: a["at"])}
-out = D / "pilot.scene.json"
+# ------------------------------------------------------------------ camera: the staging's shots (measured from the marks)
+tracks.update(base["tracks"])
+scene = dict(base, props=props, tracks=tracks, script=sorted(script, key=lambda a: a["at"]))
+out = OUT_PATH
 out.write_text(json.dumps(scene, ensure_ascii=False), encoding="utf-8")
 add_elbow_tracks(out, "arif", fps=FPS)
 add_elbow_tracks(out, "karim", fps=FPS)

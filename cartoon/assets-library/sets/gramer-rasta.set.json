@@ -1,0 +1,66 @@
+{
+ "id": "gramer-rasta",
+ "name": "গ্রামের রাস্তা",
+ "status": "draft",
+ "about": "A locked background as one image layer (never split or redrawn): everyone stands in front of it. Floor and marks measured by eye on a 100 px grid: tune them on stills before an episode.",
+ "world": [
+  1920,
+  1080
+ ],
+ "bounds": [
+  0,
+  0,
+  1920,
+  1080
+ ],
+ "background": "#e9d3a8",
+ "floor": {
+  "y": 1040,
+  "horizon": 600,
+  "unit": 1.8
+ },
+ "lighting": {
+  "vignette": {
+   "color": "#3a2410",
+   "opacity": 0.2
+  }
+ },
+ "focus": {
+  "depth": 1,
+  "range": 0.6
+ },
+ "marks": {
+  "road-near": {
+   "x": 960,
+   "y": 1010
+  },
+  "road-mid": {
+   "x": 1000,
+   "y": 830
+  },
+  "road-far": {
+   "x": 1030,
+   "y": 680
+  },
+  "left-gate": {
+   "x": 650,
+   "y": 800
+  },
+  "right-verge": {
+   "x": 1380,
+   "y": 900
+  }
+ },
+ "layers": [
+  {
+   "id": "bg",
+   "z": -100,
+   "parallax": 1.0,
+   "image": "backgrounds/bg-gramer-rasta-new.png",
+   "x": 0,
+   "y": 0,
+   "width": 1920,
+   "height": 1080
+  }
+ ]
+}

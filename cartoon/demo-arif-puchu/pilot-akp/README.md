@@ -43,11 +43,15 @@ PYTHONUTF8=1 ../../.venv/Scripts/python.exe test_pilot.py                   # ag
 
 ## Shots
 
+The set, the marks and the shots are data: [pilot.staging.json](pilot.staging.json), built by
+[tools/staging](../../tools/staging/README.md). The cameras below are measured from the marks,
+not keyed by hand, so moving someone or changing the set re-frames the shots by itself.
+
 | Time | Shot | Camera | Action |
 |---|---|---|---|
-| 0.0–5.0 | A: wide three-shot | Truck right 410 → 440, push 1.48 → 1.56 | Puchu taps the magnet: "টান দিলেই আসে!". A spoon flies off Karim's counter, over Arif, to the magnet. Karim: "আরে! আমার চামচ!" (hands up, then a point at the magnet). |
-| 5.0–9.6 | B: close-up on Puchu | Push 4.40 → 4.68, depth of field 2.6 px | "চিন্তা কইরো না। টান দিলেই আসে!", a paw tap. A second spoon lands and Puchu smiles. |
-| 9.6–18.2 | C: two-shot, Karim and Arif | Truck left 312 → 300, push 1.85 → 1.94, depth of field 1.4 px | Karim counts the spoons as they go: "একটা গেল..." "দুইটা গেল..." "তিনটা!". Arif catches the third: "পুচু, আমি ধরে রেখেছি।". It tugs him, then slips out of his fist. |
+| 0.0–5.0 | A: `wide` on all three | Truck right 417 → 446, push 1.48 → 1.55 | Puchu taps the magnet: "টান দিলেই আসে!". A spoon flies off Karim's counter, over Arif, to the magnet. Karim: "আরে! আমার চামচ!" (hands up, then a point at the magnet). |
+| 5.0–9.6 | B: `close` on Puchu | Push 4.26 → 4.51, depth of field 2.6 px | "চিন্তা কইরো না। টান দিলেই আসে!", a paw tap. A second spoon lands and Puchu smiles. |
+| 9.6–18.2 | C: `two` on Karim and Arif | Truck left 313 → 301, push 1.94 → 2.03, depth of field 1.4 px | Karim counts the spoons as they go: "একটা গেল..." "দুইটা গেল..." "তিনটা!". Arif catches the third: "পুচু, আমি ধরে রেখেছি।". It tugs him, then slips out of his fist. |
 
 ## What step 1 changed, compared with the all-cast proof
 

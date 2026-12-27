@@ -1,0 +1,13 @@
+{
+ "about": "The pilot's staging: Karim behind his counter (upstage), Arif and Puchu downstage, three shots. make_pilot.py builds the scene from it; the lines and the duration come from the voices.",
+ "set": "tea-stall-vector",
+ "canvas": "16:9",
+ "fps": 24,
+ "duration": 17.5,
+ "cast": [{"id": "karim", "mark": "counter"}, {"id": "arif", "mark": "front-left"}, {"id": "puchu", "mark": "front-right"}],
+ "shots": [
+  {"at": 0, "type": "wide", "on": ["karim", "arif", "puchu"], "about": "A: the three-shot, a slow truck right and push"},
+  {"at": 5.0, "type": "close", "on": ["puchu"], "about": "B: Puchu, the set soft behind him"},
+  {"at": 9.6, "type": "two", "on": ["karim", "arif"], "about": "C: Karim counts, Arif catches the last spoon"}
+ ]
+}

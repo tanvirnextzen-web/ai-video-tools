@@ -1,0 +1,130 @@
+{
+ "id": "tea-stall-vector",
+ "name": "করিমের চায়ের দোকান (vector)",
+ "about": "Karim's tea stall drawn as vector layers (from tv-proof-15s-newcode; not locked art). The counter front is its own layer, so someone can stand behind it.",
+ "status": "ready",
+ "world": [
+  1280,
+  720
+ ],
+ "bounds": [
+  -300,
+  -200,
+  1580,
+  800
+ ],
+ "background": "#ffe9c4",
+ "floor": {
+  "y": 620,
+  "horizon": null,
+  "unit": 1.0
+ },
+ "lighting": {
+  "vignette": {
+   "color": "#3a2410",
+   "opacity": 0.22
+  }
+ },
+ "focus": {
+  "depth": 1,
+  "range": 0.6
+ },
+ "marks": {
+  "counter": {
+   "x": 175,
+   "y": 610,
+   "z": 6,
+   "shadow": false,
+   "about": "behind the counter, legs hidden by counter-front"
+  },
+  "front-left": {
+   "x": 470,
+   "y": 682
+  },
+  "front-center": {
+   "x": 610,
+   "y": 684
+  },
+  "front-right": {
+   "x": 730,
+   "y": 684
+  },
+  "veranda": {
+   "x": 1120,
+   "y": 640,
+   "about": "in front of the veranda, upstage right"
+  },
+  "far-right": {
+   "x": 960,
+   "y": 668
+  },
+  "counter-top": {
+   "x": 78,
+   "y": 446,
+   "about": "spoons and cups lie here (a prop mark)"
+  },
+  "ground-front": {
+   "x": 694,
+   "y": 686,
+   "about": "a prop on the ground between front-left and front-right"
+  }
+ },
+ "layers": [
+  {
+   "id": "sky",
+   "z": -100,
+   "parallax": 0.08,
+   "art": "<rect x='-400' y='-300' width='2080' height='1100' fill='#ffe9c4'/><circle cx='1140' cy='92' r='46' fill='#ffd94d'/><g fill='#fff'><ellipse cx='430' cy='88' rx='92' ry='27'/><ellipse cx='760' cy='140' rx='72' ry='22'/><ellipse cx='180' cy='150' rx='64' ry='20'/></g>"
+  },
+  {
+   "id": "hills",
+   "z": -80,
+   "parallax": 0.25,
+   "art": "<path d='M-400 560 Q100 380 520 520 T1500 500 L1500 800 L-400 800 Z' fill='#8ccb6a'/>"
+  },
+  {
+   "id": "houses",
+   "z": -60,
+   "parallax": 0.5,
+   "art": "<g transform='translate(500,392)'><rect width='190' height='228' fill='#f6d7a8'/><path d='M-16 0 L95 -72 L206 0 Z' fill='#9aa3a8'/><rect x='72' y='104' width='48' height='124' fill='#6b4226'/><rect x='18' y='42' width='40' height='46' fill='#dff3ff'/></g><g transform='translate(838,470)'><rect x='-11' width='22' height='150' fill='#8a5a3b'/><circle cx='0' cy='-42' r='74' fill='#4e9b47'/><circle cx='-58' cy='6' r='48' fill='#5cab52'/><circle cx='58' cy='6' r='48' fill='#43913f'/></g>"
+  },
+  {
+   "id": "stall",
+   "z": -45,
+   "parallax": 1.0,
+   "art": "<rect x='6' y='300' width='15' height='320' fill='#6b4226'/><rect x='318' y='300' width='15' height='320' fill='#6b4226'/><path d='M-24 306 L170 216 L364 306 L330 306 L170 246 L10 306 Z' fill='#d94f3d'/><rect x='26' y='468' width='292' height='152' fill='#a9743f'/><rect x='14' y='450' width='316' height='28' rx='8' fill='#7c4f27'/><rect x='40' y='356' width='120' height='14' fill='#7c4f27'/><g fill='#fff'><rect x='52' y='330' width='24' height='26' rx='4'/><rect x='88' y='330' width='24' height='26' rx='4'/><rect x='124' y='330' width='24' height='26' rx='4'/></g><circle cx='282' cy='408' r='30' fill='#5b7d8a'/><rect x='270' y='366' width='24' height='16' fill='#46626d'/>"
+  },
+  {
+   "id": "veranda",
+   "z": -44,
+   "parallax": 0.8,
+   "art": "<rect x='982' y='300' width='330' height='320' fill='#f9e3c0'/><path d='M958 306 L1147 214 L1336 306 Z' fill='#b45a1b'/><rect x='1102' y='418' width='84' height='202' fill='#6b4226'/><rect x='1014' y='372' width='58' height='68' fill='#dff3ff'/><rect x='962' y='584' width='300' height='36' fill='#d9b380'/><rect x='990' y='330' width='14' height='254' fill='#8a5a3b'/>"
+  },
+  {
+   "id": "ground",
+   "z": -40,
+   "parallax": 1.0,
+   "art": "<rect x='-400' y='620' width='2080' height='300' fill='#c99a5b'/><ellipse cx='640' cy='662' rx='430' ry='34' fill='#d8ae72'/><g fill='#6db84f'><ellipse cx='150' cy='682' rx='110' ry='16'/><ellipse cx='1130' cy='688' rx='120' ry='17'/></g>"
+  },
+  {
+   "id": "counter-front",
+   "z": 7,
+   "parallax": 1.0,
+   "art": "<rect x='26' y='478' width='292' height='142' fill='#a9743f'/><rect x='14' y='450' width='316' height='28' rx='8' fill='#7c4f27'/><g stroke='#8a5a2b' stroke-width='5'><path d='M90 492 L90 606'/><path d='M170 492 L170 606'/><path d='M250 492 L250 606'/></g>"
+  },
+  {
+   "id": "fg",
+   "z": 40,
+   "parallax": 1.35,
+   "art": "<g><circle cx='36' cy='692' r='17' fill='#f5a623'/><circle cx='76' cy='704' r='13' fill='#e2584a'/><circle cx='1244' cy='692' r='17' fill='#f5a623'/><circle cx='1204' cy='704' r='13' fill='#e2584a'/></g>"
+  },
+  {
+   "id": "sh_counter",
+   "z": -5,
+   "x": 172,
+   "y": 622,
+   "parallax": 1.0,
+   "art": "<ellipse cx='0' cy='0' rx='243.6' ry='11.2' fill='#3a2410' opacity='0.18'/><ellipse cx='0' cy='0' rx='168.0' ry='7.0' fill='#2a1808' opacity='0.34'/>"
+  }
+ ]
+}

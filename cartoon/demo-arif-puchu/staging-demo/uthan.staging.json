@@ -1,0 +1,15 @@
+{
+ "about": "Demo: the same builder on another set (the locked uthan background), the shots made from the lines (auto). No performance: rest poses only.",
+ "set": "uthan",
+ "canvas": "16:9",
+ "fps": 24,
+ "duration": 10,
+ "cast": [{"id": "ma", "mark": "porch"}, {"id": "arif", "mark": "yard-left"}, {"id": "puchu", "mark": "yard-center"}],
+ "shots": "auto",
+ "lines": [
+  {"actor": "ma", "at": 0.8, "duration": 1.6, "to": "arif"},
+  {"actor": "arif", "at": 3.2, "duration": 1.4},
+  {"actor": "puchu", "at": 5.6, "duration": 1.2},
+  {"actor": "ma", "at": 7.8, "duration": 1.5, "to": "all"}
+ ]
+}
