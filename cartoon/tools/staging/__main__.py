@@ -3,6 +3,7 @@
     python -m staging sets                               # the set library and each set's marks
     python -m staging build ep.staging.json -o ep.scene.json   # the base scene (set, cast, camera)
     python -m staging shots ep.staging.json              # the planned shots, without writing anything
+    python -m staging episode ep.episode.json -o ep.scene.json # the whole scene: staging + lines + props + beats
 """
 import argparse
 import json
@@ -22,7 +23,18 @@ def main(argv=None):
     b.add_argument("-o", "--out", required=True)
     s = sub.add_parser("shots")
     s.add_argument("staging")
+    e = sub.add_parser("episode")
+    e.add_argument("episode")
+    e.add_argument("-o", "--out", required=True)
     a = ap.parse_args(argv)
+    if a.cmd == "episode":
+        from .episode import build_episode
+        scene, info = build_episode(a.episode, a.out)
+        for w in info["warnings"]:
+            print("warn", w, file=sys.stderr)
+        print(f"wrote {a.out}: {scene['duration']} s, {len(info['shots'])} shots, "
+              f"{sum(1 for x in scene['script'] if x['action'] == 'say')} lines, {len(scene['tracks'])} tracks")
+        return 0
     if a.cmd == "sets":
         for n in list_sets():
             with warnings.catch_warnings():

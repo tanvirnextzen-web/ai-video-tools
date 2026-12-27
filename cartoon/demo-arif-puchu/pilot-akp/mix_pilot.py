@@ -33,24 +33,9 @@ def run(cmd, **kw):
 
 
 def events(scene):
-    tr, script = scene["tracks"], scene["script"]
-    ev = []
-    for i in range(1, 6):
-        ys = tr.get(f"props.spoon{i}.y")
-        if not ys:
-            continue
-        rest = ys[0][1]
-        leave = next(k[0] for k in ys[1:] if k[1] != rest)          # the first key off the counter
-        prev = [k for k in ys if k[0] < leave][-1][0]
-        ev.append(("whoosh.wav", prev + 0.02, 0.38, 0.32))
-        if i < 5:
-            ev.append(("ding.wav", ys[-1][0], 0.75, 0.55))
-    for a in script:
-        if a["action"] == "grab":
-            ev.append(("pop.wav", a["at"], 0.14, 0.7))
-        if a["action"] == "release":
-            ev.append(("slide-whistle.wav", a["at"], 0.64, 0.4))
-    return sorted(ev, key=lambda e: e[1])
+    """The sound events the beats wrote next to the scene (pilot.sfx.json: [file, at, length, gain])."""
+    sfx = json.loads((D / "pilot.sfx.json").read_text(encoding="utf-8"))["events"]
+    return sorted((tuple(e) for e in sfx), key=lambda e: e[1])
 
 
 def mix(scene, out_wav):

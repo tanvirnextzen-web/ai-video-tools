@@ -49,6 +49,12 @@
   "right": {
    "x": 1560,
    "y": 1010
+  },
+  "kettle": {
+   "x": 598,
+   "y": 588,
+   "shadow": false,
+   "about": "a prop / smoke point, not a place to stand"
   }
  },
  "layers": [
@@ -61,6 +67,17 @@
    "y": 0,
    "width": 1920,
    "height": 1080
+  }
+ ],
+ "life": [
+  {
+   "particles": {
+    "preset": "smoke",
+    "scale": 0.5,
+    "layer": "behind"
+   },
+   "mark": "kettle",
+   "about": "steam rising from the painted kettle / pot"
   }
  ]
 }

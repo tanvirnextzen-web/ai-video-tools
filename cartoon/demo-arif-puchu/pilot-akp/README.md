@@ -43,9 +43,13 @@ PYTHONUTF8=1 ../../.venv/Scripts/python.exe test_pilot.py                   # ag
 
 ## Shots
 
-The set, the marks and the shots are data: [pilot.staging.json](pilot.staging.json), built by
-[tools/staging](../../tools/staging/README.md). The cameras below are measured from the marks,
-not keyed by hand, so moving someone or changing the set re-frames the shots by itself.
+The whole pilot is data, with no code of its own: [pilot.staging.json](pilot.staging.json) (the set,
+the marks, the light) and [pilot.episode.json](pilot.episode.json) (the lines, the props, the shots
+and the beats tied to the lines), built by [tools/staging](../../tools/staging/README.md).
+`make_pilot.py` only calls `build_episode`; the sounds come from the beats (`pilot.sfx.json`,
+which `mix_pilot.py` reads). The cameras are measured from the marks, the arms solved to what
+they reach for, the looks follow whoever holds the attention. So moving someone, changing the set
+or a voice coming in longer re-stages the pilot by itself.
 
 | Time | Shot | Camera | Action |
 |---|---|---|---|

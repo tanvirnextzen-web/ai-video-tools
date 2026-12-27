@@ -20,7 +20,7 @@ from . import camera
 from .sets import CARTOON, load_cast, load_set
 
 CANVAS = {"16:9": (1280, 720), "9:16": (720, 1280), "1:1": (1080, 1080)}
-STAGING_KEYS = {"set", "canvas", "fps", "duration", "cast", "shots", "lines", "about"}
+STAGING_KEYS = {"set", "canvas", "fps", "duration", "cast", "shots", "lines", "mood", "about"}
 CAST_KEYS = {"id", "mark", "z", "shadow", "seed"}
 
 
@@ -124,8 +124,12 @@ def build(staging, out_path, duration=None, lines=None, strict=True):
              "actors": [{"id": n, "character": n, "x": p["x"], "y": p["y"], "scale": p["scale"], "z": p["z"],
                          "seed": p["seed"]} for n, p in placed.items()],
              "props": [], "tracks": dict(cam_tracks), "script": []}
-    if st.d.get("lighting"):
-        scene["lighting"] = json.loads(json.dumps(st.d["lighting"]))
+    light = st.lighting(staging.get("mood"))
+    if light:
+        scene["lighting"] = light
+    life_script, life_tracks = st.life(dur)
+    scene["script"] += life_script
+    scene["tracks"].update(life_tracks)
     info = {"set": st, "placed": placed, "shots": planned, "warnings": warns}
     return scene, info
 

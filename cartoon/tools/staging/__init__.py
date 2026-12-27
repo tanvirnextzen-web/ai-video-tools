@@ -6,6 +6,8 @@ shots planned from where everyone stands. See README.md.
 """
 from .build import build, place, shadow_art
 from .camera import auto_shots, plan
+from .episode import build_episode
 from .sets import list_sets, load_cast, load_set
 
-__all__ = ["build", "place", "shadow_art", "auto_shots", "plan", "list_sets", "load_cast", "load_set"]
+__all__ = ["build", "place", "shadow_art", "auto_shots", "plan", "list_sets", "load_cast", "load_set",
+           "build_episode"]

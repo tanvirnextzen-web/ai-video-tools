@@ -45,6 +45,12 @@
   "back-wall": {
    "x": 700,
    "y": 830
+  },
+  "stove": {
+   "x": 1430,
+   "y": 590,
+   "shadow": false,
+   "about": "a prop / smoke point, not a place to stand"
   }
  },
  "layers": [
@@ -57,6 +63,17 @@
    "y": 0,
    "width": 1920,
    "height": 1080
+  }
+ ],
+ "life": [
+  {
+   "particles": {
+    "preset": "smoke",
+    "scale": 0.8,
+    "layer": "behind"
+   },
+   "mark": "stove",
+   "about": "steam rising from the painted kettle / pot"
   }
  ]
 }

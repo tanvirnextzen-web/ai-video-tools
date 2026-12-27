@@ -1,0 +1,53 @@
+{
+ "about": "The pilot as data: who says what, when (the voices give each line its length), the props, and the beats tied to the lines. tools/staging/episode.py builds the scene; make_pilot.py only calls it.",
+ "staging": "pilot.staging.json",
+ "voices": "voice-timeline.json",
+ "duration": {"line": "a1", "end": true, "offset": 1.91},
+ "shots": [
+  {"at": 0, "type": "wide", "on": ["karim", "arif", "puchu"], "about": "A: the three-shot, a slow truck right and push"},
+  {"at": {"line": "p2", "offset": -0.4}, "type": "close", "on": ["puchu"], "about": "B: Puchu, the set soft behind him"},
+  {"at": {"line": "k2", "offset": -0.3}, "type": "two", "on": ["karim", "arif"], "about": "C: Karim counts, Arif catches the last spoon"}
+ ],
+ "props": [
+  {"id": "magnet", "kind": "magnet", "mark": "ground-front", "shadow": true},
+  {"id": "spoon1", "kind": "spoon", "mark": "counter-top", "dx": 0},
+  {"id": "spoon2", "kind": "spoon", "mark": "counter-top", "dx": 34},
+  {"id": "spoon3", "kind": "spoon", "mark": "counter-top", "dx": 68},
+  {"id": "spoon4", "kind": "spoon", "mark": "counter-top", "dx": 102},
+  {"id": "spoon5", "kind": "spoon", "mark": "counter-top", "dx": 136}
+ ],
+ "lines": [
+  {"id": "p1", "actor": "puchu", "text": "টান দিলেই আসে!", "at": 0.6, "duration": 1.35},
+  {"id": "k1", "actor": "karim", "text": "আরে! আমার চামচ!", "after": "p1", "gap": 0.6, "duration": 2.0},
+  {"id": "p2", "actor": "puchu", "text": "চিন্তা কইরো না। টান দিলেই আসে!", "after": "k1", "gap": 1.1, "duration": 2.6, "to": "karim"},
+  {"id": "k2", "actor": "karim", "text": "একটা গেল...", "after": "p2", "gap": 1.65, "duration": 1.24},
+  {"id": "k3", "actor": "karim", "text": "দুইটা গেল...", "after": "k2", "gap": 0.38, "duration": 1.2},
+  {"id": "k4", "actor": "karim", "text": "তিনটা!", "after": "k3", "gap": 0.2, "duration": 0.56},
+  {"id": "a1", "actor": "arif", "text": "পুচু, আমি ধরে রেখেছি।", "after": "k4", "gap": 0.58, "duration": 1.9, "to": "puchu"}
+ ],
+ "beats": [
+  {"do": "tap", "who": "puchu", "line": "p1", "offset": -0.05, "about": "Puchu slaps the magnet"},
+  {"do": "fly", "prop": "spoon1", "to": "magnet", "over": "arif", "heap": true, "line": "p1", "offset": 1.0, "duration": 0.7, "land": 16},
+  {"do": "emote", "who": "arif", "face": "surprised", "line": "p1", "offset": 1.0, "duration": 0.9},
+  {"do": "emote", "who": "karim", "face": "surprised", "line": "p1", "offset": 1.15, "duration": 0.7},
+  {"do": "emote", "who": "puchu", "face": "smile", "line": "k1", "offset": -0.25, "duration": 0.85},
+  {"do": "shock", "who": "karim", "line": "k1", "offset": -0.1, "duration": 1.0, "about": "আরে!: both hands up"},
+  {"do": "point", "who": "karim", "at": "magnet", "line": "k1", "offset": 1.15, "duration": 1.1},
+  {"do": "emote", "who": "arif", "face": "smile", "line": "k1", "offset": 1.6, "duration": 0.7},
+  {"do": "emote", "who": "puchu", "face": "smile", "line": "k1", "offset": 1.95, "duration": 0.75},
+  {"do": "tap", "who": "puchu", "line": "p2", "offset": 1.85},
+  {"do": "fly", "prop": "spoon2", "to": "magnet", "over": "arif", "heap": true, "line": "p2", "offset": 2.25, "duration": 0.7, "land": -22},
+  {"do": "emote", "who": "puchu", "face": "smile", "line": "p2", "end": true, "offset": 0.22, "duration": 4.0},
+  {"do": "point", "who": "karim", "at": "magnet", "line": "k2", "offset": 0.1, "duration": 1.2, "about": "একটা গেল"},
+  {"do": "fly", "prop": "spoon3", "to": "magnet", "over": "arif", "heap": true, "line": "k2", "offset": 0.3, "duration": 0.7, "land": 8},
+  {"do": "emote", "who": "arif", "face": "surprised", "line": "k2", "offset": 0.05, "duration": 0.75},
+  {"do": "point", "who": "karim", "at": "magnet", "line": "k3", "offset": 0.1, "duration": 1.6, "about": "দুইটা গেল"},
+  {"do": "fly", "prop": "spoon4", "to": "magnet", "over": "arif", "heap": true, "line": "k3", "offset": 0.3, "duration": 0.7, "land": -12},
+  {"do": "emote", "who": "arif", "face": "surprised", "line": "k3", "offset": 0.1, "duration": 0.8},
+  {"do": "shock", "who": "karim", "line": "k4", "offset": -0.15, "duration": 0.75, "about": "তিনটা!"},
+  {"do": "catch", "who": "arif", "prop": "spoon5", "hand": "R", "line": "a1", "offset": -0.6, "hold": 2.8, "tug": "magnet",
+   "about": "Arif catches the last spoon; the magnet tugs it out of his fist"},
+  {"do": "emote", "who": "arif", "face": "surprised", "line": "a1", "end": true, "offset": 0.81, "duration": 0.7},
+  {"do": "shock", "who": "karim", "line": "a1", "end": true, "offset": 0.9, "duration": 1.2}
+ ]
+}

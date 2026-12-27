@@ -15,7 +15,19 @@ ASSETS = CARTOON / "assets-library"
 LIB = ASSETS / "sets"
 
 SET_KEYS = {"id", "name", "about", "status", "world", "bounds", "background", "floor", "lighting", "focus", "marks",
-            "layers"}
+            "layers", "life", "moods"}
+LIFE_KEYS = {"particles", "drift", "mark", "x", "y", "about"}
+# Light moods, laid over a set's own lighting (a set's "moods" may override any of them). The engine's
+# lighting fields only: grade (a full-frame colour), ambient (darkness the point lights cut), vignette.
+MOODS = {
+    "morning": {"grade": {"color": "#ffe6c0", "opacity": 0.1, "blend": "soft-light"}},
+    "day": {"grade": {"color": "#fff4dc", "opacity": 0.05, "blend": "soft-light"}},
+    "afternoon": {"grade": {"color": "#ffc77a", "opacity": 0.12, "blend": "soft-light"}},
+    "evening": {"grade": {"color": "#ff9055", "opacity": 0.2, "blend": "soft-light"},
+                "ambient": {"color": "#3b2a5c", "opacity": 0.2}, "vignette": {"color": "#2a1830", "opacity": 0.3}},
+    "night": {"grade": {"color": "#5d6dc4", "opacity": 0.18, "blend": "soft-light"},
+              "ambient": {"color": "#1c1f55", "opacity": 0.5}, "vignette": {"color": "#000000", "opacity": 0.38}},
+}
 LAYER_KEYS = {"id", "z", "parallax", "art", "image", "x", "y", "width", "height", "scale", "opacity", "about"}
 MARK_KEYS = {"x", "y", "z", "shadow", "about"}
 CAST_KEYS = {"rig", "height", "rigHeight", "rigWidth", "kind"}
@@ -52,6 +64,10 @@ class Set:
             _strict(l, LAYER_KEYS, f"set {self.id} layer {l.get('id')}")
             if ("art" in l) == ("image" in l):
                 raise ValueError(f"set {self.id} layer {l['id']}: give exactly one of art / image")
+        for k, l in enumerate(d.get("life", [])):
+            _strict(l, LIFE_KEYS, f"set {self.id} life {k}")
+            if ("particles" in l) == ("drift" in l):
+                raise ValueError(f"set {self.id} life {k}: give exactly one of particles / drift")
         if d.get("status", "ready") != "ready":
             warnings.warn(f"set {self.id} is {d['status']}: {d.get('about', '')}", stacklevel=2)
 
@@ -80,6 +96,34 @@ class Set:
             raise KeyError(f"set {self.id} has no mark {name!r}; marks: {sorted(self.marks)}")
         m = self.marks[name]
         return m["x"] + spec.get("dx", 0), m["y"] + spec.get("dy", 0), m
+
+    def lighting(self, mood=None):
+        """The set's lighting with a mood laid over it (None: the set's own)."""
+        light = json.loads(json.dumps(self.d.get("lighting", {})))
+        if mood:
+            moods = dict(MOODS, **self.d.get("moods", {}))
+            if mood not in moods:
+                raise ValueError(f"mood {mood!r}: use one of {sorted(moods)}")
+            for k, v in moods[mood].items():
+                light[k] = dict(light.get(k, {}), **v)
+        return light
+
+    def life(self, duration):
+        """The set's own life for a scene of `duration`: (script actions, layer tracks). Particles (smoke from a
+        kettle, a chimney) run the whole scene; a drifting layer (clouds) slides `drift.dx` px across it."""
+        script, tracks = [], {}
+        layers = {l["id"]: l for l in self.d["layers"]}
+        for l in self.d.get("life", []):
+            if "particles" in l:
+                x, y = (self.marks[l["mark"]]["x"], self.marks[l["mark"]]["y"]) if "mark" in l else (l["x"], l["y"])
+                script.append(dict({"at": 0, "action": "particles", "x": x, "y": y, "duration": duration}, **l["particles"]))
+            else:
+                d = l["drift"]
+                if d["layer"] not in layers:
+                    raise KeyError(f"set {self.id}: life drifts an unknown layer {d['layer']!r}")
+                x0 = layers[d["layer"]].get("x", 0)
+                tracks[f"layers.{d['layer']}.x"] = [[0, x0], [duration, round(x0 + d["dx"] * duration / d.get("over", duration), 2)]]
+        return script, tracks
 
     # ------------------------------------------------------------------ the layers, ready for a scene
     def layers(self):

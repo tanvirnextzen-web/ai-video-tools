@@ -1,31 +1,102 @@
-# tools/staging: sets, marks and shots as data
+# tools/staging: an episode as data
 
-A scene's place, who stands where and what the camera does are data, not code. An episode writes a
-`*.staging.json`; `staging.build` turns it into the base of a toon-scene: the set's layers, the cast
-on their marks at the set's scale, contact shadows, light, and camera tracks measured from where
-everyone stands. The episode's script then adds the performance (tracks, props, `script`).
+An episode is two files and no code:
 
-Change the set, a mark or a shot and the scene re-frames itself. Nothing is keyed by hand.
+- `<ep>.staging.json`: the set, who stands on which mark, the shots (or `"auto"`), the light's mood.
+- `<ep>.episode.json`: the lines (the voices give their lengths), the props on their marks, and the
+  beats (`tap`, `fly`, `point`, `shock`, `catch`, `emote`, `look`) tied to the lines.
+
+`staging.build_episode` turns them into a finished toon-scene: the set's layers, the cast on their
+marks at the set's scale, contact shadows, the mood's light, the set's life (smoke, drifting
+clouds), camera tracks measured from where everyone stands, the performance, the mouths on the
+voices, and a sound sidecar (`<ep>.sfx.json`) for the mix.
+
+Change the set, a mark, a shot or a line's length and everything re-stages itself. Nothing is keyed
+by hand and nothing names a pixel.
 
 ```
 cd cartoon/tools
 python -m staging sets                                   # the library: each set, its status and marks
 python -m staging shots ../demo-arif-puchu/pilot-akp/pilot.staging.json    # the planned shots
 python -m staging build ep.staging.json -o ep.scene.json # a base scene (rest poses), for stills
+python -m staging episode ep.episode.json -o ep.scene.json # the whole scene (+ ep.sfx.json)
 ```
 
-From Python (an episode script):
+`demo-arif-puchu/pilot-akp/pilot.episode.json` is the worked example; `make_pilot.py` only calls
+`build_episode`.
+
+## Episodes: `<ep>.episode.json`
+
+```json
+{
+ "staging": "ep.staging.json",
+ "voices": "voice-timeline.json",
+ "mood": "afternoon",
+ "duration": {"line": "a1", "end": true, "offset": 1.9},
+ "shots": [{"at": 0, "type": "wide", "on": ["karim", "arif", "puchu"]},
+           {"at": {"line": "p2", "offset": -0.4}, "type": "close", "on": ["puchu"]}],
+ "props": [{"id": "magnet", "kind": "magnet", "mark": "ground-front", "shadow": true},
+           {"id": "spoon1", "kind": "spoon", "mark": "counter-top", "dx": 34}],
+ "lines": [{"id": "p1", "actor": "puchu", "text": "...", "at": 0.6, "duration": 1.35},
+           {"id": "k1", "actor": "karim", "text": "...", "after": "p1", "gap": 0.6, "to": "puchu"}],
+ "beats": [{"do": "tap", "who": "puchu", "line": "p1", "offset": -0.05},
+           {"do": "fly", "prop": "spoon1", "to": "magnet", "over": "arif", "heap": true, "line": "p1", "offset": 1.0}]
+}
+```
+
+- **A time** is seconds, or `{"line": id, "end": bool, "offset": s}`. Lines, beats, shots and the
+  duration can all name a line, so a voice that comes in longer moves everything after it.
+- **A place** (`to`, `at`, `over`, `tug`) is a cast id, a prop id, a set mark or `[x, y]`.
+- **A line** has `at`, or `after` (another line's id, default the one before) and `gap`. With
+  `voices`, its length and mouth cues come from the voice (matched by its text); without, from
+  `duration` and the text (`tools/layers/bn_visemes.py`). `to` says who it is said to (a cast id, or
+  none: out front).
+- **Props** come from [props.json](../../assets-library/sets/props.json) by `kind` (art, scale,
+  rotation at rest, z, size, sounds), placed on a set mark (`dx`, `dy`) or at `x`, `y`.
+
+Beats, each keyed the way an animator keys it: a wind-up 2-3 frames before the move, an overshoot
+as it lands, a settle; the body squashes before and stretches into it; the forearm drags behind
+the upper arm. A beat can start before the last one has finished: it goes on from the pose held.
+
+| `do` | Fields | What it does |
+|---|---|---|
+| `tap` | `who` (a quad) | The front paw (leg_L) comes up and slaps down; the body rises and squashes. |
+| `fly` | `prop`, `to`, `over`, `spin` (turns), `land` (degrees from flat), `heap`, `duration`, `silent` | The prop wobbles, then flies along an arc (over `over`), turns over and lands. `heap`: a shadow under the pile darkens with each landing. Sounds come from the prop's kind. |
+| `point` | `who`, `at`, `hand`, `duration` | The arm is solved (IK, from the rig's skeleton) to point at the place, a little above shoulder height. The body leans that way; the head looks. |
+| `shock` | `who`, `duration` | Both hands up open beside the head, the second three frames after the first, a lean back, brows up, mouth open (if the voice is not using it). |
+| `catch` | `who`, `prop`, `hold`, `tug`, `hand`, `heap` | The prop flies off its place into the hand at the beat's time (onto the rig's grip anchor), is held for `hold` s, tugged towards `tug` in jerks (the body pulled after it, the other arm out for balance, an angry face), then slips out and flies on to `tug`. |
+| `emote` | `who`, `face` (`smile`, `happy`, `surprised`, `angry`, `sad`), `duration` | Brows and mouth switch to the face's drawings, if the rig has them; the mouth is left to the voice while the actor talks. |
+| `look` | `who`, `at`, `duration` | An explicit look, over the automatic ones. |
+
+Automatic, with no beat:
+
+- **Looks:** each head turns (a front-view tilt, never past 3.5°) to what holds its attention. In
+  order: what it was told to look at, a prop in the air, then whoever speaks. A speaker looks at
+  whoever the line is said `to`, or out front. After 1.2 s with nothing to look at, it comes back to the
+  front. Every turn has an anticipation the other way and a pass.
+- **Talking:** the head accents the stressed beats of its own lines with a small tilt.
+- **Animals:** tails swish all the time, harder for a second after something happens near them;
+  ears flick on events and on some of the others' lines.
+- **Joints:** the elbow patches and Puchu's tail joint are sampled from the bones after the build
+  (`tools/layers/rigkit.py`).
+
+## Light and life
+
+- `"mood"` (in the staging or the episode): `morning`, `day`, `afternoon`, `evening` or `night`. A
+  grade, an ambient and a vignette over the set's own lighting; a set's `"moods"` may override them.
+- A set's `"life"`: `particles` (smoke from a kettle or a stove, at a mark) and `drift` (a layer
+  moving slowly across the shot, e.g. clouds). They run for the whole scene.
+
+## From Python
 
 ```python
 sys.path.insert(0, "<cartoon>/tools")
 import staging
+scene, info = staging.build_episode("ep.episode.json", "ep.scene.json")
 base, info = staging.build(json.load(open("ep.staging.json")), "ep.scene.json", duration=DUR, lines=SLOTS)
-info["placed"]["arif"]   # x, y (feet), height, width, scale, z: where the performance starts from
-info["set"].mark("counter-top")   # a prop's place on the set
+info["placed"]["arif"]   # x, y (feet), height, width, scale, z
+info["set"].mark("counter-top")
 ```
-
-`demo-arif-puchu/pilot-akp/make_pilot.py` is the worked example: its scene matches the hand-made
-one (places, props, script), with the camera now measured.
 
 ## Sets: `assets-library/sets/<id>.set.json`
 

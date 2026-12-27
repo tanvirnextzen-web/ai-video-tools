@@ -74,7 +74,14 @@
    "id": "sky",
    "z": -100,
    "parallax": 0.08,
-   "art": "<rect x='-400' y='-300' width='2080' height='1100' fill='#ffe9c4'/><circle cx='1140' cy='92' r='46' fill='#ffd94d'/><g fill='#fff'><ellipse cx='430' cy='88' rx='92' ry='27'/><ellipse cx='760' cy='140' rx='72' ry='22'/><ellipse cx='180' cy='150' rx='64' ry='20'/></g>"
+   "art": "<rect x='-400' y='-300' width='2080' height='1100' fill='#ffe9c4'/><circle cx='1140' cy='92' r='46' fill='#ffd94d'/>"
+  },
+  {
+   "id": "clouds",
+   "z": -99,
+   "parallax": 0.12,
+   "art": "<g fill='#fff'><ellipse cx='430' cy='88' rx='92' ry='27'/><ellipse cx='760' cy='140' rx='72' ry='22'/><ellipse cx='180' cy='150' rx='64' ry='20'/></g>",
+   "about": "split out of the sky to drift"
   },
   {
    "id": "hills",
@@ -125,6 +132,15 @@
    "y": 622,
    "parallax": 1.0,
    "art": "<ellipse cx='0' cy='0' rx='243.6' ry='11.2' fill='#3a2410' opacity='0.18'/><ellipse cx='0' cy='0' rx='168.0' ry='7.0' fill='#2a1808' opacity='0.34'/>"
+  }
+ ],
+ "life": [
+  {
+   "drift": {
+    "layer": "clouds",
+    "dx": 26
+   },
+   "about": "clouds drift right, 26 px over a scene"
   }
  ]
 }
