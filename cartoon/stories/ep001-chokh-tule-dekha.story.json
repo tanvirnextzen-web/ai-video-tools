@@ -1,0 +1,14 @@
+{
+ "id": "ep001-chokh-tule-dekha",
+ "title": "চোখ তুলে দেখা",
+ "place": "uthan",
+ "cast": ["ma", "arif", "puchu"],
+ "lines": [
+  "ma>arif: আরিফ, একটু চোখ তুলে দেখ তো, আকাশে মেঘ করেছে? [point haystack @0.6]",
+  "arif>ma: দেখছি মা!",
+  "puchu: চোখ তুলে দেখবো? দাঁড়াও! [surprised] [tap @0.4]",
+  "puchu: হুমম... চোখ তো তুলতে পারি না! [sad @end]",
+  "arif>puchu: পুচু, মানে উপরে তাকানো! [wait 0.5] [point puchu] [smile @end]",
+  "ma: হায় রে, এই বিড়াল! [shock]"
+ ]
+}

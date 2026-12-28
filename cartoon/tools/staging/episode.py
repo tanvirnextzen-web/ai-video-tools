@@ -55,6 +55,7 @@ REST = {"rotation": 0.0, "squash": 0.0, "scaleX": 1.0}
 FACES = {"smile": {"mouth": ["smile", "smile3"]}, "happy": {"mouth": ["smile", "smile3"], "brows": ["raised"]},
          "surprised": {"brows": ["raised"], "mouth": ["o", "wide", "meow"]}, "angry": {"brows": ["angry"], "mouth": ["closed"]},
          "sad": {"brows": ["sad"], "mouth": ["closed"]}}
+REACH = {"shock": 2.4, "point": 1.9, "catch": 1.6}      # how much wider than at rest a gesture makes the figure
 IDLE = 1.2           # s: nothing to look at for this long, the head comes back to the front
 LOOK, LOOK_MAX = 2.6, 3.5     # degrees: a head turn towards someone (front-view heads: a tilt, never past 3.5)
 
@@ -272,7 +273,12 @@ class Episode:
                 self.staging[k] = [dict(c, at=self.t(c.get("at", 0))) for c in self.staging[k]]
         slots = [{"actor": l["actor"], "at": l["at"], "duration": l["duration"], "to": l.get("to"),
                   "offscreen": l.get("offscreen", False)} for l in lines]
-        base, info = _build(self.staging, self.out, duration=dur, lines=slots)
+        reach = []                               # arms out: the shots over it frame the gesture whole
+        for b in self.ep.get("beats", []):
+            if b.get("do") in REACH:
+                t0 = self.beat_time(b)
+                reach.append((b["who"], t0 - 0.2, t0 + b.get("duration", 1.2) + 0.3, REACH[b["do"]]))
+        base, info = _build(self.staging, self.out, duration=dur, lines=slots, reach=reach)
         self.base, self.info, self.set = base, info, info["set"]
         cast = {a["id"]: a for a in base["actors"]}
         self.actors = {n: Actor(n, Rig((self.out.resolve().parent / base["characters"][n])), info["placed"][n])

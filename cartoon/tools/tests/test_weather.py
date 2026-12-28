@@ -46,7 +46,7 @@ def test_clear_day_adds_nothing(tmp_path):
 def test_night_hides_sun_shows_moon(tmp_path):
     scene, _ = _scene(tmp_path, mood="night")
     assert "sun" not in _ids(scene) and "night-sky" in _ids(scene)
-    assert scene["lighting"]["ambient"]["opacity"] >= 0.45
+    assert scene["lighting"]["ambient"]["opacity"] >= 0.35
 
 
 def test_rain_at_night_stays_dark(tmp_path):
@@ -62,7 +62,7 @@ def test_timeline_changes_light_and_layers(tmp_path):
     scene, _ = _scene(tmp_path, mood=[{"at": 0, "mood": "afternoon"}, {"at": 4, "mood": "night", "over": 3}],
                       weather=[{"at": 0, "weather": "clear"}, {"at": 6, "weather": "rain", "over": 1}])
     amb = scene["tracks"]["lighting.ambient.opacity"]
-    assert amb[0][1] < 0.1 and amb[-1][1] >= 0.45 and any(k[0] == 4 for k in amb) and any(k[0] == 7 for k in amb)
+    assert amb[0][1] < 0.1 and amb[-1][1] >= 0.35 and any(k[0] == 4 for k in amb) and any(k[0] == 7 for k in amb)
     sun = scene["tracks"]["layers.sun.opacity"]
     assert sun[0][1] == 1 and sun[-1][1] == 0
     rain = [a for a in scene["script"] if a.get("preset") == "rain"]

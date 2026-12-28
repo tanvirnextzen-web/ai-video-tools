@@ -25,3 +25,5 @@ agent/skills/
 cartoon/demo-arif-puchu/staging-demo/*.scene.json
 # 3D para: auto/custom cameras are rendered on first use and reused (plates are *.png, rebuilt by apps/para)
 cartoon/assets-library/para/cache/
+# episodes are built from cartoon/stories/*.story.json by `python -m staging daily` (scenes, videos, QA, logs)
+cartoon/episodes/

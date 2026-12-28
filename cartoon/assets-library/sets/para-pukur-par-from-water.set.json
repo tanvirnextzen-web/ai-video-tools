@@ -53,6 +53,11 @@
   "lane": {
    "x": 2024,
    "y": 627
+  },
+  "ghat-near": {
+   "x": 1912,
+   "y": 674,
+   "about": "a near spot for a tight group"
   }
  },
  "layers": [
@@ -353,7 +358,7 @@
    ],
    "about": "from the water: the ghat steps and the bank"
   },
-  "hash": "c34bb096434c",
+  "hash": "34255f48b8a8",
   "res": 1.5,
   "lights": [
    "day",
@@ -367,6 +372,6 @@
   "front": [
    "counter"
   ],
-  "renderMs": 9652
+  "renderMs": 8768
  }
 }

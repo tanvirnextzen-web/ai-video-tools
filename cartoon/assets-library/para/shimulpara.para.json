@@ -1519,6 +1519,27 @@
      ],
      "h": 3.4,
      "about": "smoke from the kitchen roof"
+    },
+    "center-left": {
+     "at": [
+      -1.6,
+      -46.9
+     ],
+     "about": "a near spot for a tight group"
+    },
+    "center-right": {
+     "at": [
+      1.6,
+      -46.9
+     ],
+     "about": "a near spot for a tight group"
+    },
+    "yard-front": {
+     "at": [
+      0,
+      -44.2
+     ],
+     "about": "a near spot for a tight group"
     }
    },
    "views": {
@@ -1622,6 +1643,13 @@
       0.2,
       21.5
      ]
+    },
+    "ghat-near": {
+     "at": [
+      0,
+      24.2
+     ],
+     "about": "a near spot for a tight group"
     }
    },
    "views": {
@@ -1720,6 +1748,20 @@
       -3.6,
       3.9
      ]
+    },
+    "center-left": {
+     "at": [
+      -1.7,
+      0.5
+     ],
+     "about": "a near spot for a tight group"
+    },
+    "center-right": {
+     "at": [
+      2.1,
+      0.5
+     ],
+     "about": "a near spot for a tight group"
     }
    },
    "views": {
@@ -1806,6 +1848,20 @@
       40.6,
       5.5
      ]
+    },
+    "road-left": {
+     "at": [
+      38.3,
+      0.5
+     ],
+     "about": "a near spot for a tight group"
+    },
+    "road-right": {
+     "at": [
+      41.7,
+      0.0
+     ],
+     "about": "a near spot for a tight group"
     }
    },
    "views": {

@@ -26,7 +26,7 @@ MOODS = {
     "evening": {"grade": {"color": "#ff9055", "opacity": 0.2, "blend": "soft-light"},
                 "ambient": {"color": "#3b2a5c", "opacity": 0.2}, "vignette": {"color": "#2a1830", "opacity": 0.3}},
     "night": {"grade": {"color": "#5d6dc4", "opacity": 0.18, "blend": "soft-light"},
-              "ambient": {"color": "#1c1f55", "opacity": 0.5}, "vignette": {"color": "#000000", "opacity": 0.38}},
+              "ambient": {"color": "#1c1f55", "opacity": 0.4}, "vignette": {"color": "#000000", "opacity": 0.32}},
 }
 LAYER_KEYS = {"id", "z", "parallax", "art", "image", "x", "y", "width", "height", "scale", "opacity", "hide", "only",
               "about"}

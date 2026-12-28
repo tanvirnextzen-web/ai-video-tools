@@ -334,7 +334,7 @@
    "horizon": 0.44,
    "about": "Karim's side: customers, the road and the houses across"
   },
-  "hash": "a60b6db5aa79",
+  "hash": "c4136daa375e",
   "res": 1.5,
   "lights": [
    "day",
@@ -348,6 +348,6 @@
    "bench-side"
   ],
   "front": [],
-  "renderMs": 10612
+  "renderMs": 9484
  }
 }

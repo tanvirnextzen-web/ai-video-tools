@@ -1,0 +1,15 @@
+{
+ "id": "ep002-pete-khide",
+ "title": "পেটে খিদে",
+ "place": "cha-dokan",
+ "cast": ["karim", "arif", "puchu"],
+ "props": [{"id": "biscuit", "kind": "biscuit", "mark": "counter-top"}],
+ "lines": [
+  "arif>karim: চাচা, পেটে খুব খিদে, একটা বিস্কুট দেন।",
+  "karim>arif: এই নাও বাবা। [point biscuit @0.5]",
+  "puchu>arif: পেটে খিদে? পেট কি খিদে খায়? [surprised] [tap @end]",
+  "arif>puchu: না রে পুচু, মানে আমার খুব খিদে পেয়েছে! [wait 0.5] [smile @end]",
+  "puchu: তাহলে আমিও খাই! [fly biscuit puchu @0.3] [happy @end]",
+  "karim: আরে আরে! আমার বিস্কুট! [shock]"
+ ]
+}

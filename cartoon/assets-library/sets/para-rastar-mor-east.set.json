@@ -57,6 +57,16 @@
   "tubewell": {
    "x": 1396,
    "y": 561
+  },
+  "center-left": {
+   "x": 1672,
+   "y": 573,
+   "about": "a near spot for a tight group"
+  },
+  "center-right": {
+   "x": 1689,
+   "y": 606,
+   "about": "a near spot for a tight group"
   }
  },
  "layers": [
@@ -310,7 +320,7 @@
    ],
    "about": "from the east along the road"
   },
-  "hash": "b03d90b8cfd1",
+  "hash": "be9722d0921b",
   "res": 1.5,
   "lights": [
    "day",
@@ -335,6 +345,6 @@
    "scatter9-77"
   ],
   "front": [],
-  "renderMs": 9433
+  "renderMs": 7964
  }
 }

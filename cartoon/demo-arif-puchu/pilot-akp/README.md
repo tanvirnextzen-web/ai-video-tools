@@ -34,10 +34,10 @@ PYTHONUTF8=1 ../../.venv/Scripts/python.exe test_pilot.py
 PYTHONUTF8=1 ../../.venv/Scripts/python.exe ../../tools/qa/staging_qa.py pilot.scene.json --work ../../../.scratch/pilot
 npx tsx ../../packages/cli/src/bin.ts video pilot.scene.json -o ../../../.scratch/pilot/pilot.mp4 --mute
 PYTHONUTF8=1 ../../.venv/Scripts/python.exe ../../tools/qa/video_qa.py ../../../.scratch/pilot/pilot.mp4 \
-    --size 1280x720 --fps 24 --duration 18.2 --cuts 5 9.6 --sheet ../../../.scratch/pilot/pilot-qa.jpg
+    --size 1280x720 --fps 24 --duration 18.2 --cuts 5 9.54 --sheet ../../../.scratch/pilot/pilot-qa.jpg
 PYTHONUTF8=1 ../../.venv/Scripts/python.exe mix_pilot.py                    # -> .scratch/pilot/pilot-final.mp4
 PYTHONUTF8=1 ../../.venv/Scripts/python.exe ../../tools/qa/video_qa.py ../../../.scratch/pilot/pilot-final.mp4 \
-    --size 1280x720 --fps 24 --duration 18.2 --cuts 5 9.6
+    --size 1280x720 --fps 24 --duration 18.2 --cuts 5 9.54
 PYTHONUTF8=1 ../../.venv/Scripts/python.exe test_pilot.py                   # again: checks the finished file too
 ```
 

@@ -182,3 +182,44 @@ def test_auto_shots_take_in_a_bystander_they_cannot_leave_out(tmp_path):
            "shots": "auto", "lines": lines}
     _, info = staging.build(stg, tmp_path / "s.json")
     assert not [w for w in info["warnings"] if "half in the frame" in w], info["warnings"]
+
+
+def _three(world=(2400, 720)):
+    st = Set(_set(world=world, marks={"a": {"x": 700, "y": 680}, "b": {"x": 1200, "y": 680}, "c": {"x": 1700, "y": 680}}), "t")
+    cast = staging.load_cast()
+    return st, staging.place(st, cast, [{"id": "karim", "mark": "a"}, {"id": "arif", "mark": "b"}, {"id": "puchu", "mark": "c"}])
+
+
+def test_cuts_land_on_frames():
+    st, placed = _three()
+    planned, tr, _ = camera.plan([{"at": 0, "type": "wide"}, {"at": 2.01, "type": "close", "on": ["arif"]}],
+                                 placed, (1280, 720), st.bounds, 5, fps=24)
+    assert planned[1]["at"] * 24 == pytest.approx(round(planned[1]["at"] * 24), abs=1e-3)
+    # no frame falls between the two keys of the cut
+    keys = [k[0] for k in tr["camera.zoom"]]
+    cut = planned[1]["at"]
+    assert not any(cut - 0.0105 < f / 24 < cut for f in range(0, 120)) and cut - 0.01 in [round(k, 4) for k in keys]
+
+
+def test_a_gesture_widens_the_shots_over_it():
+    st, placed = _three()
+    shots = [{"at": 0, "type": "close", "on": ["arif"]}]
+    plain = camera.plan(shots, placed, (720, 1280), st.bounds, 3, strict=False)[0][0]
+    arms = camera.plan(shots, placed, (720, 1280), st.bounds, 3, strict=False, reach=[("arif", 0.5, 1.5, 2.4)])[0][0]
+    assert arms["a"][2] < plain["a"][2]          # zoomed out to hold both arms
+    later = camera.plan(shots, placed, (720, 1280), st.bounds, 3, strict=False, reach=[("arif", 5, 6, 2.4)])[0][0]
+    assert later["a"] == plain["a"]
+
+
+def test_auto_shots_reverse_across_someone_and_do_not_sit_on_the_wide():
+    st, placed = _three()
+    lines = [{"actor": "karim", "at": 0.7, "duration": 3.0, "to": "puchu"},     # arif stands between them
+             {"actor": "puchu", "at": 4.8, "duration": 2.0, "to": "karim"},
+             {"actor": "karim", "at": 7.2, "duration": 1.7, "to": "puchu"}]
+    shots = camera.auto_shots(lines, placed, 9)
+    assert [(s["type"], s["on"]) for s in shots] == [("wide", ["karim", "arif", "puchu"]), ("close", ["puchu"]),
+                                                     ("close", ["karim"])]
+    lines = [{"actor": "karim", "at": 0.7, "duration": 2.0, "to": "arif"}, {"actor": "arif", "at": 3.0, "duration": 1.8, "to": "karim"},
+             {"actor": "karim", "at": 5.2, "duration": 2.0, "to": "arif"}]
+    shots = camera.auto_shots(lines, placed, 9)
+    assert len(shots) > 1 and shots[1]["at"] < 5.5      # the wide is not held through a whole talk

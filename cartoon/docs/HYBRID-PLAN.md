@@ -112,6 +112,11 @@ Karim also gets: pour tea from a kettle, wipe a glass. Animals get: sit, walk 4 
 the CPU into a staging set in 4 lights; `{"para": spot, "view": "auto"}` gives every episode a new
 camera. The 2D rigs stand in it. Draft: waits for Tanvir's lock of the look.
 
+**Daily video** ([stories/README.md](../stories/README.md)): the agent writes one short
+`stories/<id>.story.json` (place, cast, lines with beats in brackets) and runs
+`python -m staging daily`: marks, camera, sky, shots, beats, lips, then toon check, per-frame staging
+QA, a muted video and video QA. It stops at the first failure. A new id means new marks, camera and sky.
+
 **Still needs art (Tanvir's lock):**
 - Walking from one mark to another: the human rigs have no leg bones (legs are painted in the
   body) and every rig is front view only. It needs side/three-quarter bodies and separate legs

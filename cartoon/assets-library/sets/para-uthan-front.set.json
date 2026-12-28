@@ -62,6 +62,21 @@
   "right": {
    "x": 2702,
    "y": 669
+  },
+  "center-left": {
+   "x": 1559,
+   "y": 706,
+   "about": "a near spot for a tight group"
+  },
+  "center-right": {
+   "x": 2167,
+   "y": 713,
+   "about": "a near spot for a tight group"
+  },
+  "yard-front": {
+   "x": 1801,
+   "y": 843,
+   "about": "a near spot for a tight group"
   }
  },
  "layers": [
@@ -299,7 +314,7 @@
    ],
    "about": "from the gate: the main house and its veranda"
   },
-  "hash": "0eca9bd08cdb",
+  "hash": "538195cde625",
   "res": 1.5,
   "lights": [
    "day",
@@ -311,6 +326,6 @@
   "front": [
    "counter"
   ],
-  "renderMs": 7970
+  "renderMs": 7100
  }
 }

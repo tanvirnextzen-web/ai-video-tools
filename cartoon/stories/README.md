@@ -1,0 +1,61 @@
+# stories: one file per episode
+
+A day's video is one short file here, `<id>.story.json`. Everything else is built from it:
+
+```
+cd cartoon/tools
+python -m staging daily ../stories/<id>.story.json            # 9:16 for Facebook
+python -m staging daily ../stories/<id>.story.json --canvas 16:9   # YouTube; --canvas both for the two
+```
+
+The output goes to `cartoon/episodes/<id>/` (not in git): `<id>-9x16.mp4`, a QA contact sheet
+`<id>-9x16-qa.jpg`, and `report.json` with every step. The video is made only if `toon check`, the
+per-frame staging QA and the video QA pass; otherwise the run stops and says why. It is muted (audio
+stays off until Tanvir says). Nothing is posted.
+
+## The format
+
+```json
+{
+ "id": "ep002-pete-ilish",
+ "title": "পেটে ইলিশ",
+ "place": "cha-dokan",
+ "cast": ["karim", "arif", "puchu"],
+ "lines": [
+  "arif>karim: চাচা, এক কাপ চা দেন।",
+  "karim: দিচ্ছি বাবা। [smile @end]",
+  "puchu>arif: আরিফ, তোমার পেটে কি ইলিশ আছে? [surprised who=arif @end]",
+  "arif>puchu: আরে না! পেটে ক্ষিধা আছে, মানে খুব খিদে পেয়েছে! [wait 0.6] [point puchu] [shock who=karim @end]"
+ ]
+}
+```
+
+Only `id`, `place`, `cast` and `lines` are needed. The rest:
+
+| field | values | default |
+|---|---|---|
+| `place` | `cha-dokan` `uthan` `pukur-par` `rastar-mor` `gramer-rasta` (3D para), or a set id | |
+| `view` | `auto` (a new camera for this id) or a named view (`python -m staging para`) | `auto` |
+| `cast` | ids: `arif puchu ma karim rahim bhulu mini mitu rasel`; or `{"ma": "door", "arif": null}` to fix marks | marks chosen near each other |
+| `mood` | `morning day afternoon evening night`, a timeline, or `auto` | `auto` (seeded by id) |
+| `weather` | `clear cloudy drizzle rain storm fog windy`, a timeline, or `auto` | `auto` |
+| `canvas` | `9:16` or `16:9` | `9:16` |
+| `props` | `[{"id": "magnet", "kind": "magnet", "mark": "front-center"}]` (kinds in `assets-library/sets/props.json`) | none |
+| `seed` | a number, for another arrangement of the same id | from `id` |
+
+A line is `actor: text` or `actor>listener: text`, then beats in brackets:
+
+| beat | does |
+|---|---|
+| `[smile]` `[happy]` `[surprised]` `[angry]` `[sad]` | a face |
+| `[shock]` | both hands up, brows up, a lean back |
+| `[point X]` `[look X]` | X: a cast id, a prop id or a mark |
+| `[tap]` | Puchu's paw slaps down |
+| `[fly prop X]` `[catch prop tug=X]` | a prop flies to X; a hand catches it |
+| `[wait 0.8]` | a pause before this line |
+
+Options in a beat: `who=karim` (the doer; the speaker otherwise), `@0.5` (seconds into the line),
+`@end`, `@end+0.3`, `@-0.4`. The camera (wide, close-ups on the speaker, two-shots on who talks to whom),
+looks, lips, tails and the sky are automatic. A line without a voice is timed from its text.
+
+The same id always makes the same video; a new id gets new marks, a new camera and a new sky.

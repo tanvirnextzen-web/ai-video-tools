@@ -57,6 +57,16 @@
   "tubewell": {
    "x": 2630,
    "y": 619
+  },
+  "center-left": {
+   "x": 2213,
+   "y": 602,
+   "about": "a near spot for a tight group"
+  },
+  "center-right": {
+   "x": 2220,
+   "y": 571,
+   "about": "a near spot for a tight group"
   }
  },
  "layers": [
@@ -357,7 +367,7 @@
    ],
    "about": "from the west: shimul tree and stall"
   },
-  "hash": "fd930c4f65cf",
+  "hash": "46a6e21b54de",
   "res": 1.5,
   "lights": [
    "day",
@@ -396,6 +406,6 @@
   "front": [
    "counter"
   ],
-  "renderMs": 9252
+  "renderMs": 7562
  }
 }

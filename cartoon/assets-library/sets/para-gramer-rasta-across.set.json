@@ -49,6 +49,16 @@
   "field-path": {
    "x": 2006,
    "y": 1058
+  },
+  "road-left": {
+   "x": 1564,
+   "y": 695,
+   "about": "a near spot for a tight group"
+  },
+  "road-right": {
+   "x": 2169,
+   "y": 687,
+   "about": "a near spot for a tight group"
   }
  },
  "layers": [
@@ -349,7 +359,7 @@
    ],
    "about": "from the field path across the road"
   },
-  "hash": "2f6408dc124b",
+  "hash": "0ef55b21e90b",
   "res": 1.5,
   "lights": [
    "day",
@@ -363,6 +373,6 @@
   "front": [
    "counter"
   ],
-  "renderMs": 8297
+  "renderMs": 6884
  }
 }

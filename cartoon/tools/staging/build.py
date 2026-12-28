@@ -11,6 +11,7 @@ staging = {
            {"id": "arif", "mark": {"mark": "front-left", "dx": -20}, "z": 8}],
   "shots": [{"at": 0, "type": "wide", "on": ["karim", "arif"], "move": {"push": 0.05}}, ...] | "auto",
   "lines": [{"actor": "arif", "at": 1.0, "duration": 1.5, "to": "puchu"}]   # for "auto" and the checks
+  "see": ["haystack"],                   # 3D para auto camera: marks the beats point or look at, kept in view
 }
 """
 import json
@@ -22,7 +23,7 @@ from .sets import CARTOON, embed_image, load_cast, load_set
 from .weather import Sky
 
 CANVAS = {"16:9": (1280, 720), "9:16": (720, 1280), "1:1": (1080, 1080)}
-STAGING_KEYS = {"set", "canvas", "fps", "duration", "cast", "shots", "lines", "mood", "weather", "about"}
+STAGING_KEYS = {"set", "canvas", "fps", "duration", "cast", "shots", "lines", "mood", "weather", "see", "about"}
 CAST_KEYS = {"id", "mark", "z", "shadow", "seed"}
 
 
@@ -64,16 +65,17 @@ def place(stage_set, cast, members):
     return placed
 
 
-def build(staging, out_path, duration=None, lines=None, strict=True):
+def build(staging, out_path, duration=None, lines=None, strict=True, reach=()):
     """Returns (scene, info). `out_path` is where the scene will be written (character paths are made
     relative to it). `duration` / `lines` override the staging's (an episode's voices decide them)."""
     extra = set(staging) - STAGING_KEYS
     if extra:
         raise ValueError(f"staging: unknown field(s) {sorted(extra)} (allowed: {sorted(STAGING_KEYS)})")
     need = [m["mark"] if isinstance(m["mark"], str) else m["mark"]["mark"] for m in staging["cast"]]
-    st = load_set(para.resolve(staging["set"], seed_from=Path(out_path).stem, need=need))
-    cast = load_cast()
     cw, ch = _canvas(staging.get("canvas", "16:9"))
+    span = 1350 if cw >= ch else int(1080 * cw / ch * 0.6)    # a vertical frame holds a tighter group
+    st = load_set(para.resolve(staging["set"], seed_from=Path(out_path).stem, need=need, span=span, also=staging.get("see", [])))
+    cast = load_cast()
     fps = staging.get("fps", 24)
     dur = duration if duration is not None else staging["duration"]
     lines = lines if lines is not None else staging.get("lines", [])
@@ -87,9 +89,13 @@ def build(staging, out_path, duration=None, lines=None, strict=True):
                            "art": shadow_art(rx, max(4.5 * p["height"] / 215, rx * 0.16))})
 
     shots = staging.get("shots", "auto")
-    plan = lambda sh, strict_: camera.plan(sh, placed, (cw, ch), st.bounds, dur, strict=strict_, marks=st.marks)
+    plan = lambda sh, strict_: camera.plan(sh, placed, (cw, ch), st.bounds, dur, strict=strict_, marks=st.marks,
+                                           fps=fps, reach=reach)
+    snap = lambda sh: [dict(x, at=round(round(x["at"] * fps) / fps, 4)) for x in sh]   # cuts on frames
+    if isinstance(shots, list):
+        shots = snap(shots)
     if shots == "auto":
-        shots = camera.auto_shots(lines, placed, dur)
+        shots = snap(camera.auto_shots(lines, placed, dur))
         # someone the framing cannot leave out (standing behind, half in the frame) joins the shot instead
         for _ in range(8):
             planned, _, warns = plan(shots, False)
@@ -105,10 +111,17 @@ def build(staging, out_path, duration=None, lines=None, strict=True):
             for w in warns:
                 if "a jump cut" in w and not fix:
                     t = float(w.split("cut at ", 1)[1].split(":", 1)[0])
-                    k = next(k for k, sh in enumerate(shots) if sh["at"] == t)
-                    on = sorted(set(shots[k - 1]["on"]) | set(shots[k]["on"]), key=lambda n: placed[n]["x"])
-                    shots[k - 1].update(type="two" if len(on) == 2 else "group", on=on)
-                    del shots[k]
+                    k = min(range(len(shots)), key=lambda k: abs(shots[k]["at"] - t))
+                    sp = shots[k].get("speaker")
+                    if sp and shots[k]["type"] != "close" and [sp] != shots[k - 1]["on"]:
+                        # a close-up of the one who speaks tells the cut apart
+                        shots[k].update(type="close", on=[sp], move=dict(camera.DEFAULT_MOVE["close"]))
+                    elif set(shots[k]["on"]) == set(shots[k - 1]["on"]):
+                        del shots[k]                     # the same framing twice: one shot
+                    else:
+                        on = sorted(set(shots[k - 1]["on"]) | set(shots[k]["on"]), key=lambda n: placed[n]["x"])
+                        shots[k - 1].update(type="two" if len(on) == 2 else "group", on=on)
+                        del shots[k]
                     fix = True
             if not fix:
                 break

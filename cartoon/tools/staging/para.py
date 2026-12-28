@@ -22,6 +22,7 @@ from .sets import ASSETS, CARTOON, LIB
 PARA = ASSETS / "para"
 MAP = PARA / "shimulpara.para.json"
 CLI = CARTOON / "apps" / "para" / "src" / "cli.ts"
+AUTO_V = 2              # apps/para/src/cli.ts AUTO_V: how auto cameras are chosen (part of the cache name)
 SKY = {"day": ("#7cc4ec", "#e2f3fb"), "evening": ("#6f73b4", "#ffb98a"), "grey": ("#97a3b0", "#cfd6dd"),
        "night": ("#121838", "#2f3d72")}
 
@@ -51,10 +52,11 @@ def is_para(spec):
     return (isinstance(spec, str) and spec.startswith("para:")) or (isinstance(spec, dict) and "para" in spec)
 
 
-def resolve(spec, seed_from="scene", need=()):
+def resolve(spec, seed_from="scene", need=(), span=1350, also=()):
     """A staging "set" value -> the path of a set file (rendering it first if needed). Anything that is
     not a para spec is returned unchanged (a set id or path for sets.load_set). `need`: the marks the cast
-    stands on (an auto camera is chosen so all of them fit one wide shot)."""
+    stands on (an auto camera is chosen so all of them fit one wide shot); `span`: how far apart (plate px)
+    they may stand for that (narrower for a vertical frame); `also`: marks the beats point or look at (in view)."""
     if not is_para(spec):
         return spec
     if isinstance(spec, str):
@@ -75,10 +77,14 @@ def resolve(spec, seed_from="scene", need=()):
         seed = spec.get("seed", zlib.crc32(f"{seed_from}/{spot}".encode()) % 100000)
         need = sorted(set(need))
         tag = f"-{zlib.crc32(','.join(need).encode()):08x}" if need else ""
-        path = PARA / "cache" / f"para-{spot}-auto{seed}{tag}.set.json"
+        tag += f"-s{span}" if span != 1350 else ""
+        also = sorted(set(also) - set(need))
+        tag += f"-a{zlib.crc32(','.join(also).encode()):08x}" if also else ""
+        path = PARA / "cache" / f"para-{spot}-auto{AUTO_V}-{seed}{tag}.set.json"
         if path.exists() and _plates_ok(path):
             return path
-        return _run(["auto", "--spot", spot, "--seed", str(seed)] + (["--need", ",".join(need)] if need else []))
+        return _run(["auto", "--spot", spot, "--seed", str(seed)] + (["--need", ",".join(need)] if need else [])
+                    + (["--span", str(span)] if span != 1350 else []) + (["--also", ",".join(also)] if also else []))
     views = all_spots[spot]["views"]
     view = view or next(iter(views))
     if view not in views:

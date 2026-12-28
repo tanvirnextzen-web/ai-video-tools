@@ -2,7 +2,7 @@
  * Shimulpara plates: the 3D para rendered (CPU: software WebGL in headless Chrome) into staging sets.
  *
  *   tsx apps/para/src/cli.ts plates [--spot cha-dokan] [--view front] [--lights day,night] [--res 1] [--force]
- *   tsx apps/para/src/cli.ts auto --spot uthan --seed 17 [--need center,left]  # a fresh camera around a spot
+ *   tsx apps/para/src/cli.ts auto --spot uthan --seed 17 [--need center,left] [--span px] [--also haystack]  # a fresh camera around a spot
  *                                                           # (every scene new) that holds the marks it needs
  *   tsx apps/para/src/cli.ts view --spot uthan --from 2,-40 --look 0,-56 [--eye 1.3 --fov 38 --horizon 0.42]
  *   tsx apps/para/src/cli.ts list                               # spots, their views and marks
@@ -198,8 +198,11 @@ async function renderSet(map: ParaMap, mapText: string, spotId: string, viewId: 
   return setPath;
 }
 
+/** Bump when autoFit/autoView choose differently: cached auto sets have it in their name (para.py AUTO_V too). */
+export const AUTO_V = 2;
+
 /** A camera somewhere new around a spot: seeded, inside the spot's orbit, looking at its centre. */
-export function autoView(spot: Spot, seed: number, back = 1): View {
+export function autoView(spot: Spot, seed: number, back = 1, tall = false): View {
   const o = spot.orbit;
   if (!o) throw new Error(`spot ${spot.name} has no orbit: give it one for auto views`);
   const r = rng(seed * 7919 + 13);
@@ -208,7 +211,7 @@ export function autoView(spot: Spot, seed: number, back = 1): View {
   const [cx, cz] = spot.center;
   const from: [number, number] = [+(cx + Math.sin(az) * rad).toFixed(2), +(cz - Math.cos(az) * rad).toFixed(2)];
   const j = o.look ?? 1.5;
-  return { from, look: [+(cx + (r() - 0.5) * 2 * j).toFixed(2), +(cz + (r() - 0.5) * 2 * j).toFixed(2)], eye: +(1.2 + r() * 0.35).toFixed(2), fov: +(36 + r() * 6).toFixed(1), horizon: +(0.38 + r() * 0.08).toFixed(3), about: `auto, seed ${seed}` };
+  return { from, look: [+(cx + (r() - 0.5) * 2 * j).toFixed(2), +(cz + (r() - 0.5) * 2 * j).toFixed(2)], eye: +(1.2 + r() * 0.35).toFixed(2), fov: +(36 + r() * 6).toFixed(1), horizon: +((tall ? 0.5 : 0.38) + r() * 0.08).toFixed(3), about: `auto, seed ${seed}` }; // tall: a vertical frame, the cast lower in it
 }
 
 /** Where a ground mark lands on a plate from this view (cylindrical: the renderer's strips agree to < 1 px). */
@@ -222,22 +225,87 @@ function landing(v: View, at: [number, number], W = 3840, H = 1080) {
   return { u: W / 2 + f * rel, v: cy + (f * eye) / (r * Math.cos(0)), r };
 }
 
+/** What blocks a camera's view along the ground: fences as segments, houses and stalls as boxes, stacks,
+ * bushes and trunks as circles (from the map's items; scatter is kept off the spots by its avoid rects). */
+type Blocker = { seg?: [[number, number], [number, number]]; box?: { c: [number, number]; ux: [number, number]; uz: [number, number]; hw: number; hd: number }; circle?: { c: [number, number]; r: number } };
+const ROUND: Record<string, number> = { haystack: 1.5, bush: 0.6, banana: 0.8, bamboo: 1.6, tree: 0.6, shimul: 0.7, palm: 0.3, tubewell: 0.35 };
+const BOXES: Record<string, [number, number]> = { house: [6, 4], stall: [3.6, 2.6], coop: [1.2, 1.0] };
+const FACE_DEG: Record<string, number> = { south: 0, west: 90, north: 180, east: -90 };
+export function blockers(map: ParaMap): Blocker[] {
+  const out: Blocker[] = [];
+  for (const it of map.items as any[]) {
+    if (it.type === "fence" && it.from && it.to) { out.push({ seg: [it.from, it.to] }); continue; }
+    if (!it.at) continue;
+    const sc = it.s ?? 1;
+    if (ROUND[it.type]) out.push({ circle: { c: it.at, r: ROUND[it.type] * sc } });
+    else if (BOXES[it.type]) {
+      const rot = ((it.rot ?? FACE_DEG[it.face] ?? 0) * Math.PI) / 180;
+      const [w, d] = [it.w ?? BOXES[it.type][0], it.d ?? BOXES[it.type][1]];
+      out.push({ box: { c: it.at, ux: [Math.cos(rot), Math.sin(rot)], uz: [-Math.sin(rot), Math.cos(rot)], hw: w / 2 + 0.3, hd: d / 2 + (it.veranda ?? 0) + 0.3 } });
+    }
+  }
+  return out;
+}
+function segHits(a: [number, number], b: [number, number], c: [number, number], d: [number, number]) {
+  const cr = (p: number[], q: number[], r: number[]) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
+  return cr(a, b, c) * cr(a, b, d) < 0 && cr(c, d, a) * cr(c, d, b) < 0;
+}
+/** Does something stand between the camera and a mark (the last metre, where the actor stands, and anything the
+ * camera stands right beside, framed past, do not count)? */
+export function sightBlocked(bl: Blocker[], from: [number, number], to: [number, number], why?: (b: Blocker) => void) {
+  const L = Math.hypot(to[0] - from[0], to[1] - from[1]);
+  if (L < 1.2) return false;
+  const k = (L - 1.0) / L;
+  const end: [number, number] = [from[0] + (to[0] - from[0]) * k, from[1] + (to[1] - from[1]) * k];
+  for (const b of bl) {
+    if (b.seg && segHits(from, end, b.seg[0], b.seg[1])) { why?.(b); return true; }
+    if (b.circle) {
+      const { c, r } = b.circle, dx = end[0] - from[0], dz = end[1] - from[1];
+      if (Math.hypot(from[0] - c[0], from[1] - c[1]) < r + 0.5) continue;
+      const t = Math.max(0, Math.min(1, ((c[0] - from[0]) * dx + (c[1] - from[1]) * dz) / (dx * dx + dz * dz)));
+      if (Math.hypot(from[0] + dx * t - c[0], from[1] + dz * t - c[1]) < r) { why?.(b); return true; }
+    }
+    if (b.box) {
+      const { c, ux, uz, hw, hd } = b.box;
+      const inBox = (q: [number, number]) => { const px = q[0] - c[0], pz = q[1] - c[1]; return Math.abs(px * ux[0] + pz * ux[1]) < hw && Math.abs(px * uz[0] + pz * uz[1]) < hd; };
+      if (inBox(from) || inBox(to)) continue; // the camera or the actor is inside (behind the stall's counter)
+      for (let i = 0; i <= 24; i++) { // sample the ray in the box's frame
+        const px = from[0] + (end[0] - from[0]) * (i / 24) - c[0], pz = from[1] + (end[1] - from[1]) * (i / 24) - c[1];
+        if (Math.abs(px * ux[0] + pz * ux[1]) < hw && Math.abs(px * uz[0] + pz * uz[1]) < hd) { why?.(b); return true; }
+      }
+    }
+  }
+  return false;
+}
+
 /** An auto camera whose plate holds every needed mark: on the ground in the frame, not too near, and
- * all of them within one wide shot (span px). Tries 60 seeded cameras (further back as it goes); of those
+ * all of them within one wide shot (span px), side by side (no one hidden behind another). Tries 60 seeded cameras (further back as it goes); of those
  * that fit, the one nearest the cast wins. */
-export function autoFit(spot: Spot, seed: number, need: string[], span = 1350) {
+export function autoFit(spot: Spot, seed: number, need: string[], span = 1350, also: string[] = [], bl: Blocker[] = []) {
   let best: { v: View; s: number; score: number } | undefined;
-  for (let k = 0; k < 60; k++) { // 15 tries at each of 4 distances
-    const v = autoView(spot, seed + k, 1 + 0.8 * Math.floor(k / 15) / 3); // later tries stand further back
+  const steps = span < 1000 ? 7 : 4; // a narrow (vertical) frame may need the camera further back
+  const minGap = need.length > 1 ? (span < 1000 ? span / 2.4 : span / 4.5) : 0; // room for a close-up of one
+  for (let k = 0; k < 15 * steps; k++) { // 15 tries at each distance
+    const v = autoView(spot, seed + k, 1 + 0.8 * Math.floor(k / 15) / 3, span < 1000); // later tries stand further back
     const pts = need.map((n) => {
       const m = spot.marks[n];
       if (!m) throw new Error(`spot ${spot.name} has no mark ${n}`);
       return landing(v, m.at);
     });
     const us = pts.map((p) => p.u);
+    const seen = also.map((n) => { // marks the beats point or look at: in the plate, anywhere
+      const m = spot.marks[n];
+      if (!m) throw new Error(`spot ${spot.name} has no mark ${n}`);
+      const p = landing(v, m.at);
+      return p.u > 80 && p.u < 3760 && p.v < 1075 && p.r > 1.5;
+    });
     const ok = pts.every((p) => p.u > 200 && p.u < 3640 && p.v < 1060 && p.r > 3.6);
     // misfits lose; among cameras that fit, the nearest wins (bigger people: sharper close-ups)
-    const miss = (ok ? 0 : 1e6) + Math.max(0, Math.max(...us) - Math.min(...us) - span) * 100;
+    const su = [...us].sort((x, y) => x - y);
+    const gap = su.slice(1).reduce((g, u, i) => Math.min(g, u - su[i]), Infinity); // side by side, not one behind another
+    const miss = (ok ? 0 : 1e6) + Math.max(0, Math.max(...us) - Math.min(...us) - span) * 100
+      + (gap < minGap ? 1e5 + (minGap - gap) * 100 : 0)
+      + need.filter((n) => sightBlocked(bl, v.from, spot.marks[n].at)).length * 2e5 + seen.filter((x) => !x).length * 5e4;
     const score = miss + Math.max(...pts.map((p) => p.r));
     if (!best || score < best.score) best = { v, s: seed + k, score };
   }
@@ -266,10 +334,12 @@ async function main() {
       if (!s) throw new Error(`no spot ${a.spot}; spots: ${Object.keys(map.spots).join(", ")}`);
       const xz = (t: string) => t.split(",").map(Number) as [number, number];
       const need = (a.need ?? "").split(",").filter(Boolean).sort();
-      const v: View = a.cmd === "auto" ? autoFit(s, Number(a.seed ?? 1), need).view
+      const span = Number(a.span ?? 1350);
+      const also = (a.also ?? "").split(",").filter(Boolean).sort();
+      const v: View = a.cmd === "auto" ? autoFit(s, Number(a.seed ?? 1), need, span, also, blockers(map)).view
         : { from: xz(a.from), look: xz(a.look), ...(a.eye ? { eye: +a.eye } : {}), ...(a.fov ? { fov: +a.fov } : {}), ...(a.horizon ? { horizon: +a.horizon } : {}) };
       // the cache name: the asked seed and the marks it must hold (para.py computes the same name)
-      const id = a.cmd === "auto" ? `auto${a.seed ?? 1}${need.length ? `-${(crc32(need.join(",")) >>> 0).toString(16).padStart(8, "0")}` : ""}`
+      const id = a.cmd === "auto" ? `auto${AUTO_V}-${a.seed ?? 1}${need.length ? `-${(crc32(need.join(",")) >>> 0).toString(16).padStart(8, "0")}` : ""}${span !== 1350 ? `-s${span}` : ""}${also.length ? `-a${(crc32(also.join(",")) >>> 0).toString(16).padStart(8, "0")}` : ""}`
         : `cam-${createHash("sha1").update(JSON.stringify(v)).digest("hex").slice(0, 8)}`;
       const p = await renderSet(map, mapText, a.spot, id, v, { ...o, cache: true });
       console.log(`SET ${p}`);
@@ -279,7 +349,7 @@ async function main() {
   }
 }
 
-main().catch((e) => {
+if ((process.argv[1] ?? "").replaceAll("\\", "/").endsWith("src/cli.ts")) main().catch((e) => {
   console.error(e instanceof Error ? e.message : e);
   process.exit(1);
 });

@@ -58,6 +58,21 @@
   "right": {
    "x": 1830,
    "y": 632
+  },
+  "center-left": {
+   "x": 1636,
+   "y": 855,
+   "about": "a near spot for a tight group"
+  },
+  "center-right": {
+   "x": 1829,
+   "y": 706,
+   "about": "a near spot for a tight group"
+  },
+  "yard-front": {
+   "x": 2385,
+   "y": 771,
+   "about": "a near spot for a tight group"
   }
  },
  "layers": [
@@ -358,7 +373,7 @@
    ],
    "about": "from the west house: kitchen, tubewell and cot"
   },
-  "hash": "4e97c878db78",
+  "hash": "1366de54fc10",
   "res": 1.5,
   "lights": [
    "day",
@@ -372,6 +387,6 @@
   "front": [
    "counter"
   ],
-  "renderMs": 9831
+  "renderMs": 7625
  }
 }

@@ -61,6 +61,21 @@
   "right": {
    "x": 844,
    "y": 761
+  },
+  "center-left": {
+   "x": 2431,
+   "y": 764,
+   "about": "a near spot for a tight group"
+  },
+  "center-right": {
+   "x": 1668,
+   "y": 788,
+   "about": "a near spot for a tight group"
+  },
+  "yard-front": {
+   "x": 1991,
+   "y": 687,
+   "about": "a near spot for a tight group"
   }
  },
  "layers": [
@@ -361,7 +376,7 @@
    ],
    "about": "from the veranda: the yard and the gate"
   },
-  "hash": "ae3051578108",
+  "hash": "0e16b566a1ea",
   "res": 1.5,
   "lights": [
    "day",
@@ -372,12 +387,11 @@
   "fg": [
    "cot",
    "clothesline55",
-   "scatter11-1",
-   "scatter11-5"
+   "scatter11-1"
   ],
   "front": [
    "counter"
   ],
-  "renderMs": 10711
+  "renderMs": 9029
  }
 }

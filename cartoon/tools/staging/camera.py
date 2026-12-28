@@ -26,7 +26,7 @@ import math
 E = "sineInOut"
 TYPES = ("establish", "wide", "full", "two", "group", "medium", "close")
 MOVE_KEYS = {"push", "pull", "truck"}
-SHOT_KEYS = {"at", "type", "on", "move", "blur", "place", "panTo", "about"}
+SHOT_KEYS = {"at", "type", "on", "move", "blur", "place", "panTo", "about", "speaker"}
 DEFAULT_MOVE = {"establish": {"push": 0.03}, "wide": {"truck": 0.035, "push": 0.05}, "full": {"push": 0.04},
                 "two": {"truck": -0.018, "push": 0.045}, "group": {"truck": 0.02, "push": 0.04},
                 "medium": {"push": 0.05}, "close": {"push": 0.06}}
@@ -122,7 +122,7 @@ def _targets(names, placed, marks, like):
     return out
 
 
-def _frame(s, kind, on, subj, move, placed, cam, bounds, marks, place):
+def _frame(s, kind, on, subj, move, placed, cam, bounds, marks, place, tight=1.0):
     """One framing of a shot with its subjects on a `place` (center / left / right third): its two cameras,
     who the frame's side or top cuts among its subjects, and who else is half in it."""
     if kind == "establish":
@@ -136,6 +136,9 @@ def _frame(s, kind, on, subj, move, placed, cam, bounds, marks, place):
             d = abs(truck) * vw0
             b = (b[0] - d / 2, b[1], b[2] + d / 2, b[3])
         x, y, z = cam.fit(b, head, place)
+        if tight > 1:                                  # closer in: keeps the face, leaves a neighbour out
+            ty = b[1] + (b[3] - b[1]) * 0.3            # towards the head
+            x, y, z = cam.clamp(x, y + (ty - y) * (1 - 1 / tight), z * tight)
     if s.get("panTo"):
         ends = _targets(s["panTo"], placed, marks, subj[0])
         b2, head2 = frame_box(kind if kind != "establish" else "wide", ends)
@@ -172,12 +175,17 @@ def _frame(s, kind, on, subj, move, placed, cam, bounds, marks, place):
             "small": kind != "establish" and z < cam.min_zoom() - 1e-9}
 
 
-def plan(shots, placed, canvas, bounds, duration, strict=True, marks=None):
+def plan(shots, placed, canvas, bounds, duration, strict=True, marks=None, fps=None, reach=()):
     """shots: [{at, type, on, move?, blur?, place?}] in time order; placed: {id: figure}.
+    fps: cuts land on a frame (no frame caught halfway through the camera's jump). reach: [(actor, t0, t1,
+    widen)]: while an actor gestures (arms out) the shots over that time frame them `widen` times as wide.
     Returns (planned shots with their two cameras a, b; tracks; warnings). Raises on errors."""
     cam = Camera(canvas, bounds)
     errors, warns, out = [], [], []
     shots = sorted(shots, key=lambda s: s["at"])
+    if fps:
+        shots = [dict(s, at=round(round(s["at"] * fps) / fps, 4)) for s in shots]
+    placed_all = placed
     for i, s in enumerate(shots):
         extra = set(s) - SHOT_KEYS
         if extra:
@@ -191,6 +199,10 @@ def plan(shots, placed, canvas, bounds, duration, strict=True, marks=None):
             continue
         if t1 - t0 < MIN_SHOT:
             errors.append(f"shot {i} at {t0}: {t1 - t0:.2f} s is shorter than {MIN_SHOT} s (reads as a blink)")
+        placed = dict(placed_all)
+        for n, r0, r1, wide in reach:
+            if n in placed and r0 < t1 and r1 > t0:
+                placed[n] = dict(placed[n], width=max(placed[n]["width"], placed_all[n]["width"] * wide))
         on = s.get("on") or list(placed)
         missing = [n for n in on if n not in placed]
         if missing:
@@ -202,16 +214,20 @@ def plan(shots, placed, canvas, bounds, duration, strict=True, marks=None):
             continue
         subj = [placed[n] for n in on]
         places = [s["place"]] if "place" in s else ["center", "left", "right"]
+        tights = (1.0, 1.3, 1.6) if kind in ("close", "medium") and "place" not in s else (1.0,)
         tried = []
-        for pl in places:
-            try:
-                r = _frame(s, kind, on, subj, move, placed, cam, bounds, marks, pl)
-            except KeyError as e:
-                r = None
-                errors.append(f"shot {i} at {t0}: {e.args[0]}")
-                break
-            tried.append(r)
-            if not r["cut"] and not r["half"]:
+        for tight in tights:
+            for pl in places:
+                try:
+                    r = _frame(s, kind, on, subj, move, placed, cam, bounds, marks, pl, tight)
+                except KeyError as e:
+                    r = None
+                    errors.append(f"shot {i} at {t0}: {e.args[0]}")
+                    break
+                tried.append(r)
+                if not r["cut"] and not r["half"]:
+                    break
+            if r is None or (not r["cut"] and not r["half"]):
                 break
         if r is None:
             continue
@@ -249,22 +265,28 @@ def tracks(planned, duration):
     return tr
 
 
-def auto_shots(lines, placed, duration, opening=2.5, min_len=1.6):
+def auto_shots(lines, placed, duration, opening=2.5, min_len=1.6, hold=4.5):
     """A shot list from the lines, the way a sitcom covers a scene: a wide on everyone first; then a cut
     just before a line when its speaker is not the shot's subject (a close-up on a lone speaker, a two-shot
     of the speaker and the one spoken to); never a shot shorter than `min_len`; back to the wide when a
-    line is spoken to everyone. lines: [{actor, at, duration, to?}] in time."""
+    line is spoken to everyone; a wide or group shot is held at most `hold` s once a line wants a closer
+    shot. lines: [{actor, at, duration, to?}] in time."""
     everyone = list(placed)
     shots = [{"at": 0.0, "type": "wide", "on": everyone}]
     for ln in sorted(lines, key=lambda l: l["at"]):
         who, to = ln["actor"], ln.get("to")
         cur = shots[-1]
+        broad = cur["type"] in ("wide", "group", "establish", "full")
         if who in cur["on"] and (cur["type"] in ("close", "medium") or (to and to in cur["on"])):
-            continue
+            if not broad or ln["at"] - cur["at"] < hold or to == "all" or ln["duration"] < min_len:
+                continue
         if to == "all":
             want = {"type": "wide", "on": everyone}
-        elif to and to in placed:
+        elif to and to in placed and not any(min(placed[who]["x"], placed[to]["x"]) < p["x"] < max(placed[who]["x"], placed[to]["x"])
+                                             for n, p in placed.items() if n not in (who, to)):
             want = {"type": "two", "on": sorted({who, to}, key=lambda n: placed[n]["x"])}
+        elif to and to in placed:              # someone stands between them: shot / reverse shot, one face each
+            want = {"type": "close", "on": [who]}
         else:
             want = {"type": "close", "on": [who]}
         if want["type"] == cur["type"] and want["on"] == cur["on"]:
@@ -272,7 +294,7 @@ def auto_shots(lines, placed, duration, opening=2.5, min_len=1.6):
         at = round(max(ln["at"] - 0.15, 0.0), 3)
         if at < (opening if len(shots) == 1 else cur["at"] + min_len) or duration - at < min_len:
             continue
-        shots.append(dict(want, at=at))
+        shots.append(dict(want, at=at, speaker=who))
     # alternate the moves' sides so consecutive slides do not all go one way
     side = 1
     for s in shots:

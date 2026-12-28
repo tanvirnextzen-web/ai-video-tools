@@ -115,3 +115,11 @@ def test_plate_crop_keeps_the_pixels(tmp_path, monkeypatch):
     assert "x" not in whole and "width='200'" in whole["art"]
     locked = sets.embed_image({"id": "bg", "image": "para/../para/p.png", "width": 200, "height": 100}, crop=None)
     assert "width='200'" in locked["art"]
+
+
+def test_vertical_frames_and_pointed_marks_get_their_own_camera(calls, monkeypatch):
+    monkeypatch.setattr(para, "PARA", Path("nowhere"))
+    para.resolve({"para": "uthan", "view": "auto", "seed": 5}, need=["left"], span=364, also=["haystack", "left"])
+    assert calls[-1][-4:] == ["--span", "364", "--also", "haystack"]     # a mark the cast stands on is not repeated
+    para.resolve({"para": "uthan", "view": "auto", "seed": 5}, need=["left"])
+    assert "--span" not in calls[-1] and "--also" not in calls[-1]

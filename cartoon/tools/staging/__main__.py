@@ -4,6 +4,8 @@
     python -m staging build ep.staging.json -o ep.scene.json   # the base scene (set, cast, camera)
     python -m staging shots ep.staging.json              # the planned shots, without writing anything
     python -m staging episode ep.episode.json -o ep.scene.json # the whole scene: staging + lines + props + beats
+    python -m staging story ep.story.json                # a short story -> episodes/<id>/ staging, episode, scene
+    python -m staging daily ep.story.json [--canvas both] [--fast]   # + check, staging QA, video, video QA
     python -m staging para                               # the 3D para: spots, views, marks
     python -m staging para look para:uthan/front --light night   # a quick JPG of a para set (renders it if needed)
 """
@@ -28,12 +30,35 @@ def main(argv=None):
     e = sub.add_parser("episode")
     e.add_argument("episode")
     e.add_argument("-o", "--out", required=True)
+    st_ = sub.add_parser("story")
+    st_.add_argument("story")
+    st_.add_argument("--out", help="folder (default episodes/<id>/)")
+    dy = sub.add_parser("daily")
+    dy.add_argument("story")
+    dy.add_argument("--canvas", choices=["9:16", "16:9", "both"])
+    dy.add_argument("--fast", action="store_true", help="skip the per-frame staging QA")
+    dy.add_argument("--workers", type=int)
     pa = sub.add_parser("para")
     pa.add_argument("what", nargs="?", choices=["spots", "look"], default="spots")
     pa.add_argument("spec", nargs="?", help="para:<spot>[/view], or a set file")
     pa.add_argument("--light", default="day", choices=["day", "evening", "grey", "night"])
     pa.add_argument("-o", "--out")
     a = ap.parse_args(argv)
+    if a.cmd == "story":
+        from .episode import build_episode
+        from .story import write_story
+        ep = write_story(a.story, a.out)
+        scene_p = ep.with_name(ep.name.replace(".episode.json", ".scene.json"))
+        scene, info = build_episode(ep, scene_p)
+        for w in info["warnings"]:
+            print("warn", w, file=sys.stderr)
+        for s_ in info["shots"]:
+            print(f"{s_['at']:6.2f}-{s_['to']:6.2f}  {s_['type']:7} {','.join(s_['on'])}")
+        print(f"wrote {scene_p}: {scene['duration']} s, {len(info['shots'])} shots")
+        return 0
+    if a.cmd == "daily":
+        from .daily import daily
+        return 0 if daily(a.story, a.canvas, a.fast, a.workers)["ok"] else 1
     if a.cmd == "para":
         from . import para
         if a.what == "look":

@@ -49,6 +49,11 @@
   "bank-right": {
    "x": 721,
    "y": 639
+  },
+  "ghat-near": {
+   "x": 2039,
+   "y": 843,
+   "about": "a near spot for a tight group"
   }
  },
  "layers": [
@@ -349,7 +354,7 @@
    ],
    "about": "from the lane: the ghat and the pond"
   },
-  "hash": "7806b144eb03",
+  "hash": "780dc52eef9a",
   "res": 1.5,
   "lights": [
    "day",
@@ -362,8 +367,6 @@
    "scatter7-6",
    "scatter7-10",
    "scatter7-12",
-   "scatter7-13",
-   "scatter8-0",
    "scatter8-2",
    "scatter8-6",
    "scatter8-7",
@@ -374,6 +377,6 @@
   "front": [
    "counter"
   ],
-  "renderMs": 7787
+  "renderMs": 7594
  }
 }

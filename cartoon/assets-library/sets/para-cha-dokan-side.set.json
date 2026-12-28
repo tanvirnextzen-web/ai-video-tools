@@ -386,7 +386,7 @@
    ],
    "about": "from the crossroad, the shimul tree behind"
   },
-  "hash": "35bd0dbbfb83",
+  "hash": "8a2a7ecc1af0",
   "res": 1.5,
   "lights": [
    "day",
@@ -403,6 +403,6 @@
   "front": [
    "counter"
   ],
-  "renderMs": 9470
+  "renderMs": 8634
  }
 }

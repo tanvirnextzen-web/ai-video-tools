@@ -30,7 +30,7 @@ def _solo(scene, actor_id):
     keep = lambda ch: not (ch.startswith("actors.") and not ch.startswith(f"actors.{actor_id}.")) \
         and not ch.startswith("props.") and not ch.startswith("layers.") and not ch.startswith("lighting.")
     s["tracks"] = {ch: k for ch, k in s.get("tracks", {}).items() if keep(ch)}
-    s["script"] = [a for a in s.get("script", []) if a.get("actor", actor_id) == actor_id
+    s["script"] = [a for a in s.get("script", []) if a.get("actor") == actor_id      # not the set's smoke or rain
                    and a.get("action") not in ("grab", "release") and "prop" not in a]
     cam = s.get("camera", {})
     cam["blur"] = 0

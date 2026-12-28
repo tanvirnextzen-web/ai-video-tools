@@ -57,6 +57,16 @@
   "tubewell": {
    "x": 1364,
    "y": 638
+  },
+  "center-left": {
+   "x": 1704,
+   "y": 603,
+   "about": "a near spot for a tight group"
+  },
+  "center-right": {
+   "x": 2126,
+   "y": 604,
+   "about": "a near spot for a tight group"
   }
  },
  "layers": [
@@ -357,7 +367,7 @@
    ],
    "about": "from the pond lane: the crossroad and the lane to the yard"
   },
-  "hash": "a5b2ec2df1be",
+  "hash": "b182a67e5b43",
   "res": 1.5,
   "lights": [
    "day",
@@ -384,6 +394,6 @@
   "front": [
    "counter"
   ],
-  "renderMs": 9203
+  "renderMs": 7774
  }
 }

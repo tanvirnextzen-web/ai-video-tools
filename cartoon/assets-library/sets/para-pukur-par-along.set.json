@@ -53,6 +53,11 @@
   "lane": {
    "x": 1258,
    "y": 613
+  },
+  "ghat-near": {
+   "x": 1581,
+   "y": 615,
+   "about": "a near spot for a tight group"
   }
  },
  "layers": [
@@ -353,7 +358,7 @@
    ],
    "about": "along the bank from the west"
   },
-  "hash": "6423404cf867",
+  "hash": "66505db06233",
   "res": 1.5,
   "lights": [
    "day",
@@ -369,6 +374,6 @@
   "front": [
    "counter"
   ],
-  "renderMs": 7506
+  "renderMs": 7286
  }
 }
