@@ -1,0 +1,16 @@
+{
+ "about": "Demo: a fresh auto camera around the 3D yard (seeded by this file's name), at evening turning to night.",
+ "set": {"para": "uthan", "view": "auto"},
+ "canvas": "16:9",
+ "fps": 24,
+ "duration": 10,
+ "mood": [{"at": 0, "mood": "evening"}, {"at": 6, "mood": "night", "over": 2}],
+ "cast": [{"id": "ma", "mark": "center"}, {"id": "arif", "mark": "left"}, {"id": "puchu", "mark": "right"}],
+ "shots": "auto",
+ "lines": [
+  {"actor": "ma", "at": 0.8, "duration": 1.6, "to": "arif"},
+  {"actor": "arif", "at": 3.2, "duration": 1.4},
+  {"actor": "puchu", "at": 5.6, "duration": 1.2},
+  {"actor": "ma", "at": 7.8, "duration": 1.5, "to": "all"}
+ ]
+}

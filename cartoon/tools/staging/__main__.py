@@ -4,6 +4,8 @@
     python -m staging build ep.staging.json -o ep.scene.json   # the base scene (set, cast, camera)
     python -m staging shots ep.staging.json              # the planned shots, without writing anything
     python -m staging episode ep.episode.json -o ep.scene.json # the whole scene: staging + lines + props + beats
+    python -m staging para                               # the 3D para: spots, views, marks
+    python -m staging para look para:uthan/front --light night   # a quick JPG of a para set (renders it if needed)
 """
 import argparse
 import json
@@ -26,7 +28,23 @@ def main(argv=None):
     e = sub.add_parser("episode")
     e.add_argument("episode")
     e.add_argument("-o", "--out", required=True)
+    pa = sub.add_parser("para")
+    pa.add_argument("what", nargs="?", choices=["spots", "look"], default="spots")
+    pa.add_argument("spec", nargs="?", help="para:<spot>[/view], or a set file")
+    pa.add_argument("--light", default="day", choices=["day", "evening", "grey", "night"])
+    pa.add_argument("-o", "--out")
     a = ap.parse_args(argv)
+    if a.cmd == "para":
+        from . import para
+        if a.what == "look":
+            if not a.spec:
+                ap.error("para look needs a spec, e.g. para:uthan/front")
+            path = para.resolve(a.spec) if para.is_para(a.spec) else Path(a.spec)
+            print("wrote", para.look(path, a.light, a.out))
+            return 0
+        for n, s_ in para.spots().items():
+            print(f"{n:13} views: {', '.join(s_['views'])}, auto\n{'':13} marks: {', '.join(s_['marks'])}")
+        return 0
     if a.cmd == "episode":
         from .episode import build_episode
         scene, info = build_episode(a.episode, a.out)

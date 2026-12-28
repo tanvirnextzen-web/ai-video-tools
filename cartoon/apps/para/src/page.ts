@@ -1,0 +1,240 @@
+/**
+ * Runs in headless Chrome (software WebGL is enough): builds the para once, then renders plates.
+ *
+ * A plate is a cylindrical panorama from a level camera at eye height: N narrow perspective strips
+ * side by side, each turned to its own angle, so a wide plate has no stretched edges and a 2D pan
+ * across it is the camera turning. Because the camera is level, the horizon is one row and a
+ * figure's height in px is (feet y - horizon) * height / eye: exactly the staging floor model.
+ *
+ * Passes per light: "world" (everything, sky left transparent), "front" (occluders such as the
+ * stall counter, drawn over people who stand behind them) and "fg" (things nearer the camera than
+ * anyone stands: drawn over everyone).
+ */
+import * as THREE from "three";
+import { ink, nightGlow, PAL } from "./kit";
+import { buildWorld, type Mark, type ParaMap, type View } from "./world";
+
+export const LIGHTS = {
+  day: { az: 140, el: 52, sun: "#fff3dc", sunI: 2.7, sky: "#d9eeff", ground: "#c4a274", hemiI: 1.7, fog: "#dcecf6", shadow: true, glow: false },
+  evening: { az: 255, el: 13, sun: "#ffb36b", sunI: 2.6, sky: "#ffd2a8", ground: "#7a5040", hemiI: 1.15, fog: "#f2c49a", shadow: true, glow: false },
+  grey: { az: 150, el: 60, sun: "#eef2f4", sunI: 0.55, sky: "#d3dbe2", ground: "#958b78", hemiI: 2.2, fog: "#c3ccd4", shadow: false, glow: false },
+  night: { az: 205, el: 42, sun: "#9fb2ff", sunI: 0.5, sky: "#3a4a86", ground: "#1d1a24", hemiI: 0.7, fog: "#1c2445", shadow: true, glow: true },
+} as const;
+export type LightName = keyof typeof LIGHTS;
+
+type Plate = {
+  world: string; height: number; horizon: number; f: number; eye: number; a0: number;
+  marks: Record<string, { x: number; y: number; r: number; h: number; z?: number; stand: boolean; about?: string }>;
+  layers: Record<string, Record<string, string>>; sun: Record<string, [number, number] | null>;
+  fg: string[]; front: string[]; ms: number;
+};
+
+const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
+const D2R = Math.PI / 180;
+
+let built: ReturnType<typeof buildWorld> | null = null;
+let renderer: THREE.WebGLRenderer;
+const sun = new THREE.DirectionalLight();
+const hemi = new THREE.HemisphereLight();
+const bulbs: THREE.PointLight[] = [];
+const out = document.createElement("canvas"); // the stitched plate (one, reused)
+
+function setup(map: ParaMap) {
+  const t0 = performance.now();
+  built = buildWorld(map);
+  let meshes = 0, verts = 0;
+  built.scene.traverse((m: any) => { if (m.isMesh) { meshes++; verts += m.geometry.getAttribute("position").count * (m.count ?? 1); } });
+  console.log(`world: ${built.objects.length} objects, ${meshes} meshes, ${verts} vertices, built in ${Math.round(performance.now() - t0)} ms`);
+  const { scene, objects } = built;
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.bias = -0.0004;
+  sun.shadow.normalBias = 0.03;
+  sun.shadow.camera.layers.enableAll();
+  sun.layers.enableAll();
+  hemi.layers.enableAll();
+  scene.add(sun, sun.target, hemi);
+  // a warm point light by every bulb (on at night only)
+  for (const o of objects) o.traverse((m) => {
+    if (m.userData.bulb) {
+      const p = new THREE.PointLight("#ffcf85", 0, 10, 2);
+      p.layers.enableAll();
+      m.add(p);
+      bulbs.push(p);
+    }
+  });
+  renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, premultipliedAlpha: false, preserveDrawingBuffer: true });
+  renderer.setPixelRatio(1);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.shadowMap.autoUpdate = false;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.NoToneMapping;
+  renderer.setClearColor(0x000000, 0);
+  renderer.debug.onShaderError = (gl, program, vs, fs) => {
+    const src = (sh: WebGLShader) => (gl.getShaderSource(sh) ?? "").split("\n").filter((l) => l.startsWith("#define")).join(" ");
+    console.error("shader link failed: lost=" + gl.isContextLost(), gl.getProgramInfoLog(program), "| vs:", gl.getShaderInfoLog(vs), "| fs:", gl.getShaderInfoLog(fs), "| defines:", src(vs).slice(0, 600));
+  };
+  renderer.domElement.addEventListener("webglcontextlost", () => console.error("WEBGL CONTEXT LOST"));
+  document.body.appendChild(renderer.domElement);
+}
+
+function light(name: LightName, focus: THREE.Vector3) {
+  const L = LIGHTS[name];
+  const dir = new THREE.Vector3(Math.sin(L.az * D2R) * Math.cos(L.el * D2R), Math.sin(L.el * D2R), -Math.cos(L.az * D2R) * Math.cos(L.el * D2R));
+  sun.color.set(L.sun);
+  sun.intensity = L.sunI;
+  sun.castShadow = L.shadow;
+  sun.target.position.copy(focus);
+  sun.position.copy(focus).addScaledVector(dir, 90);
+  const c = sun.shadow.camera;
+  c.left = -32; c.right = 32; c.top = 32; c.bottom = -32; c.near = 1; c.far = 200;
+  c.updateProjectionMatrix();
+  sun.target.updateMatrixWorld();
+  hemi.color.set(L.sky);
+  hemi.groundColor.set(L.ground);
+  hemi.intensity = L.hemiI;
+  built!.scene.fog = new THREE.Fog(L.fog, 55, 330);
+  ink.uniforms.fogColor.value.set(L.fog);
+  ink.uniforms.fogNear.value = 55;
+  ink.uniforms.fogFar.value = 330;
+  ink.uniforms.color.value.set(L.glow ? "#120c08" : PAL.ink);
+  for (const m of nightGlow) {
+    m.emissive.set(L.glow ? m.userData.glow : "#000000");
+    m.emissiveIntensity = L.glow ? 1 : 0;
+  }
+  for (const b of bulbs) b.intensity = L.glow ? 9 : 0;
+  renderer.shadowMap.needsUpdate = true;
+}
+
+export type RenderOpts = { view: View; marks: Record<string, Mark>; lights: LightName[]; width?: number; height?: number; res?: number; strip?: number };
+
+function render(o: RenderOpts): Plate {
+  const t0 = performance.now();
+  const v = o.view;
+  const W = v.width ?? o.width ?? 3840, H = o.height ?? 1080, k = o.res ?? 1;
+  const eye = v.eye ?? 1.35, fov = (v.fov ?? 38) * D2R, cy = (v.horizon ?? 0.42) * H;
+  const f = H / 2 / Math.tan(fov / 2);
+  const E = new THREE.Vector3(v.from[0], eye, v.from[1]);
+  const a0 = Math.atan2(v.look[0] - v.from[0], -(v.look[1] - v.from[1]));
+  const Wc = Math.round(W * k), Hc = Math.round(H * k), fc = f * k, cyc = cy * k;
+  const N = Math.max(1, Math.round(Wc / (o.strip ?? 160)));
+  const xs = Array.from({ length: N + 1 }, (_, i) => Math.round((i * Wc) / N));
+  const ang = (i: number) => a0 + ((xs[i] + xs[i + 1]) / 2 / k - W / 2) / f;
+  const stripOf = (u: number) => Math.min(N - 1, Math.max(0, xs.findIndex((x, i) => i < N && u * k >= x && u * k < xs[i + 1])));
+
+  // --- marks: where each lands on the plate, through the strip that draws it
+  const proj = (x: number, y: number, z: number) => {
+    const dx = x - E.x, dz = z - E.z;
+    const a = Math.atan2(dx, -dz);
+    const i = stripOf(W / 2 + f * wrap(a - a0));
+    const d = wrap(a - ang(i));
+    const depth = Math.hypot(dx, dz) * Math.cos(d);
+    return { u: (xs[i] + xs[i + 1]) / 2 / k + f * Math.tan(d), v: cy + (f * (eye - y)) / depth, r: Math.hypot(dx, dz), ok: Math.abs(wrap(a - a0)) < W / 2 / f && depth > 0.3 };
+  };
+  const marks: Plate["marks"] = {};
+  for (const [n, m] of Object.entries(o.marks)) {
+    const p = proj(m.at[0], m.h ?? 0, m.at[1]);
+    if (!p.ok || p.u < 0 || p.u > W || p.v > H + 2 || p.v <= cy) continue;
+    marks[n] = { x: Math.round(p.u), y: Math.round(Math.min(p.v, H)), r: +p.r.toFixed(2), h: m.h ?? 0, stand: m.stand !== false && !m.h, about: m.about };
+  }
+
+  // --- which objects go in front of people: nearer than the nearest place anyone stands
+  const standing = Object.values(marks).filter((m) => m.stand).map((m) => m.r);
+  const dmin = standing.length ? Math.min(...standing) : 4;
+  const fg: string[] = [], front: string[] = [];
+  const bb = new THREE.Box3();
+  const halfFov = W / 2 / f;
+  for (const g of built!.objects) {
+    let layer = 0;
+    if (!g.userData.ground) {
+      bb.setFromObject(g);
+      const cx = Math.max(bb.min.x, Math.min(E.x, bb.max.x)), cz = Math.max(bb.min.z, Math.min(E.z, bb.max.z));
+      const near = Math.hypot(cx - E.x, cz - E.z);
+      const ctr = bb.getCenter(new THREE.Vector3());
+      const inView = Math.abs(wrap(Math.atan2(ctr.x - E.x, -(ctr.z - E.z)) - a0)) < halfFov + 0.35;
+      if (inView && near < dmin - 0.4) layer = 1;
+      else if (g.userData.front) layer = 2;
+    }
+    if (layer === 1) fg.push(g.userData.id);
+    if (layer === 2) front.push(g.userData.id);
+    g.traverse((m) => m.layers.set(layer));
+  }
+  for (const [n, m] of Object.entries(o.marks)) {
+    if (!marks[n] || !m.behind) continue;
+    const g = built!.objects.find((x) => x.userData.id === m.behind);
+    if (!g) throw new Error(`mark ${n}: behind ${m.behind}, no such object`);
+    bb.setFromObject(g);
+    const cx = Math.max(bb.min.x, Math.min(E.x, bb.max.x)), cz = Math.max(bb.min.z, Math.min(E.z, bb.max.z));
+    if (Math.hypot(cx - E.x, cz - E.z) < marks[n].r && front.includes(m.behind)) marks[n].z = 6;
+  }
+
+  // --- render: each strip on a small WebGL canvas (software GL has little memory), stitched on a 2D canvas
+  const maxW = Math.max(...xs.slice(1).map((x, i) => x - xs[i]));
+  renderer.setSize(maxW, Hc, false);
+  renderer.setScissorTest(true);
+  out.width = Wc;
+  out.height = Hc;
+  const ctx = out.getContext("2d", { willReadFrequently: true })!;
+  const plate = ctx.createImageData(Wc, Hc);
+  const px = new Uint8Array(maxW * Hc * 4);
+  const gl = renderer.getContext();
+  /** Copy the strip just drawn into the plate: readPixels (rows bottom-up), alpha un-premultiplied. */
+  const grab = (x0: number, ws: number) => {
+    gl.readPixels(0, 0, ws, Hc, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    const d = plate.data;
+    for (let y = 0; y < Hc; y++) {
+      const src = (Hc - 1 - y) * ws * 4;
+      let dst = (y * Wc + x0) * 4;
+      for (let x = 0; x < ws; x++, dst += 4) {
+        const k = src + x * 4, a = px[k + 3];
+        if (a === 0) { d[dst + 3] = 0; continue; }
+        const m = a === 255 ? 1 : 255 / a;
+        d[dst] = Math.min(255, px[k] * m); d[dst + 1] = Math.min(255, px[k + 1] * m); d[dst + 2] = Math.min(255, px[k + 2] * m); d[dst + 3] = a;
+      }
+    }
+  };
+  const cam = new THREE.PerspectiveCamera(50, 1, 0.15, 900);
+  cam.rotation.order = "YXZ";
+  cam.position.copy(E);
+  const focus = new THREE.Vector3(v.look[0], 0, v.look[1]).lerp(new THREE.Vector3(E.x, 0, E.z), 0.35);
+  const layers: Plate["layers"] = {};
+  const sunAt: Plate["sun"] = {};
+  const passes: [string, number][] = [["world", 0]];
+  if (front.length) passes.push(["front", 2]);
+  if (fg.length) passes.push(["fg", 1]);
+  for (const ln of o.lights) {
+    light(ln, focus);
+    layers[ln] = {};
+    for (const [pass, layer] of passes) {
+      cam.layers.set(layer);
+      plate.data.fill(0);
+      for (let i = 0; i < N; i++) {
+        const ws = xs[i + 1] - xs[i];
+        const Hv = 2 * Math.max(cyc, Hc - cyc);
+        cam.fov = (2 * Math.atan(Hv / 2 / fc)) / D2R;
+        cam.aspect = ws / Hv;
+        cam.setViewOffset(ws, Hv, 0, Hv / 2 - cyc, ws, Hc);
+        cam.rotation.set(0, -ang(i), 0);
+        cam.updateMatrixWorld();
+        ink.uniforms.res.value.set(ws, Hc);
+        renderer.setViewport(0, 0, ws, Hc);
+        renderer.setScissor(0, 0, ws, Hc);
+        renderer.clear();
+        const ts = performance.now();
+        if ((window as any).VERBOSE) console.log(`start strip ${i} ${ln}/${pass}`);
+        renderer.render(built!.scene, cam);
+        if ((window as any).VERBOSE) console.log(`strip ${i}/${N} ${ln}/${pass}: ${Math.round(performance.now() - ts)} ms, calls ${renderer.info.render.calls}, tris ${renderer.info.render.triangles}`);
+        grab(xs[i], ws);
+      }
+      ctx.putImageData(plate, 0, 0);
+      layers[ln][pass] = out.toDataURL("image/png");
+    }
+    const L = LIGHTS[ln];
+    const su = W / 2 + f * wrap(L.az * D2R - a0), sv = cy - f * Math.tan(L.el * D2R);
+    sunAt[ln] = su > 40 && su < W - 40 && sv > 40 ? [Math.round(su), Math.round(sv)] : null;
+  }
+  return { world: `${W}x${H}`, height: H, horizon: +cy.toFixed(2), f: +f.toFixed(3), eye, a0, marks, layers, sun: sunAt, fg, front, ms: Math.round(performance.now() - t0) };
+}
+
+(window as any).PARA = { setup, render, ready: true };

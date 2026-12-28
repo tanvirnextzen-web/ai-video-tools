@@ -15,7 +15,7 @@ ASSETS = CARTOON / "assets-library"
 LIB = ASSETS / "sets"
 
 SET_KEYS = {"id", "name", "about", "status", "world", "bounds", "background", "floor", "lighting", "focus", "marks",
-            "layers", "life", "moods"}
+            "layers", "life", "moods", "weathers", "source"}
 LIFE_KEYS = {"particles", "drift", "mark", "x", "y", "about"}
 # Light moods, laid over a set's own lighting (a set's "moods" may override any of them). The engine's
 # lighting fields only: grade (a full-frame colour), ambient (darkness the point lights cut), vignette.
@@ -28,7 +28,8 @@ MOODS = {
     "night": {"grade": {"color": "#5d6dc4", "opacity": 0.18, "blend": "soft-light"},
               "ambient": {"color": "#1c1f55", "opacity": 0.5}, "vignette": {"color": "#000000", "opacity": 0.38}},
 }
-LAYER_KEYS = {"id", "z", "parallax", "art", "image", "x", "y", "width", "height", "scale", "opacity", "about"}
+LAYER_KEYS = {"id", "z", "parallax", "art", "image", "x", "y", "width", "height", "scale", "opacity", "hide", "only",
+              "about"}
 MARK_KEYS = {"x", "y", "z", "shadow", "about"}
 CAST_KEYS = {"rig", "height", "rigHeight", "rigWidth", "kind"}
 
@@ -108,9 +109,10 @@ class Set:
                 light[k] = dict(light.get(k, {}), **v)
         return light
 
-    def life(self, duration):
+    def life(self, duration, sky=None):
         """The set's own life for a scene of `duration`: (script actions, layer tracks). Particles (smoke from a
-        kettle, a chimney) run the whole scene; a drifting layer (clouds) slides `drift.dx` px across it."""
+        kettle, a chimney) run the whole scene; a drifting layer (clouds) slides `drift.dx` px across it,
+        faster in the wind of the scene's weather (`sky`, a weather.Sky)."""
         script, tracks = [], {}
         layers = {l["id"]: l for l in self.d["layers"]}
         for l in self.d.get("life", []):
@@ -122,24 +124,65 @@ class Set:
                 if d["layer"] not in layers:
                     raise KeyError(f"set {self.id}: life drifts an unknown layer {d['layer']!r}")
                 x0 = layers[d["layer"]].get("x", 0)
-                tracks[f"layers.{d['layer']}.x"] = [[0, x0], [duration, round(x0 + d["dx"] * duration / d.get("over", duration), 2)]]
+                if sky is not None:
+                    tracks[f"layers.{d['layer']}.x"] = sky.drift(x0, d["dx"], d.get("over", duration), duration)
+                else:
+                    tracks[f"layers.{d['layer']}.x"] = [[0, x0], [duration, round(x0 + d["dx"] * duration / d.get("over", duration), 2)]]
         return script, tracks
 
     # ------------------------------------------------------------------ the layers, ready for a scene
-    def layers(self):
+    def layers(self, embed=True):
+        """The set's layers for a scene. embed=False leaves image layers as {"image": path, ...} so a caller can
+        drop the ones a scene never shows before paying for them (embed_image)."""
         out = []
         for l in self.d["layers"]:
-            l = {k: v for k, v in l.items() if k != "about"}
-            if "image" in l:
+            l = {k: v for k, v in l.items() if k not in ("about", "hide", "only")}
+            if "image" in l and embed:
                 l = _image_layer(l)
             out.append(l)
         return out
+
+
+def embed_image(l, crop=None):
+    """An image layer made scene-ready (no-op for any other layer). `crop` (world x0, y0, x1, y1): the part a
+    scene's camera ever sees. A rendered para plate is cut to it (the same pixels, fewer of them: the CPU
+    renderer decodes every image on every frame); locked art is always embedded whole."""
+    if "image" not in l:
+        return l
+    if crop and Path(l["image"]).parts[:1] == ("para",) and l.get("parallax", 1.0) == 1.0:
+        return _crop_layer(dict(l), crop)
+    return _image_layer(dict(l))
+
+
+def _crop_layer(l, crop):
+    import io
+    from PIL import Image
+    src = ASSETS / l.pop("image")
+    if not src.exists():
+        raise FileNotFoundError(f"{src} is missing: render it with `npx tsx apps/para/src/cli.ts plates` (plates are not in git)")
+    x, y, w, h = l.get("x", 0), l.get("y", 0), l.pop("width"), l.pop("height")
+    x0, y0, x1, y1 = max(crop[0], x), max(crop[1], y), min(crop[2], x + w), min(crop[3], y + h)
+    im = Image.open(src)
+    k = im.width / w
+    box = (int(round((x0 - x) * k)), int(round((y0 - y) * k)), int(round((x1 - x) * k)), int(round((y1 - y) * k)))
+    if box[0] <= 0 and box[1] <= 0 and box[2] >= im.width and box[3] >= im.height:
+        return _image_layer(dict(l, image=str(src.relative_to(ASSETS)), width=w, height=h))
+    x0, y0, x1, y1 = x + box[0] / k, y + box[1] / k, x + box[2] / k, y + box[3] / k
+    buf = io.BytesIO()
+    im.crop(box).save(buf, "PNG", compress_level=3)
+    data = base64.b64encode(buf.getvalue()).decode("ascii")
+    l["x"], l["y"] = round(x0, 3), round(y0, 3)
+    l["art"] = (f"<image x='0' y='0' width='{x1 - x0:.3f}' height='{y1 - y0:.3f}' preserveAspectRatio='none' "
+                f"href='data:image/png;base64,{data}'/>")
+    return l
 
 
 def _image_layer(l):
     """A locked image as a layer: embedded whole (the engine only takes data: images), never resampled."""
     src = ASSETS / l.pop("image")
     if not src.exists():
+        if "para" in src.parts:
+            raise FileNotFoundError(f"{src} is missing: render it with `npx tsx apps/para/src/cli.ts plates` (plates are not in git)")
         raise FileNotFoundError(f"{src} is missing: PNG art is not in git; copy assets-library/ from the VM")
     mime = mimetypes.guess_type(src.name)[0] or "image/png"
     data = base64.b64encode(src.read_bytes()).decode("ascii")

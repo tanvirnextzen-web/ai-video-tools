@@ -100,11 +100,17 @@ Karim also gets: pour tea from a kettle, wipe a glass. Animals get: sit, walk 4 
 
 **Episodes are data** (`tools/staging`, [README](../tools/staging/README.md)):
 - `<ep>.staging.json`: the set (`assets-library/sets/`), who stands on which mark, the shots,
-  the light mood. Camera framing is measured from the cast, never typed in.
+  the time of day and the weather (rain, storm with lightning, fog, wind; it may change over the
+  scene). Camera framing is measured from the cast, never typed in.
 - `<ep>.episode.json`: lines (timed from the voices), props (`assets-library/sets/props.json`)
   and acting beats tied to the lines (point, shock, tap, emote, look, fly, catch). Hand targets
   come from the rig's bones by IK; looks, talk accents and animal tail and ears are automatic.
 - `python -m staging episode ep.episode.json -o ep.scene.json`. The pilot is built this way.
+
+**3D para** ([apps/para](../apps/para/README.md)): the whole of Shimulpara as one low-poly toon map
+(tea stall, yard, pond, crossroads, village road, fields). 5 spots, 15 named views, each rendered on
+the CPU into a staging set in 4 lights; `{"para": spot, "view": "auto"}` gives every episode a new
+camera. The 2D rigs stand in it. Draft: waits for Tanvir's lock of the look.
 
 **Still needs art (Tanvir's lock):**
 - Walking from one mark to another: the human rigs have no leg bones (legs are painted in the

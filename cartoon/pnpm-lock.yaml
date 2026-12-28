@@ -161,6 +161,22 @@ importers:
         specifier: ^8.4.1
         version: 8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)
 
+  apps/para:
+    dependencies:
+      esbuild:
+        specifier: 0.28.2
+        version: 0.28.2
+      playwright-core:
+        specifier: 1.65.2
+        version: 1.65.2
+      three:
+        specifier: 0.187.0
+        version: 0.187.0
+    devDependencies:
+      tsx:
+        specifier: 4.23.15
+        version: 4.23.15
+
   apps/playground:
     dependencies:
       '@anime-studio/core':
@@ -3131,13 +3147,13 @@ snapshots:
       '@remotion/timeline-utils': 4.0.548(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@rspack/core': 2.3.0
       '@rspack/plugin-react-refresh': 2.0.2(@rspack/core@2.3.0)(react-refresh@0.18.0)
-      css-loader: 7.1.4(@rspack/core@2.3.0)(webpack@5.105.0(esbuild@0.28.1)(postcss@8.5.34))
+      css-loader: 7.1.4(@rspack/core@2.3.0)(webpack@5.105.0(esbuild@0.28.2)(postcss@8.5.34))
       esbuild: 0.28.1
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
       react-refresh: 0.18.0
       remotion: 4.0.548(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      style-loader: 4.0.0(webpack@5.105.0(esbuild@0.28.1)(postcss@8.5.34))
+      style-loader: 4.0.0(webpack@5.105.0(esbuild@0.28.2)(postcss@8.5.34))
       webpack: 5.105.0(esbuild@0.28.1)(postcss@8.5.34)
     transitivePeerDependencies:
       - '@minify-html/node'
@@ -4200,20 +4216,6 @@ snapshots:
       shebang-command: 2.0.0
       which: 2.0.2
 
-  css-loader@7.1.4(@rspack/core@2.3.0)(webpack@5.105.0(esbuild@0.28.1)(postcss@8.5.34)):
-    dependencies:
-      icss-utils: 5.1.0(postcss@8.5.34)
-      postcss: 8.5.34
-      postcss-modules-extract-imports: 3.1.0(postcss@8.5.34)
-      postcss-modules-local-by-default: 4.2.0(postcss@8.5.34)
-      postcss-modules-scope: 3.2.1(postcss@8.5.34)
-      postcss-modules-values: 4.0.0(postcss@8.5.34)
-      postcss-value-parser: 4.2.0
-      semver: 7.8.6
-    optionalDependencies:
-      '@rspack/core': 2.3.0
-      webpack: 5.105.0(esbuild@0.28.1)(postcss@8.5.34)
-
   css-loader@7.1.4(@rspack/core@2.3.0)(webpack@5.105.0(esbuild@0.28.1)):
     dependencies:
       icss-utils: 5.1.0(postcss@8.5.34)
@@ -4227,6 +4229,20 @@ snapshots:
     optionalDependencies:
       '@rspack/core': 2.3.0
       webpack: 5.105.0(esbuild@0.28.1)
+
+  css-loader@7.1.4(@rspack/core@2.3.0)(webpack@5.105.0(esbuild@0.28.2)(postcss@8.5.34)):
+    dependencies:
+      icss-utils: 5.1.0(postcss@8.5.34)
+      postcss: 8.5.34
+      postcss-modules-extract-imports: 3.1.0(postcss@8.5.34)
+      postcss-modules-local-by-default: 4.2.0(postcss@8.5.34)
+      postcss-modules-scope: 3.2.1(postcss@8.5.34)
+      postcss-modules-values: 4.0.0(postcss@8.5.34)
+      postcss-value-parser: 4.2.0
+      semver: 7.8.6
+    optionalDependencies:
+      '@rspack/core': 2.3.0
+      webpack: 5.105.0(esbuild@0.28.1)(postcss@8.5.34)
 
   csstype@3.2.4: {}
 
@@ -4726,15 +4742,6 @@ snapshots:
 
   scheduler@0.28.0: {}
 
-  schema-utils@4.8.6(webpack@5.105.0(esbuild@0.28.1)(postcss@8.5.34)):
-    dependencies:
-      '@types/json-schema': 7.0.15
-      ajv: 8.20.0
-      ajv-formats: 3.0.1(ajv@8.20.0)
-      ajv-keywords: 5.1.0(ajv@8.20.0)
-    optionalDependencies:
-      webpack: 5.105.0(esbuild@0.28.1)(postcss@8.5.34)
-
   schema-utils@4.8.6(webpack@5.105.0(esbuild@0.28.1)):
     dependencies:
       '@types/json-schema': 7.0.15
@@ -4743,6 +4750,15 @@ snapshots:
       ajv-keywords: 5.1.0(ajv@8.20.0)
     optionalDependencies:
       webpack: 5.105.0(esbuild@0.28.1)
+
+  schema-utils@4.8.6(webpack@5.105.0(esbuild@0.28.2)(postcss@8.5.34)):
+    dependencies:
+      '@types/json-schema': 7.0.15
+      ajv: 8.20.0
+      ajv-formats: 3.0.1(ajv@8.20.0)
+      ajv-keywords: 5.1.0(ajv@8.20.0)
+    optionalDependencies:
+      webpack: 5.105.0(esbuild@0.28.1)(postcss@8.5.34)
 
   semver@6.3.2: {}
 
@@ -4786,13 +4802,13 @@ snapshots:
     dependencies:
       anynum: 1.0.1
 
-  style-loader@4.0.0(webpack@5.105.0(esbuild@0.28.1)(postcss@8.5.34)):
-    dependencies:
-      webpack: 5.105.0(esbuild@0.28.1)(postcss@8.5.34)
-
   style-loader@4.0.0(webpack@5.105.0(esbuild@0.28.1)):
     dependencies:
       webpack: 5.105.0(esbuild@0.28.1)
+
+  style-loader@4.0.0(webpack@5.105.0(esbuild@0.28.2)(postcss@8.5.34)):
+    dependencies:
+      webpack: 5.105.0(esbuild@0.28.1)(postcss@8.5.34)
 
   supports-color@8.1.1:
     dependencies:
@@ -4808,11 +4824,11 @@ snapshots:
 
   tapable@2.3.5: {}
 
-  terser-webpack-plugin@5.6.1(esbuild@0.28.1)(postcss@8.5.34)(webpack@5.105.0(esbuild@0.28.1)(postcss@8.5.34)):
+  terser-webpack-plugin@5.6.1(esbuild@0.28.1)(postcss@8.5.34)(webpack@5.105.0(esbuild@0.28.2)(postcss@8.5.34)):
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
       jest-worker: 27.5.1
-      schema-utils: 4.8.6(webpack@5.105.0(esbuild@0.28.1)(postcss@8.5.34))
+      schema-utils: 4.8.6(webpack@5.105.0(esbuild@0.28.2)(postcss@8.5.34))
       terser: 5.51.4
       webpack: 5.105.0(esbuild@0.28.1)(postcss@8.5.34)
     optionalDependencies:
@@ -5015,9 +5031,9 @@ snapshots:
       loader-runner: 4.3.2
       mime-types: 2.1.35
       neo-async: 2.6.2
-      schema-utils: 4.8.6(webpack@5.105.0(esbuild@0.28.1)(postcss@8.5.34))
+      schema-utils: 4.8.6(webpack@5.105.0(esbuild@0.28.2)(postcss@8.5.34))
       tapable: 2.3.5
-      terser-webpack-plugin: 5.6.1(esbuild@0.28.1)(postcss@8.5.34)(webpack@5.105.0(esbuild@0.28.1)(postcss@8.5.34))
+      terser-webpack-plugin: 5.6.1(esbuild@0.28.1)(postcss@8.5.34)(webpack@5.105.0(esbuild@0.28.2)(postcss@8.5.34))
       watchpack: 2.6.4
       webpack-sources: 3.7.1
     transitivePeerDependencies:

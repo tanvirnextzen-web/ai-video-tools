@@ -5,7 +5,8 @@ lines (voices), the props and the beats (actions at a line or a time) are all in
 
 episode = {
   "staging": "ep.staging.json",          # (relative to the episode file) set, cast on marks, shots
-  "mood": "afternoon",                   # optional: overrides the staging's
+  "mood": "afternoon",                   # optional: overrides the staging's; or a timeline (weather.py)
+  "weather": "rain",                     # optional: clear cloudy drizzle rain storm fog windy, or a timeline
   "voices": "voice-timeline.json",       # optional: each line's real length and mouth cues, by its text
   "duration": 18 | {"line": "l7", "end": true, "offset": 1.4},
   "shots": [{"at": {"line": "l3", "offset": -0.4}, "type": "close", "on": ["puchu"]}],   # optional: the staging's otherwise
@@ -45,7 +46,7 @@ from bn_visemes import cues as bn_cues  # noqa: E402
 from rigkit import add_elbow_tracks, add_joint_tracks  # noqa: E402
 
 E, OUT, IN = "sineInOut", [0.33, 1, 0.68, 1], [0.5, 0, 0.75, 0]
-EPISODE_KEYS = {"staging", "mood", "voices", "duration", "shots", "props", "lines", "beats", "about"}
+EPISODE_KEYS = {"staging", "mood", "weather", "voices", "duration", "shots", "props", "lines", "beats", "about"}
 LINE_KEYS = {"id", "actor", "text", "at", "after", "gap", "duration", "to", "offscreen", "about"}
 PROP_KEYS = {"id", "kind", "mark", "dx", "dy", "x", "y", "rotation", "scale", "z", "shadow", "about"}
 BEAT_KEYS = {"do", "who", "prop", "at", "line", "end", "offset", "to", "over", "hand", "duration", "hold", "tug",
@@ -180,8 +181,9 @@ class Episode:
         self.ep, self.dir = ep, Path(ep_path).resolve().parent
         self.out = Path(out_path).resolve()
         self.staging = json.loads((self.dir / ep["staging"]).read_text(encoding="utf-8"))
-        if ep.get("mood"):
-            self.staging["mood"] = ep["mood"]
+        for k in ("mood", "weather"):
+            if ep.get(k):
+                self.staging[k] = ep[k]
         self.voices = {}
         if ep.get("voices") and (self.dir / ep["voices"]).exists():
             vt = json.loads((self.dir / ep["voices"]).read_text(encoding="utf-8"))
@@ -265,6 +267,9 @@ class Episode:
         shots = self.staging.get("shots", "auto")
         if isinstance(shots, list):          # shot times may name a line
             self.staging["shots"] = [dict(s, at=self.t(s["at"])) for s in shots]
+        for k in ("mood", "weather"):            # a sky timeline's times may name a line too
+            if isinstance(self.staging.get(k), list):
+                self.staging[k] = [dict(c, at=self.t(c.get("at", 0))) for c in self.staging[k]]
         slots = [{"actor": l["actor"], "at": l["at"], "duration": l["duration"], "to": l.get("to"),
                   "offscreen": l.get("offscreen", False)} for l in lines]
         base, info = _build(self.staging, self.out, duration=dur, lines=slots)
@@ -302,7 +307,8 @@ class Episode:
                 add_joint_tracks(self.out, a.id, {"tailj": ("tail2", True)}, fps=fps)
         sfx = sorted(self.sfx, key=lambda e: e[1])
         self.out.with_suffix("").with_suffix(".sfx.json").write_text(
-            json.dumps({"about": "sound events from the beats: [file, at, length, gain]", "events": sfx}, ensure_ascii=False),
+            json.dumps({"about": "sound events from the beats: [file, at, length, gain]; ambience: loops from the sky",
+                        "events": sfx, "ambience": info.get("ambience", [])}, ensure_ascii=False),
             encoding="utf-8")
         return json.loads(self.out.read_text(encoding="utf-8")), info
 

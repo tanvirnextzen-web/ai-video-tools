@@ -3,7 +3,8 @@ set's scale, contact shadows, light, and the camera from the shot list. An episo
 its performance (tracks, props, script) to it.
 
 staging = {
-  "set": "tea-stall-vector",                       # assets-library/sets/<id>.set.json
+  "set": "tea-stall-vector",                       # assets-library/sets/<id>.set.json, or a 3D para place:
+                                                   # "para:cha-dokan[/view]" / {"para": spot, "view": "auto"} (para.py)
   "canvas": "16:9" | "9:16" | {"width", "height"},  # 16:9 = 1280x720, 9:16 = 720x1280
   "fps": 24, "duration": 17.3,
   "cast": [{"id": "karim", "mark": "counter"},      # or {"mark": "front-left", "dx": -20}
@@ -16,11 +17,12 @@ import json
 import os
 from pathlib import Path
 
-from . import camera
-from .sets import CARTOON, load_cast, load_set
+from . import camera, para
+from .sets import CARTOON, embed_image, load_cast, load_set
+from .weather import Sky
 
 CANVAS = {"16:9": (1280, 720), "9:16": (720, 1280), "1:1": (1080, 1080)}
-STAGING_KEYS = {"set", "canvas", "fps", "duration", "cast", "shots", "lines", "mood", "about"}
+STAGING_KEYS = {"set", "canvas", "fps", "duration", "cast", "shots", "lines", "mood", "weather", "about"}
 CAST_KEYS = {"id", "mark", "z", "shadow", "seed"}
 
 
@@ -68,7 +70,8 @@ def build(staging, out_path, duration=None, lines=None, strict=True):
     extra = set(staging) - STAGING_KEYS
     if extra:
         raise ValueError(f"staging: unknown field(s) {sorted(extra)} (allowed: {sorted(STAGING_KEYS)})")
-    st = load_set(staging["set"])
+    need = [m["mark"] if isinstance(m["mark"], str) else m["mark"]["mark"] for m in staging["cast"]]
+    st = load_set(para.resolve(staging["set"], seed_from=Path(out_path).stem, need=need))
     cast = load_cast()
     cw, ch = _canvas(staging.get("canvas", "16:9"))
     fps = staging.get("fps", 24)
@@ -76,7 +79,7 @@ def build(staging, out_path, duration=None, lines=None, strict=True):
     lines = lines if lines is not None else staging.get("lines", [])
     placed = place(st, cast, staging["cast"])
 
-    layers = st.layers()
+    layers = st.layers(embed=False)
     for n, p in placed.items():
         if p["shadow"]:
             rx = p["width"] * 0.4
@@ -124,13 +127,33 @@ def build(staging, out_path, duration=None, lines=None, strict=True):
              "actors": [{"id": n, "character": n, "x": p["x"], "y": p["y"], "scale": p["scale"], "z": p["z"],
                          "seed": p["seed"]} for n, p in placed.items()],
              "props": [], "tracks": dict(cam_tracks), "script": []}
-    light = st.lighting(staging.get("mood"))
+    sky = Sky(st, staging.get("mood"), staging.get("weather"))
+    light, light_tracks = sky.lighting(dur)
+    for sec in ("grade", "ambient", "vignette"):      # a section never seen costs a pass on every frame: left out
+        if not light.get(sec, {}).get("opacity") and not any(k.startswith(f"lighting.{sec}.") for k in light_tracks):
+            light.pop(sec, None)
     if light:
         scene["lighting"] = light
-    life_script, life_tracks = st.life(dur)
-    scene["script"] += life_script
+    scene["tracks"].update(light_tracks)
+    life_script, life_tracks = st.life(dur, sky)
+    scene["script"] += life_script + sky.particles(dur)
     scene["tracks"].update(life_tracks)
-    info = {"set": st, "placed": placed, "shots": planned, "warnings": warns}
+    fog, fog_tracks = sky.fog_layers(dur)
+    scene["layers"] = sorted(scene["layers"] + fog, key=lambda l: l.get("z", 0))
+    scene["tracks"].update(fog_tracks)
+    scene["tracks"].update(sky.layer_tracks_for(st, scene["layers"], dur))
+    scene["layers"] = [l for l in scene["layers"]       # a sky layer this scene never shows is left out
+                       if l.get("opacity", 1) > 0 or f"layers.{l['id']}.opacity" in scene["tracks"]]
+    # images last: only the ones it shows, a rendered plate cut to what the camera ever sees (+ a margin)
+    cam = camera.Camera((cw, ch), st.bounds)
+    rects = [cam.view(*s_[k]) for s_ in planned for k in ("a", "b")]
+    mx, my = 60, 40
+    seen = (min(r[0] for r in rects) - mx, min(r[1] for r in rects) - my, max(r[2] for r in rects) + mx, max(r[3] for r in rects) + my)
+    scene["layers"] = [embed_image(l, crop=seen) for l in scene["layers"]]
+    kept = {l["id"] for l in scene["layers"]}
+    scene["tracks"] = {k: v for k, v in scene["tracks"].items()   # and their tracks (a drift on an unseen sky)
+                       if not k.startswith("layers.") or k.split(".")[1] in kept}
+    info = {"set": st, "placed": placed, "shots": planned, "warnings": warns, "ambience": sky.sounds(dur)}
     return scene, info
 
 

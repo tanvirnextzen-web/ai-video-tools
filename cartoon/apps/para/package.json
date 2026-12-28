@@ -1,0 +1,19 @@
+{
+  "name": "@anime-studio/para",
+  "private": true,
+  "version": "0.6.2",
+  "license": "MIT",
+  "type": "module",
+  "description": "Shimulpara in three.js: the whole village built from one map file, rendered on the CPU into background plates that become staging sets.",
+  "scripts": {
+    "plates": "tsx src/cli.ts"
+  },
+  "dependencies": {
+    "esbuild": "0.28.2",
+    "playwright-core": "1.65.2",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "tsx": "4.23.15"
+  }
+}

@@ -1,0 +1,60 @@
+# apps/para: Shimulpara in 3D, rendered as staging sets
+
+The whole village is one map, [`assets-library/para/shimulpara.para.json`](../../assets-library/para/shimulpara.para.json):
+roads and lanes, the tea stall, Arif's yard, the pond and its ghat, the crossroads, paddy all round,
+trees, poles, fences and a treeline. It is built from code (three.js low-poly, toon shading and ink
+outlines); there are no 3D model files.
+
+A **spot** is a place in the map with its marks (where the cast stands, in metres) and a few named
+**views** (cameras). Each view is rendered once into a set that `tools/staging` uses like any other:
+
+- `assets-library/sets/para-<spot>-<view>.set.json`: world 3840x1080, floor and horizon measured from
+  the camera, marks projected from the map. Characters keep their locked 2D rigs and stand on it.
+- `assets-library/para/plates/<key>/<light>-<pass>.png` (not in git): a cylindrical panorama per light
+  (`day`, `evening`, `grey`, `night`) and pass (`world`; `front`, for things the cast stands behind like
+  the stall counter; `fg`, for things nearer than the cast).
+
+The set picks its plate from the scene's mood and weather (`grey` for cloudy, rain, storm, fog), so
+day/night and weather work as on every other set; the sky, sun, moon, clouds and stars stay vector.
+
+## Fresh cameras
+
+A staging can ask for a camera nobody chose:
+
+```
+"set": "para:cha-dokan/reverse"                  named view
+"set": {"para": "uthan", "view": "auto"}         a new camera around the spot, seeded by the scene's file name
+"set": {"para": "uthan", "view": "auto", "seed": 3}
+"set": {"para": "uthan", "from": [2, -40], "look": [0, -56], "eye": 1.3}
+```
+
+`auto` tries cameras on the spot's `orbit` until everyone the staging puts on a mark fits a wide shot,
+then caches the set in `assets-library/para/cache/` (gitignored). Each episode gets its own camera; the
+same episode always gets the same one.
+
+## Commands (from `cartoon/apps/para`)
+
+```
+npx tsx src/cli.ts list                               spots and views
+npx tsx src/cli.ts plates [--spot s] [--view v]       render named views (skips any whose map/code hash is unchanged)
+npx tsx src/cli.ts auto --spot uthan --seed 7 [--need left,right]
+npx tsx src/cli.ts view --spot uthan --from 2,-40 --look 0,-56
+```
+
+From `cartoon/tools`: `python -m staging para` lists the spots, and `python -m staging para look para:uthan/front --light night`
+writes a JPG of a set with its marks to `.scratch/para/`.
+
+## CPU
+
+Rendering runs in Remotion's headless Chrome with SwiftShader (software WebGL), so no GPU is needed
+(`--gpu` uses one if there is one). A panorama is built from 24 narrow strips so each WebGL draw stays small.
+
+- one named view, 4 lights, at `--res 1.5` (default): about 14 s on this PC; at `--res 1`: about 5 s
+- this happens once per view; episodes reuse the plates
+- in a scene the build crops each plate to what the camera ever sees: a 1280x720 frame took 394 ms
+  (the hand-drawn vector set: about 270 ms)
+
+## Status
+
+All para art is new and every para set is `"status": "draft"` until Tanvir locks the look. Characters,
+backgrounds and props that are locked are not changed by any of this.

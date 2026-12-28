@@ -1,0 +1,1848 @@
+{
+ "name": "shimulpara",
+ "about": "Shimulpara as one 3D map (metres; x east, z south). apps/para renders it into staging sets: `tsx apps/para/src/cli.ts plates`. Every item: {type, at [x, z], face south|north|east|west or rot (deg), id, front (an occluder people stand behind)}. Spots are the places episodes use: marks (where people stand; h > 0 = a prop point), named camera views, and an orbit for fresh auto cameras.",
+ "size": [
+  600,
+  600
+ ],
+ "ground": {
+  "color": "#86c050"
+ },
+ "roads": [
+  {
+   "id": "main-road",
+   "points": [
+    [
+     -160,
+     0
+    ],
+    [
+     160,
+     0
+    ]
+   ],
+   "width": 5.5
+  },
+  {
+   "id": "lane-north",
+   "points": [
+    [
+     0,
+     -2
+    ],
+    [
+     0,
+     -37.7
+    ]
+   ],
+   "width": 3.4
+  },
+  {
+   "id": "lane-south",
+   "points": [
+    [
+     0,
+     2
+    ],
+    [
+     0,
+     26.6
+    ]
+   ],
+   "width": 3.0
+  },
+  {
+   "id": "field-path",
+   "points": [
+    [
+     40,
+     2
+    ],
+    [
+     42,
+     20
+    ],
+    [
+     48,
+     40
+    ]
+   ],
+   "width": 1.6,
+   "color": "#d6aa6e"
+  }
+ ],
+ "areas": [
+  {
+   "id": "uthan-yard",
+   "rect": [
+    -10.5,
+    -56,
+    10.5,
+    -37.7
+   ],
+   "color": "#e6c088"
+  },
+  {
+   "id": "stall-front",
+   "rect": [
+    4.2,
+    -9.6,
+    13.0,
+    -2.75
+   ],
+   "color": "#ddb47c"
+  },
+  {
+   "id": "mor-corner",
+   "points": [
+    [
+     -5,
+     -2.75
+    ],
+    [
+     5,
+     -2.75
+    ],
+    [
+     2.2,
+     -5.5
+    ],
+    [
+     -2.2,
+     -5.5
+    ]
+   ],
+   "color": "#dcae70"
+  }
+ ],
+ "ponds": [
+  {
+   "id": "pukur",
+   "at": [
+    0,
+    38
+   ],
+   "radii": [
+    16,
+    11
+   ],
+   "depth": 1.0
+  }
+ ],
+ "items": [
+  {
+   "type": "stall",
+   "id": "stall",
+   "at": [
+    8,
+    -7.5
+   ],
+   "face": "south"
+  },
+  {
+   "type": "counter",
+   "id": "counter",
+   "at": [
+    8.2,
+    -6.3
+   ],
+   "face": "south",
+   "w": 3.4,
+   "front": true
+  },
+  {
+   "type": "bench",
+   "id": "bench-front",
+   "at": [
+    5.4,
+    -3.45
+   ],
+   "face": "south",
+   "w": 2.0
+  },
+  {
+   "type": "bench",
+   "id": "bench-side",
+   "at": [
+    11.9,
+    -5.4
+   ],
+   "face": "west",
+   "w": 1.8
+  },
+  {
+   "type": "sacks",
+   "at": [
+    11.6,
+    -8.9
+   ]
+  },
+  {
+   "type": "drum",
+   "at": [
+    4.7,
+    -8.8
+   ]
+  },
+  {
+   "type": "van",
+   "id": "van",
+   "at": [
+    14.6,
+    -3.9
+   ],
+   "rot": 8
+  },
+  {
+   "type": "banana",
+   "at": [
+    5.0,
+    -11.2
+   ],
+   "seed": 3
+  },
+  {
+   "type": "banana",
+   "at": [
+    10.8,
+    -11.6
+   ],
+   "seed": 8
+  },
+  {
+   "type": "bamboo",
+   "at": [
+    16.5,
+    -12.5
+   ],
+   "seed": 2
+  },
+  {
+   "type": "shimul",
+   "id": "shimul",
+   "at": [
+    -6.8,
+    -7.0
+   ],
+   "seed": 4
+  },
+  {
+   "type": "bush",
+   "at": [
+    -3.6,
+    -4.6
+   ],
+   "seed": 1
+  },
+  {
+   "type": "tree",
+   "at": [
+    7.0,
+    8.5
+   ],
+   "s": 1.15,
+   "seed": 21
+  },
+  {
+   "type": "bush",
+   "at": [
+    4.2,
+    5.2
+   ],
+   "seed": 5
+  },
+  {
+   "type": "tubewell",
+   "id": "road-tubewell",
+   "at": [
+    -4.6,
+    4.8
+   ],
+   "face": "north"
+  },
+  {
+   "type": "haystack",
+   "at": [
+    -9.5,
+    8.5
+   ],
+   "s": 0.9
+  },
+  {
+   "type": "house",
+   "id": "house-lime",
+   "at": [
+    24,
+    -10.5
+   ],
+   "face": "south",
+   "w": 7,
+   "d": 4.5,
+   "wall": "#f3ddb2",
+   "roof": "tin",
+   "veranda": 1.6
+  },
+  {
+   "type": "house",
+   "id": "shop-blue",
+   "at": [
+    -21,
+    -10.5
+   ],
+   "face": "south",
+   "w": 5.2,
+   "d": 4,
+   "wall": "#a9cfd8",
+   "roof": "blue",
+   "shop": true
+  },
+  {
+   "type": "house",
+   "at": [
+    30,
+    10.8
+   ],
+   "face": "north",
+   "w": 6.5,
+   "d": 4.2,
+   "wall": "#d6955c",
+   "roof": "rust"
+  },
+  {
+   "type": "house",
+   "at": [
+    -27,
+    11.2
+   ],
+   "face": "north",
+   "w": 6,
+   "d": 4.2,
+   "wall": "#efb3a0",
+   "roof": "thatch"
+  },
+  {
+   "type": "house",
+   "at": [
+    50,
+    -10.5
+   ],
+   "face": "south",
+   "w": 6.5,
+   "d": 4.4,
+   "wall": "#d6955c",
+   "roof": "tin",
+   "veranda": 1.4
+  },
+  {
+   "type": "house",
+   "at": [
+    -48,
+    -10.5
+   ],
+   "face": "south",
+   "w": 6.2,
+   "d": 4.2,
+   "wall": "#f3ddb2",
+   "roof": "thatch"
+  },
+  {
+   "type": "house",
+   "at": [
+    58,
+    11.0
+   ],
+   "face": "north",
+   "w": 6.0,
+   "d": 4.0,
+   "wall": "#a9cfd8",
+   "roof": "tin"
+  },
+  {
+   "type": "house",
+   "at": [
+    -60,
+    11.0
+   ],
+   "face": "north",
+   "w": 6.5,
+   "d": 4.2,
+   "wall": "#d6955c",
+   "roof": "rust",
+   "veranda": 1.4
+  },
+  {
+   "type": "fence",
+   "from": [
+    19.5,
+    -6.8
+   ],
+   "to": [
+    22.0,
+    -6.8
+   ],
+   "kind": "bamboo"
+  },
+  {
+   "type": "fence",
+   "from": [
+    26.0,
+    -6.8
+   ],
+   "to": [
+    28.5,
+    -6.8
+   ],
+   "kind": "bamboo"
+  },
+  {
+   "type": "fence",
+   "from": [
+    26.5,
+    7.4
+   ],
+   "to": [
+    33.5,
+    7.4
+   ],
+   "kind": "bamboo"
+  },
+  {
+   "type": "fence",
+   "from": [
+    -31,
+    7.6
+   ],
+   "to": [
+    -23,
+    7.6
+   ],
+   "kind": "mat"
+  },
+  {
+   "type": "banana",
+   "at": [
+    20.5,
+    -13.5
+   ],
+   "seed": 11
+  },
+  {
+   "type": "palm",
+   "at": [
+    28.5,
+    -14
+   ],
+   "seed": 12
+  },
+  {
+   "type": "tree",
+   "at": [
+    36,
+    -9
+   ],
+   "s": 1.2,
+   "seed": 14
+  },
+  {
+   "type": "tree",
+   "at": [
+    -34,
+    -9
+   ],
+   "s": 1.1,
+   "seed": 15
+  },
+  {
+   "type": "palm",
+   "at": [
+    -16,
+    -14
+   ],
+   "seed": 16
+  },
+  {
+   "type": "bush",
+   "at": [
+    35,
+    5.5
+   ],
+   "seed": 17
+  },
+  {
+   "type": "banana",
+   "at": [
+    38,
+    8.5
+   ],
+   "seed": 18
+  },
+  {
+   "type": "tree",
+   "at": [
+    44,
+    9.5
+   ],
+   "s": 1.0,
+   "seed": 19
+  },
+  {
+   "type": "palm",
+   "at": [
+    -36,
+    9
+   ],
+   "seed": 20
+  },
+  {
+   "type": "haystack",
+   "at": [
+    44,
+    -8.5
+   ],
+   "s": 1.0
+  },
+  {
+   "type": "cot",
+   "at": [
+    55,
+    -6.6
+   ],
+   "rot": 6
+  },
+  {
+   "type": "pole",
+   "at": [
+    -75,
+    3.6
+   ]
+  },
+  {
+   "type": "pole",
+   "at": [
+    -45,
+    3.6
+   ]
+  },
+  {
+   "type": "pole",
+   "at": [
+    -15,
+    3.6
+   ]
+  },
+  {
+   "type": "pole",
+   "at": [
+    15,
+    3.6
+   ]
+  },
+  {
+   "type": "pole",
+   "at": [
+    45,
+    3.6
+   ]
+  },
+  {
+   "type": "pole",
+   "at": [
+    75,
+    3.6
+   ]
+  },
+  {
+   "type": "house",
+   "id": "arif-ghar",
+   "at": [
+    0,
+    -58.6
+   ],
+   "face": "south",
+   "w": 8.5,
+   "d": 4.5,
+   "wall": "#d6955c",
+   "roof": "tin",
+   "veranda": 1.8,
+   "windows": [
+    -2.9,
+    2.9
+   ]
+  },
+  {
+   "type": "house",
+   "id": "west-ghar",
+   "at": [
+    -12.6,
+    -46.5
+   ],
+   "face": "east",
+   "w": 6,
+   "d": 4,
+   "wall": "#f3ddb2",
+   "roof": "rust"
+  },
+  {
+   "type": "house",
+   "id": "rannaghar",
+   "at": [
+    12.4,
+    -48.0
+   ],
+   "face": "west",
+   "w": 4.6,
+   "d": 3.6,
+   "wall": "#c98a55",
+   "roof": "thatch",
+   "windows": []
+  },
+  {
+   "type": "fence",
+   "from": [
+    -11,
+    -37.7
+   ],
+   "to": [
+    -1.9,
+    -37.7
+   ],
+   "kind": "mat"
+  },
+  {
+   "type": "fence",
+   "from": [
+    1.9,
+    -37.7
+   ],
+   "to": [
+    11,
+    -37.7
+   ],
+   "kind": "mat"
+  },
+  {
+   "type": "fence",
+   "from": [
+    -11,
+    -37.7
+   ],
+   "to": [
+    -11,
+    -43.6
+   ],
+   "kind": "mat"
+  },
+  {
+   "type": "fence",
+   "from": [
+    11,
+    -37.7
+   ],
+   "to": [
+    11,
+    -45.6
+   ],
+   "kind": "mat"
+  },
+  {
+   "type": "haystack",
+   "id": "haystack",
+   "at": [
+    -7.4,
+    -41.2
+   ],
+   "s": 0.9
+  },
+  {
+   "type": "tubewell",
+   "id": "tubewell",
+   "at": [
+    6.6,
+    -41.9
+   ],
+   "face": "west"
+  },
+  {
+   "type": "cot",
+   "id": "cot",
+   "at": [
+    -3.6,
+    -49.6
+   ],
+   "rot": 12
+  },
+  {
+   "type": "clothesline",
+   "at": [
+    -5.6,
+    -52.9
+   ],
+   "len": 5
+  },
+  {
+   "type": "coop",
+   "at": [
+    8.6,
+    -54.2
+   ],
+   "face": "west"
+  },
+  {
+   "type": "banana",
+   "at": [
+    -9.2,
+    -61
+   ],
+   "seed": 31
+  },
+  {
+   "type": "banana",
+   "at": [
+    9.6,
+    -61.4
+   ],
+   "seed": 32
+  },
+  {
+   "type": "banana",
+   "at": [
+    14.2,
+    -55.5
+   ],
+   "seed": 33
+  },
+  {
+   "type": "palm",
+   "at": [
+    -15,
+    -57
+   ],
+   "seed": 34
+  },
+  {
+   "type": "palm",
+   "at": [
+    15.5,
+    -40.5
+   ],
+   "seed": 35
+  },
+  {
+   "type": "tree",
+   "at": [
+    -15.5,
+    -38.5
+   ],
+   "s": 1.1,
+   "seed": 36
+  },
+  {
+   "type": "bamboo",
+   "at": [
+    -19,
+    -51
+   ],
+   "seed": 37
+  },
+  {
+   "type": "tree",
+   "at": [
+    4,
+    -66
+   ],
+   "s": 1.25,
+   "seed": 38
+  },
+  {
+   "type": "bush",
+   "at": [
+    -3.2,
+    -35.8
+   ],
+   "seed": 39
+  },
+  {
+   "type": "bush",
+   "at": [
+    3.4,
+    -35.6
+   ],
+   "seed": 40
+  },
+  {
+   "type": "ghat",
+   "id": "ghat",
+   "at": [
+    0,
+    27.0
+   ],
+   "face": "south",
+   "w": 3.4,
+   "steps": 6,
+   "depth": 0.9
+  },
+  {
+   "type": "bench",
+   "id": "pond-bench",
+   "at": [
+    -7.0,
+    25.6
+   ],
+   "face": "south",
+   "w": 2.0
+  },
+  {
+   "type": "palm",
+   "at": [
+    -13,
+    29.6
+   ],
+   "seed": 41
+  },
+  {
+   "type": "palm",
+   "at": [
+    13.6,
+    30.6
+   ],
+   "seed": 42
+  },
+  {
+   "type": "palm",
+   "at": [
+    -18.2,
+    38.5
+   ],
+   "seed": 43
+  },
+  {
+   "type": "palm",
+   "at": [
+    18.4,
+    41.5
+   ],
+   "seed": 44
+  },
+  {
+   "type": "palm",
+   "at": [
+    -7.5,
+    50.6
+   ],
+   "seed": 45
+  },
+  {
+   "type": "palm",
+   "at": [
+    9.5,
+    50.8
+   ],
+   "seed": 46
+  },
+  {
+   "type": "tree",
+   "at": [
+    -12.5,
+    50
+   ],
+   "s": 1.15,
+   "seed": 47
+  },
+  {
+   "type": "bamboo",
+   "at": [
+    -23,
+    31
+   ],
+   "seed": 48
+  },
+  {
+   "type": "bush",
+   "at": [
+    6.2,
+    25.2
+   ],
+   "seed": 49
+  },
+  {
+   "type": "bush",
+   "at": [
+    -10.5,
+    25.2
+   ],
+   "seed": 50
+  },
+  {
+   "type": "boat",
+   "id": "boat",
+   "at": [
+    6.5,
+    41
+   ],
+   "rot": 20,
+   "y": -0.6
+  },
+  {
+   "type": "lily",
+   "at": [
+    -8,
+    36
+   ],
+   "y": -0.55,
+   "seed": 51
+  },
+  {
+   "type": "lily",
+   "at": [
+    -5,
+    43
+   ],
+   "y": -0.55,
+   "seed": 52
+  },
+  {
+   "type": "lily",
+   "at": [
+    9,
+    34.5
+   ],
+   "y": -0.55,
+   "seed": 53
+  },
+  {
+   "type": "paddy",
+   "at": [
+    -100,
+    -38
+   ],
+   "w": 70,
+   "d": 44
+  },
+  {
+   "type": "paddy",
+   "at": [
+    100,
+    -38
+   ],
+   "w": 70,
+   "d": 44
+  },
+  {
+   "type": "paddy",
+   "at": [
+    -100,
+    40
+   ],
+   "w": 70,
+   "d": 44
+  },
+  {
+   "type": "paddy",
+   "at": [
+    100,
+    42
+   ],
+   "w": 70,
+   "d": 44
+  },
+  {
+   "type": "paddy",
+   "at": [
+    0,
+    -100
+   ],
+   "w": 90,
+   "d": 40
+  },
+  {
+   "type": "paddy",
+   "at": [
+    5,
+    88
+   ],
+   "w": 90,
+   "d": 36
+  }
+ ],
+ "scatter": [
+  {
+   "kind": "tree",
+   "area": [
+    -150,
+    -150,
+    150,
+    150
+   ],
+   "count": 46,
+   "seed": 61,
+   "s": [
+    1.0,
+    1.6
+   ],
+   "avoid": [
+    [
+     -62,
+     -72,
+     62,
+     62
+    ],
+    [
+     -140,
+     -62,
+     -60,
+     -14
+    ],
+    [
+     60,
+     -62,
+     140,
+     -14
+    ],
+    [
+     -140,
+     16,
+     -60,
+     66
+    ],
+    [
+     60,
+     18,
+     140,
+     66
+    ],
+    [
+     -48,
+     -122,
+     48,
+     -78
+    ],
+    [
+     -42,
+     68,
+     52,
+     108
+    ]
+   ]
+  },
+  {
+   "kind": "palm",
+   "area": [
+    -150,
+    -150,
+    150,
+    150
+   ],
+   "count": 22,
+   "seed": 62,
+   "avoid": [
+    [
+     -62,
+     -72,
+     62,
+     62
+    ],
+    [
+     -140,
+     -62,
+     -60,
+     -14
+    ],
+    [
+     60,
+     -62,
+     140,
+     -14
+    ],
+    [
+     -140,
+     16,
+     -60,
+     66
+    ],
+    [
+     60,
+     18,
+     140,
+     66
+    ],
+    [
+     -48,
+     -122,
+     48,
+     -78
+    ],
+    [
+     -42,
+     68,
+     52,
+     108
+    ]
+   ]
+  },
+  {
+   "kind": "bush",
+   "area": [
+    -60,
+    -70,
+    60,
+    60
+   ],
+   "count": 26,
+   "seed": 63,
+   "avoid": [
+    [
+     -14,
+     -64,
+     16,
+     -34
+    ],
+    [
+     -3,
+     -66,
+     3,
+     30
+    ],
+    [
+     -162,
+     -4,
+     162,
+     4
+    ],
+    [
+     2,
+     -12,
+     18,
+     -2
+    ],
+    [
+     -20,
+     22,
+     20,
+     52
+    ]
+   ]
+  },
+  {
+   "kind": "tuft",
+   "area": [
+    -70,
+    -3.6,
+    70,
+    -3.0
+   ],
+   "count": 70,
+   "seed": 81,
+   "avoid": [
+    [
+     -2.5,
+     -9,
+     2.5,
+     0
+    ],
+    [
+     4,
+     -10,
+     13.5,
+     -2.5
+    ]
+   ]
+  },
+  {
+   "kind": "tuft",
+   "area": [
+    -70,
+    3.0,
+    70,
+    3.6
+   ],
+   "count": 70,
+   "seed": 82,
+   "avoid": [
+    [
+     -2.2,
+     0,
+     2.2,
+     9
+    ]
+   ]
+  },
+  {
+   "kind": "tuft",
+   "area": [
+    -2.4,
+    -37,
+    -1.9,
+    -4
+   ],
+   "count": 22,
+   "seed": 83
+  },
+  {
+   "kind": "tuft",
+   "area": [
+    1.9,
+    -37,
+    2.4,
+    -4
+   ],
+   "count": 22,
+   "seed": 84
+  },
+  {
+   "kind": "tuft",
+   "area": [
+    -2.1,
+    4,
+    -1.6,
+    25
+   ],
+   "count": 16,
+   "seed": 85
+  },
+  {
+   "kind": "tuft",
+   "area": [
+    1.6,
+    4,
+    2.1,
+    25
+   ],
+   "count": 16,
+   "seed": 86
+  },
+  {
+   "kind": "tuft",
+   "area": [
+    -30,
+    -36,
+    30,
+    24
+   ],
+   "count": 120,
+   "seed": 87,
+   "avoid": [
+    [
+     -3,
+     -60,
+     3,
+     28
+    ],
+    [
+     -11,
+     -57,
+     11,
+     -37
+    ],
+    [
+     -160,
+     -3.5,
+     160,
+     3.5
+    ],
+    [
+     4,
+     -10,
+     13.5,
+     -2.5
+    ],
+    [
+     -17,
+     26,
+     17,
+     50
+    ]
+   ]
+  },
+  {
+   "kind": "stone",
+   "area": [
+    -40,
+    -2.6,
+    40,
+    2.6
+   ],
+   "count": 26,
+   "seed": 88,
+   "avoid": [
+    [
+     -1,
+     -3,
+     18,
+     3
+    ]
+   ]
+  },
+  {
+   "kind": "stone",
+   "area": [
+    -10,
+    -55,
+    10,
+    -38.5
+   ],
+   "count": 8,
+   "seed": 89,
+   "avoid": [
+    [
+     -5,
+     -51,
+     7,
+     -40
+    ]
+   ]
+  }
+ ],
+ "treeline": {
+  "radius": [
+   175,
+   245
+  ],
+  "count": 170,
+  "seed": 70
+ },
+ "spots": {
+  "cha-dokan": {
+   "name": "করিমের চায়ের দোকান",
+   "about": "Karim's tea stall at the crossroad, its counter, two benches, the road in front",
+   "center": [
+    8.3,
+    -4.5
+   ],
+   "marks": {
+    "counter": {
+     "at": [
+      8.4,
+      -6.95
+     ],
+     "behind": "counter",
+     "about": "behind the counter (Karim)"
+    },
+    "front-left": {
+     "at": [
+      7.1,
+      -4.4
+     ]
+    },
+    "front-center": {
+     "at": [
+      8.7,
+      -4.3
+     ]
+    },
+    "front-right": {
+     "at": [
+      10.4,
+      -4.5
+     ]
+    },
+    "road": {
+     "at": [
+      8.6,
+      -1.0
+     ]
+    },
+    "road-left": {
+     "at": [
+      4.2,
+      -0.8
+     ]
+    },
+    "road-far": {
+     "at": [
+      14.5,
+      -1.2
+     ]
+    },
+    "kettle": {
+     "at": [
+      6.5,
+      -7.7
+     ],
+     "h": 1.0,
+     "about": "steam point"
+    },
+    "counter-top": {
+     "at": [
+      8.6,
+      -6.25
+     ],
+     "h": 1.03,
+     "about": "a prop lies here"
+    },
+    "bench": {
+     "at": [
+      5.4,
+      -2.9
+     ],
+     "about": "in front of the bench, road side"
+    }
+   },
+   "views": {
+    "front": {
+     "from": [
+      8.2,
+      3.0
+     ],
+     "look": [
+      8.2,
+      -6.0
+     ],
+     "about": "across the road, the stall face on"
+    },
+    "side": {
+     "from": [
+      -2.0,
+      -0.8
+     ],
+     "look": [
+      8.5,
+      -6.0
+     ],
+     "about": "from the crossroad, the shimul tree behind"
+    },
+    "reverse": {
+     "from": [
+      9.6,
+      -8.6
+     ],
+     "look": [
+      7.0,
+      4.0
+     ],
+     "horizon": 0.44,
+     "about": "Karim's side: customers, the road and the houses across"
+    },
+    "wide": {
+     "from": [
+      -9.5,
+      7.5
+     ],
+     "look": [
+      6.0,
+      -6.0
+     ],
+     "fov": 40,
+     "about": "the stall and the crossroad from the south-west"
+    }
+   },
+   "orbit": {
+    "radius": [
+     6,
+     10
+    ],
+    "arc": [
+     140,
+     225
+    ],
+    "look": 1.5
+   },
+   "life": [
+    {
+     "particles": {
+      "preset": "smoke",
+      "scale": 0.3,
+      "opacity": 0.55,
+      "layer": "behind"
+     },
+     "mark": "kettle",
+     "about": "steam from the kettle"
+    }
+   ]
+  },
+  "uthan": {
+   "name": "আরিফদের উঠান",
+   "about": "Arif's family courtyard: the main house with its veranda, a west house, the thatched kitchen, tubewell, haystack, cot",
+   "center": [
+    0,
+    -47
+   ],
+   "marks": {
+    "center": {
+     "at": [
+      0,
+      -46.5
+     ]
+    },
+    "gate": {
+     "at": [
+      0,
+      -39.6
+     ]
+    },
+    "door": {
+     "at": [
+      0,
+      -53.6
+     ],
+     "about": "the veranda's edge"
+    },
+    "tubewell": {
+     "at": [
+      5.3,
+      -42.6
+     ]
+    },
+    "haystack": {
+     "at": [
+      -5.8,
+      -42.6
+     ]
+    },
+    "cot": {
+     "at": [
+      -3.6,
+      -48.3
+     ]
+    },
+    "kitchen": {
+     "at": [
+      9.9,
+      -48.0
+     ]
+    },
+    "left": {
+     "at": [
+      -6.0,
+      -47.2
+     ]
+    },
+    "right": {
+     "at": [
+      5.0,
+      -47.6
+     ]
+    },
+    "kitchen-smoke": {
+     "at": [
+      12.4,
+      -48.0
+     ],
+     "h": 3.4,
+     "about": "smoke from the kitchen roof"
+    }
+   },
+   "views": {
+    "front": {
+     "from": [
+      0.6,
+      -38.8
+     ],
+     "look": [
+      0,
+      -56
+     ],
+     "about": "from the gate: the main house and its veranda"
+    },
+    "reverse": {
+     "from": [
+      1.0,
+      -53.2
+     ],
+     "look": [
+      0,
+      -38
+     ],
+     "about": "from the veranda: the yard and the gate"
+    },
+    "side": {
+     "from": [
+      -6.6,
+      -45.2
+     ],
+     "look": [
+      9,
+      -47.5
+     ],
+     "about": "from the west house: kitchen, tubewell and cot"
+    }
+   },
+   "orbit": {
+    "radius": [
+     6,
+     9
+    ],
+    "arc": [
+     130,
+     235
+    ],
+    "look": 1.5
+   },
+   "life": [
+    {
+     "particles": {
+      "preset": "smoke",
+      "scale": 0.7,
+      "layer": "behind"
+     },
+     "mark": "kitchen-smoke",
+     "about": "cooking smoke"
+    }
+   ]
+  },
+  "pukur-par": {
+   "name": "পুকুর পাড়",
+   "about": "The pond with its brick ghat, palms, lilies and a boat",
+   "center": [
+    0,
+    25.5
+   ],
+   "marks": {
+    "ghat-top": {
+     "at": [
+      0,
+      26.2
+     ]
+    },
+    "ghat-left": {
+     "at": [
+      -3.0,
+      25.6
+     ]
+    },
+    "ghat-right": {
+     "at": [
+      3.0,
+      25.6
+     ]
+    },
+    "bank-left": {
+     "at": [
+      -8.2,
+      26.4
+     ]
+    },
+    "bank-right": {
+     "at": [
+      8.2,
+      27.3
+     ]
+    },
+    "lane": {
+     "at": [
+      0.2,
+      21.5
+     ]
+    }
+   },
+   "views": {
+    "bank": {
+     "from": [
+      0.6,
+      18.8
+     ],
+     "look": [
+      0,
+      36
+     ],
+     "about": "from the lane: the ghat and the pond"
+    },
+    "along": {
+     "from": [
+      -13.0,
+      22.6
+     ],
+     "look": [
+      8,
+      30
+     ],
+     "about": "along the bank from the west"
+    },
+    "from-water": {
+     "from": [
+      2.4,
+      33.5
+     ],
+     "look": [
+      0,
+      24
+     ],
+     "about": "from the water: the ghat steps and the bank"
+    }
+   },
+   "orbit": {
+    "radius": [
+     5.5,
+     9
+    ],
+    "arc": [
+     -55,
+     55
+    ],
+    "look": 1.5
+   }
+  },
+  "rastar-mor": {
+   "name": "রাস্তার মোড়",
+   "about": "The crossroad: main road, the lanes north (to the yard) and south (to the pond), the shimul tree, the stall",
+   "center": [
+    0,
+    0
+   ],
+   "marks": {
+    "center": {
+     "at": [
+      0.5,
+      0.4
+     ]
+    },
+    "corner-tree": {
+     "at": [
+      -4.2,
+      -3.8
+     ]
+    },
+    "lane-north": {
+     "at": [
+      0.2,
+      -6.5
+     ]
+    },
+    "lane-south": {
+     "at": [
+      0.4,
+      6.0
+     ]
+    },
+    "east": {
+     "at": [
+      6.0,
+      0.6
+     ]
+    },
+    "west": {
+     "at": [
+      -6.0,
+      0.3
+     ]
+    },
+    "tubewell": {
+     "at": [
+      -3.6,
+      3.9
+     ]
+    }
+   },
+   "views": {
+    "east": {
+     "from": [
+      16,
+      1.2
+     ],
+     "look": [
+      0,
+      -2
+     ],
+     "about": "from the east along the road"
+    },
+    "south": {
+     "from": [
+      0.8,
+      14.5
+     ],
+     "look": [
+      0,
+      -6
+     ],
+     "about": "from the pond lane: the crossroad and the lane to the yard"
+    },
+    "west": {
+     "from": [
+      -16,
+      0.8
+     ],
+     "look": [
+      2,
+      -3
+     ],
+     "about": "from the west: shimul tree and stall"
+    }
+   },
+   "orbit": {
+    "radius": [
+     7,
+     12
+    ],
+    "arc": [
+     60,
+     300
+    ],
+    "look": 1.5
+   }
+  },
+  "gramer-rasta": {
+   "name": "গ্রামের রাস্তা",
+   "about": "The village road east of the crossroad: houses, fences, poles and wires",
+   "center": [
+    40,
+    0
+   ],
+   "marks": {
+    "road": {
+     "at": [
+      40,
+      0.2
+     ]
+    },
+    "road-far": {
+     "at": [
+      47,
+      -0.4
+     ]
+    },
+    "verge-left": {
+     "at": [
+      36,
+      3.2
+     ]
+    },
+    "verge-right": {
+     "at": [
+      43,
+      -3.3
+     ]
+    },
+    "field-path": {
+     "at": [
+      40.6,
+      5.5
+     ]
+    }
+   },
+   "views": {
+    "along": {
+     "from": [
+      29,
+      1.0
+     ],
+     "look": [
+      60,
+      0.5
+     ],
+     "about": "down the road, houses both sides"
+    },
+    "across": {
+     "from": [
+      40.5,
+      9.0
+     ],
+     "look": [
+      40,
+      -10
+     ],
+     "about": "from the field path across the road"
+    }
+   },
+   "orbit": {
+    "radius": [
+     6,
+     10
+    ],
+    "arc": [
+     95,
+     265
+    ],
+    "look": 1.5
+   }
+  }
+ }
+}

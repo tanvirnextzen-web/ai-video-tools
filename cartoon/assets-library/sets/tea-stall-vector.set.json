@@ -74,7 +74,47 @@
    "id": "sky",
    "z": -100,
    "parallax": 0.08,
-   "art": "<rect x='-400' y='-300' width='2080' height='1100' fill='#ffe9c4'/><circle cx='1140' cy='92' r='46' fill='#ffd94d'/>"
+   "art": "<rect x='-400' y='-300' width='2080' height='1100' fill='#ffe9c4'/>"
+  },
+  {
+   "id": "sun",
+   "z": -99.8,
+   "parallax": 0.08,
+   "art": "<circle cx='1140' cy='92' r='46' fill='#ffd94d'/>",
+   "hide": [
+    "night",
+    "cloudy",
+    "drizzle",
+    "rain",
+    "storm",
+    "fog"
+   ],
+   "about": "split out of the sky: gone at night and behind cloud"
+  },
+  {
+   "id": "night-sky",
+   "z": -99.7,
+   "parallax": 0.08,
+   "art": "<rect x='-400' y='-300' width='2080' height='1100' fill='#27305e'/><circle cx='1080' cy='96' r='34' fill='#f4f1d8'/><circle cx='1094' cy='88' r='30' fill='#27305e'/><g fill='#fff8d8'><circle cx='220' cy='60' r='2.5'/><circle cx='360' cy='130' r='2'/><circle cx='540' cy='48' r='2.5'/><circle cx='700' cy='110' r='2'/><circle cx='880' cy='40' r='2.5'/><circle cx='960' cy='170' r='2'/><circle cx='120' cy='190' r='2'/><circle cx='1220' cy='200' r='2'/></g>",
+   "only": [
+    "night"
+   ],
+   "about": "night sky: a crescent moon and stars"
+  },
+  {
+   "id": "grey-sky",
+   "z": -99.6,
+   "parallax": 0.08,
+   "opacity": 0.75,
+   "art": "<rect x='-400' y='-300' width='2080' height='1100' fill='#a9b3c0'/>",
+   "only": [
+    "cloudy",
+    "drizzle",
+    "rain",
+    "storm",
+    "fog"
+   ],
+   "about": "overcast: the sky goes grey"
   },
   {
    "id": "clouds",

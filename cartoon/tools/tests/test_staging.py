@@ -47,9 +47,10 @@ def test_every_set_in_the_library_loads():
                 assert x0 <= v["x"] <= x1 and y0 <= v["y"] <= y1, (n, m)
                 if st.floor.get("horizon") is not None:
                     assert v["y"] > st.floor["horizon"], (n, m)
+            built = {l["id"]: l for l in st.layers()}
             for l in st.d["layers"]:
                 if "image" in l and (ASSETS / l["image"]).exists():
-                    assert st.layers()[0]["art"].startswith("<image")
+                    assert built[l["id"]]["art"].startswith("<image"), (n, l["id"])
 
 
 def test_unknown_fields_are_errors(tmp_path):

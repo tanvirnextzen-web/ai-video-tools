@@ -2,12 +2,13 @@
 
 An episode is two files and no code:
 
-- `<ep>.staging.json`: the set, who stands on which mark, the shots (or `"auto"`), the light's mood.
+- `<ep>.staging.json`: the set, who stands on which mark, the shots (or `"auto"`), the time of day
+  and the weather (`mood`, `weather`: one each, or a timeline).
 - `<ep>.episode.json`: the lines (the voices give their lengths), the props on their marks, and the
   beats (`tap`, `fly`, `point`, `shock`, `catch`, `emote`, `look`) tied to the lines.
 
 `staging.build_episode` turns them into a finished toon-scene: the set's layers, the cast on their
-marks at the set's scale, contact shadows, the mood's light, the set's life (smoke, drifting
+marks at the set's scale, contact shadows, the light and weather of the sky, the set's life (smoke, drifting
 clouds), camera tracks measured from where everyone stands, the performance, the mouths on the
 voices, and a sound sidecar (`<ep>.sfx.json`) for the mix.
 
@@ -20,6 +21,7 @@ python -m staging sets                                   # the library: each set
 python -m staging shots ../demo-arif-puchu/pilot-akp/pilot.staging.json    # the planned shots
 python -m staging build ep.staging.json -o ep.scene.json # a base scene (rest poses), for stills
 python -m staging episode ep.episode.json -o ep.scene.json # the whole scene (+ ep.sfx.json)
+python -m staging para                                   # the 3D para: spots, views, marks
 ```
 
 `demo-arif-puchu/pilot-akp/pilot.episode.json` is the worked example; `make_pilot.py` only calls
@@ -87,10 +89,40 @@ Automatic, with no beat:
 
 ## Light and life
 
-- `"mood"` (in the staging or the episode): `morning`, `day`, `afternoon`, `evening` or `night`. A
-  grade, an ambient and a vignette over the set's own lighting; a set's `"moods"` may override them.
-- A set's `"life"`: `particles` (smoke from a kettle or a stove, at a mark) and `drift` (a layer
-  moving slowly across the shot, e.g. clouds). They run for the whole scene.
+Time of day and weather (`weather.py`), in the staging or the episode (the episode's win):
+
+```jsonc
+"mood": "evening",                                   // morning day afternoon evening night
+"weather": "rain",                                   // clear cloudy drizzle rain storm fog windy
+// or a timeline; "at" is a time or a line ({"line": "k2"}), "over" how long the change takes
+"mood": [{"at": 0, "mood": "afternoon"}, {"at": 12, "mood": "evening", "over": 4}],
+"weather": [{"at": 0, "weather": "cloudy"}, {"at": {"line": "k2"}, "weather": "rain", "over": 1}]
+```
+
+- **Mood:** a grade, an ambient (darkness) and a vignette over the set's own lighting; a set's
+  `"moods"` may override them.
+- **Weather:**
+  - its own tint, laid over the mood (the darker of the two holds: rain at night stays night);
+  - `rain` / `drizzle` / `storm`: rain particles; `windy`: leaves; `fog`: two flat fog layers, one
+    behind the set's front, one light haze over all;
+  - `storm`: lightning, seeded, every 3.5–6.5 s: the dark lifts and the frame goes white for two
+    frames;
+  - the wind speeds the set's drifting clouds up;
+  - a set's `"weathers"` may override any of them.
+- **Changes over time:** a change is keyed on the `lighting.*` and `layers.*.opacity` tracks, and
+  rain or leaves start and stop with their stretch.
+- **Set layers for some skies:** `"hide": [...]` (moods or weather the layer is not seen in) or
+  `"only": [...]` (the ones it is). In `tea-stall-vector` the sun hides at night and behind cloud, a
+  night sky with a moon shows only at night, and a grey sky only when it is overcast.
+- **Ambience:** the episode's `<out>.sfx.json` gets `"ambience"`: `[{file, from, to, gain}]`, with
+  rain over its weather, birds in the morning and crickets at night. The mix is still to loop
+  them (audio is off).
+- **CPU cost:** no blur, no extra passes. A light section or sky layer the scene never shows is
+  left out of it. Rain is at most about 800 drops. A 2 s storm renders in 15 s on this PC, against
+  13 s for a clear day.
+
+A set's `"life"`: `particles` (smoke from a kettle or a stove, at a mark) and `drift` (a layer
+moving slowly across the shot, e.g. clouds). They run for the whole scene.
 
 ## From Python
 
@@ -170,3 +202,13 @@ parts of the place from shot to shot, so a location does not read as the same st
 parallax, give a panorama its far and near parts as separate layers (sky, the set, a foreground strip)
 at different `parallax`. Art for them is requested in
 `assets-library/sets/GEMINI-PANORAMA-REQUEST.md` and needs Tanvir's lock before a set uses it.
+
+## The 3D para
+
+`"set"` may also be a place in the 3D Shimulpara ([apps/para](../../apps/para/README.md)):
+`"para:cha-dokan"`, `"para:uthan/reverse"`, or `{"para": "uthan", "view": "auto"}` for a camera of its
+own (seeded by the scene's file name, chosen so the cast on its marks fits a wide shot). Spots:
+`cha-dokan`, `uthan`, `pukur-par`, `rastar-mor`, `gramer-rasta`. The set is rendered on first use
+(seconds, on the CPU) and then reused. Marks are the spot's (`python -m staging para`); mood and weather
+pick the plate's light. Only the part of each plate the shots see goes into the scene.
+Demos: `demo-arif-puchu/staging-demo/para-*.staging.json`.
