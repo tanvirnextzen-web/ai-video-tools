@@ -1,6 +1,7 @@
 # Hybrid plan: what we take from two outside repos
 
-Status: proposal, waiting for Tanvir's go-ahead (2026-12-23). Nothing here is locked.
+Status: in use. This is the current route (rigs, pilot, staging builder); see "Status" below
+for where each phase stands. Nothing here is locked.
 
 ## Repos looked at
 - **A = `saymi313/cartoon-story-reel`** (MIT): vertical story reels. three.js sets, cut-out
@@ -90,6 +91,27 @@ Karim also gets: pour tea from a kettle, wipe a glass. Animals get: sit, walk 4 
 | 2 | Waits for the L5 pose prompts (decision 3). |
 | 3 | Waits for Tanvir's pass on the proof and the Ma L1 redo. The rig builder is per character for now; `rigkit.py` holds the shared parts. |
 | 4 | Later. |
+
+## Status (2026-12-28)
+| Phase | State |
+|---|---|
+| 3 | **Rigs for all 9 characters** in `demo-arif-puchu/rig-*` (cut-out, arm IK at mix 0, head anchor, breathing). Pilot `demo-arif-puchu/pilot-akp` (Arif, Puchu, Karim, 18 s, 3 shots): fix-plan steps 1–5 done, see its README. Waits for Tanvir's Gemini re-review of a fresh render. |
+| 4 | Voices for the pilot are in (Puchu Zephyr, Karim Orus, Arif Puck); Karim's Orus waits for Tanvir's listen. Audio for new work stays off until Tanvir says. |
+
+**Episodes are data** (`tools/staging`, [README](../tools/staging/README.md)):
+- `<ep>.staging.json`: the set (`assets-library/sets/`), who stands on which mark, the shots,
+  the light mood. Camera framing is measured from the cast, never typed in.
+- `<ep>.episode.json`: lines (timed from the voices), props (`assets-library/sets/props.json`)
+  and acting beats tied to the lines (point, shock, tap, emote, look, fly, catch). Hand targets
+  come from the rig's bones by IK; looks, talk accents and animal tail and ears are automatic.
+- `python -m staging episode ep.episode.json -o ep.scene.json`. The pilot is built this way.
+
+**Still needs art (Tanvir's lock):**
+- Walking from one mark to another: the human rigs have no leg bones (legs are painted in the
+  body) and every rig is front view only. It needs side/three-quarter bodies and separate legs
+  per character.
+- Panoramas for the sets (`assets-library/sets/GEMINI-PANORAMA-REQUEST.md`).
+- Wrist step, Ma's pallu and the lungi as moving pieces (pilot README, steps 4–5).
 
 ## Credit
 Copied or adapted code keeps its MIT notice in `cartoon/THIRD_PARTY.md`:

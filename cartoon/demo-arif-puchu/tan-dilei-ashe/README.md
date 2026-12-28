@@ -5,7 +5,10 @@ Script approved by Tanvir. Production order: character+ongovongi → storyboard 
 - `character-expression-sheet.jpg` (1400×4340) — Puchu/Arif/Ma/Karim/Rasel/Bhulu, 4 expressions each, props row (magnet, spoons 1–5, biscuit tin, chain, needle). Bangla labels PIL/raqm.
 - `storyboard.jpg` (1420×3860) — 12 panels, 9:16, timing+dialogue under each. Magnet rule + spoon count visible; Puchu quadruped paws down, magnet mouth-grip; Arif/Rasel hand grip (reach IK); z-order: tin/biscuits front plane, magnet/spoons above actors, needle small.
 - `scene-storyboard.json` — 70s scene the panels were rendered from (engine CLI single-frame renders).
-- `make_sheets.py` / `compose.py` — regenerate: `python3 make_sheets.py [filter] && python3 compose.py`
+- Frozen (cleanup 2026-12-28): the old flat cast these were built on (`hari/`) is gone, so the
+  generators (`make_sheets.py`, `compose.py`, `make_storyboard_yt.py`, `voice_final.py`) were
+  removed; they are in git history. The scenes here stay as the approved script's reference
+  (`pilot-akp/test_pilot.py` checks the pilot's props against `scene-final.json`).
 
 Known gaps (honest):
 - Flat animeStudio SVG cast, not locked illustrated design. Arif hair = perm/afro-like, Ma sleeveless teal (no saree pallu), Karim expressions differ only slightly (angry≈surprised), Bhulu realistic dog not chibi.
@@ -29,4 +32,4 @@ Known gaps (honest):
 - Engine check: 2 error (foot-slide tag walk 64.9-65.9), 15 warning, 17 hint (dead-holds). test_final.py ALL PASS.
 - Render InstaBox workers=4: 1680 frames in 763.4s, md5 d4bda942c9ad21a12925dc7bc2e26483 match download. VM: whisper/mix/subtitle/contact/QA. Home PC not used.
 - Gaps: Arif line fast (1.58s), Rasel Fenrir lower pitch may sound older than 10, flat SVG cast (Arif perm hair, Ma sleeveless teal no pallu), Arif dizzy-stagger not seated, chain links large at Bhulu neck, needle subtle, Karim counting-back TTS garbled in whisper (একটা গেলো তিন চার heard), dialogue order tweaked for durations (Karim reaction after hook, Ma speaks 6.85s).
-- Regenerate: `python3 voice_final.py` (needs /tmp/tan-whisper jsons) → render scene-final.json → `python3 mix_final.py && python3 burn_subs_final.py tan-dilei-ashe-voice.mp4 tan-dilei-ashe-final.mp4`
+- Regenerate (old route, frozen): render scene-final.json → `python3 mix_final.py && python3 burn_subs_final.py tan-dilei-ashe-voice.mp4 tan-dilei-ashe-final.mp4`

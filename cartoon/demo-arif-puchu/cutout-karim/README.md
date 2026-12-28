@@ -9,10 +9,11 @@ into rig pieces and imported with `toon import` (layered SVG, embedded PNGs).
   and waves three times while he calls "আসেন চাচা, এক কাপ চা খান!" (lip cues, audio off),
   lowers the arm. `contact.jpg` 12 frames.
 - `build_cutout.py` cuts the sheet → `parts/*.png` + `karim-cut.svg` (bone/part/switch layers).
-- `karim-cut.toon.json` (`toon import karim-cut.svg`), then `make_proof.py` adds the
-  `mouth` viseme control, `blink`/`breathe`/`sway` behaviours and writes `proof.scene.json`.
+- `karim-cut.toon.json` (`toon import karim-cut.svg`). `proof.scene.json` was written by
+  `make_proof.py`, removed in the 2026-12-28 cleanup with the vector cast it used (git history).
+  Superseded by `rig-karim`.
 
-Rebuild: `python build_cutout.py && npx tsx ../../packages/cli/src/bin.ts import karim-cut.svg --name karimCut -o karim-cut.toon.json && python make_proof.py`
+Rebuild: `python build_cutout.py && npx tsx ../../packages/cli/src/bin.ts import karim-cut.svg --name karimCut -o karim-cut.toon.json`
 (PYTHONUTF8=1, cartoon/.venv python).
 
 ## What is the sheet and what is derived

@@ -68,6 +68,11 @@ the upper arm. A beat can start before the last one has finished: it goes on fro
 | `emote` | `who`, `face` (`smile`, `happy`, `surprised`, `angry`, `sad`), `duration` | Brows and mouth switch to the face's drawings, if the rig has them; the mouth is left to the voice while the actor talks. |
 | `look` | `who`, `at`, `duration` | An explicit look, over the automatic ones. |
 
+Characters stay on their marks: there is no `walk` beat yet. The human rigs have no leg bones
+(the legs are painted in the body) and every rig is front view only, so a move across the set
+would slide. It needs side-view bodies and separate legs from the locked sheets (Tanvir's lock).
+To move someone between shots today, give them a different mark in the next scene's staging.
+
 Automatic, with no beat:
 
 - **Looks:** each head turns (a front-view tilt, never past 3.5°) to what holds its attention. In

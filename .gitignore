@@ -3,7 +3,6 @@ node_modules/
 cartoon/.venv/
 __pycache__/
 .scratch/
-cartoon/episodes/*/build/
 browsers/
 *.mp4
 *.mp3
@@ -20,11 +19,7 @@ browsers/
 agent/skills/
 *.zip
 *.appimage
-*.sif
 .hyperframes/
 *.bak
-# derived: deform auto-rig cache (rebuilt from deform-rigs.json)
-cartoon/assets-library/rig-drawings/auto-rigs.json
-
 # staging demos built on image sets embed the locked PNG (MBs): rebuilt by python -m staging build
 cartoon/demo-arif-puchu/staging-demo/*.scene.json
