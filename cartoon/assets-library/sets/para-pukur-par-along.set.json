@@ -358,7 +358,7 @@
    ],
    "about": "along the bank from the west"
   },
-  "hash": "66505db06233",
+  "hash": "8c1dc65844c9",
   "res": 1.5,
   "lights": [
    "day",
@@ -374,6 +374,6 @@
   "front": [
    "counter"
   ],
-  "renderMs": 7286
+  "renderMs": 11494
  }
 }

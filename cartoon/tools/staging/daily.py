@@ -48,21 +48,30 @@ def daily(story, canvas=None, fast=False, workers=None, say=print):
         sub = dict(s, canvas=cv)
         tmp = story.with_name(f".{story.stem}.{tag}.json")
         tmp.write_text(json.dumps(sub, ensure_ascii=False), encoding="utf-8")
-        try:
-            ep = write_story(tmp)
-        finally:
-            tmp.unlink(missing_ok=True)
-        ep_dir = ep.parent
+
+        def prepare(attempt):
+            """Writes this canvas's staging and episode (another group of marks on a retry); the episode path."""
+            ep = write_story(tmp, attempt=attempt)
+            if len(canvases) > 1:               # one staging per canvas (its own shots)
+                for kind in ("staging", "episode"):
+                    src = ep.parent / f"{sid}.{kind}.json"
+                    d = json.loads(src.read_text(encoding="utf-8"))
+                    if kind == "episode":
+                        d["staging"] = f"{sid}-{tag}.staging.json"
+                    (ep.parent / f"{sid}-{tag}.{kind}.json").write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
+                    src.unlink()
+                ep = ep.parent / f"{sid}-{tag}.episode.json"
+            return ep
+
         sid = s["id"]
-        if len(canvases) > 1:               # one staging per canvas (its own shots)
-            for kind in ("staging", "episode"):
-                src = ep_dir / f"{sid}.{kind}.json"
-                d = json.loads(src.read_text(encoding="utf-8"))
-                if kind == "episode":
-                    d["staging"] = f"{sid}-{tag}.staging.json"
-                (ep_dir / f"{sid}-{tag}.{kind}.json").write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
-                src.unlink()
-            ep = ep_dir / f"{sid}-{tag}.episode.json"
+        try:
+            ep = prepare(0)
+        except Exception as e:
+            tmp.unlink(missing_ok=True)
+            report["videos"].append({"canvas": cv, "steps": {"story": {"ok": False, "error": str(e)}}})
+            say(f"[{cv}] story: {e}")
+            return _end(report, (CARTOON / "episodes" / sid), say)
+        ep_dir = ep.parent
         name = ep.name[: -len(".episode.json")]
         scene_p = ep_dir / f"{name}.scene.json"
         mp4 = ep_dir / f"{name}-{tag}.mp4" if len(canvases) == 1 else ep_dir / f"{name}.mp4"
@@ -72,7 +81,23 @@ def daily(story, canvas=None, fast=False, workers=None, say=print):
         log = open(ep_dir / f"{name}.log", "w", encoding="utf-8")
         try:
             t = time.time()
-            scene, info = build_episode(ep, scene_p)
+            for attempt in range(4):
+                try:
+                    if attempt:
+                        prepare(attempt)
+                    scene, info = build_episode(ep, scene_p)
+                    break
+                except KeyError as e:          # the place's camera could not hold this group: try another
+                    if "has no mark" in str(e) and attempt < 3:
+                        say(f"[{cv}] scene: no camera holds those marks ({e.args[0][:80]}...), trying other marks")
+                        continue
+                    v["steps"]["scene"] = {"ok": False, "error": f"KeyError: {e}"}
+                    say(f"[{cv}] scene: {e}" + (" (4 groups of marks tried: give the cast fewer people or fixed marks)" if "has no mark" in str(e) else ""))
+                    return _end(report, ep_dir, say)
+                except Exception as e:
+                    v["steps"]["scene"] = {"ok": False, "error": f"{type(e).__name__}: {e}"}
+                    say(f"[{cv}] scene: {type(e).__name__}: {e}")
+                    return _end(report, ep_dir, say)
             v["steps"]["scene"] = {"ok": True, "s": round(time.time() - t, 1), "duration": scene["duration"],
                                    "shots": [[x["at"], x["type"], x["on"]] for x in info["shots"]],
                                    "warnings": info["warnings"], "mood": scene.get("lighting", {}).get("mood")}
@@ -121,11 +146,13 @@ def daily(story, canvas=None, fast=False, workers=None, say=print):
             v["mp4"], v["sheet"] = str(mp4), str(sheet)
         finally:
             log.close()
+            tmp.unlink(missing_ok=True)
     report["ok"] = True
     return _end(report, ep_dir, say)
 
 
 def _end(report, ep_dir, say):
+    ep_dir.mkdir(parents=True, exist_ok=True)
     (ep_dir / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
     say(("DONE " if report["ok"] else "STOPPED ") + str(ep_dir / "report.json"))
     return report

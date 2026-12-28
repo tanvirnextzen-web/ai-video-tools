@@ -38,6 +38,7 @@ const sun = new THREE.DirectionalLight();
 const hemi = new THREE.HemisphereLight();
 const bulbs: THREE.PointLight[] = [];
 const out = document.createElement("canvas"); // the stitched plate (one, reused)
+const depthOnly = new THREE.MeshBasicMaterial({ colorWrite: false });
 
 function setup(map: ParaMap) {
   const t0 = performance.now();
@@ -107,7 +108,7 @@ function light(name: LightName, focus: THREE.Vector3) {
   renderer.shadowMap.needsUpdate = true;
 }
 
-export type RenderOpts = { view: View; marks: Record<string, Mark>; lights: LightName[]; width?: number; height?: number; res?: number; strip?: number };
+export type RenderOpts = { view: View; marks: Record<string, Mark>; lights: LightName[]; floor?: number; width?: number; height?: number; res?: number; strip?: number };
 
 function render(o: RenderOpts): Plate {
   const t0 = performance.now();
@@ -115,7 +116,7 @@ function render(o: RenderOpts): Plate {
   const W = v.width ?? o.width ?? 3840, H = o.height ?? 1080, k = o.res ?? 1;
   const eye = v.eye ?? 1.35, fov = (v.fov ?? 38) * D2R, cy = (v.horizon ?? 0.42) * H;
   const f = H / 2 / Math.tan(fov / 2);
-  const E = new THREE.Vector3(v.from[0], eye, v.from[1]);
+  const E = new THREE.Vector3(v.from[0], eye + (o.floor ?? 0), v.from[1]); // on a raised floor the camera and the marks both stand on it
   const a0 = Math.atan2(v.look[0] - v.from[0], -(v.look[1] - v.from[1]));
   const Wc = Math.round(W * k), Hc = Math.round(H * k), fc = f * k, cyc = cy * k;
   const N = Math.max(1, Math.round(Wc / (o.strip ?? 160)));
@@ -151,9 +152,10 @@ function render(o: RenderOpts): Plate {
       bb.setFromObject(g);
       const cx = Math.max(bb.min.x, Math.min(E.x, bb.max.x)), cz = Math.max(bb.min.z, Math.min(E.z, bb.max.z));
       const near = Math.hypot(cx - E.x, cz - E.z);
+      const around = E.x > bb.min.x && E.x < bb.max.x && E.z > bb.min.z && E.z < bb.max.z; // the camera is inside it (a room, a veranda)
       const ctr = bb.getCenter(new THREE.Vector3());
       const inView = Math.abs(wrap(Math.atan2(ctr.x - E.x, -(ctr.z - E.z)) - a0)) < halfFov + 0.35;
-      if (inView && near < dmin - 0.4) layer = 1;
+      if (inView && near < dmin - 0.4 && !around) layer = 1;
       else if (g.userData.front) layer = 2;
     }
     if (layer === 1) fg.push(g.userData.id);
@@ -223,7 +225,18 @@ function render(o: RenderOpts): Plate {
         renderer.clear();
         const ts = performance.now();
         if ((window as any).VERBOSE) console.log(`start strip ${i} ${ln}/${pass}`);
-        renderer.render(built!.scene, cam);
+        if (layer === 1) {
+          // the near things are drawn over everyone, but not through a wall: the rest of the world goes into the depth buffer first
+          cam.layers.set(0);
+          cam.layers.enable(2);
+          built!.scene.overrideMaterial = depthOnly;
+          renderer.render(built!.scene, cam);
+          built!.scene.overrideMaterial = null;
+          cam.layers.set(1);
+          renderer.autoClear = false;
+          renderer.render(built!.scene, cam);
+          renderer.autoClear = true;
+        } else renderer.render(built!.scene, cam);
         if ((window as any).VERBOSE) console.log(`strip ${i}/${N} ${ln}/${pass}: ${Math.round(performance.now() - ts)} ms, calls ${renderer.info.render.calls}, tris ${renderer.info.render.triangles}`);
         grab(xs[i], ws);
       }

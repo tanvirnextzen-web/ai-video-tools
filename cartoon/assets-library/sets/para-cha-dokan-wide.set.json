@@ -387,7 +387,7 @@
    "fov": 40,
    "about": "the stall and the crossroad from the south-west"
   },
-  "hash": "7f8ba670d4b8",
+  "hash": "a31d14b2c497",
   "res": 1.5,
   "lights": [
    "day",
@@ -464,6 +464,6 @@
   "front": [
    "counter"
   ],
-  "renderMs": 8986
+  "renderMs": 10799
  }
 }

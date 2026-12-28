@@ -86,7 +86,7 @@ async function open(map: ParaMap, gpu: boolean) {
 }
 
 const sourceHash = (map: string, view: View, lights: readonly string[], res: number) =>
-  createHash("sha1").update(map).update(["kit.ts", "world.ts", "page.ts", "cli.ts"].map((f) => readFileSync(join(HERE, f), "utf8")).join()).update(JSON.stringify({ view, lights, res })).digest("hex").slice(0, 12);
+  createHash("sha1").update(map).update(["kit.ts", "places.ts", "world.ts", "page.ts", "cli.ts"].map((f) => readFileSync(join(HERE, f), "utf8")).join()).update(JSON.stringify({ view, lights, res })).digest("hex").slice(0, 12);
 
 const svgBands = (W: number, H: number, top: string, low: string, horizon: number) => {
   // a sky in six flat bands (cheap for the CPU renderer, reads as a cartoon gradient)
@@ -128,7 +128,7 @@ async function renderSet(map: ParaMap, mapText: string, spotId: string, viewId: 
   const spot = map.spots[spotId];
   const key = `${spotId}-${viewId}`;
   const setPath = o.cache ? join(PARA, "cache", `para-${key}.set.json`) : join(SETS, `para-${key}.set.json`);
-  const hash = sourceHash(mapText, view, o.lights, o.res);
+  const hash = sourceHash(mapText, { ...view, floor: spot.floor ?? 0 } as View, o.lights, o.res);
   const plateDir = join(PARA, "plates", key);
   if (!o.force && existsSync(setPath)) {
     const old = JSON.parse(readFileSync(setPath, "utf8"));
@@ -138,7 +138,7 @@ async function renderSet(map: ParaMap, mapText: string, spotId: string, viewId: 
     }
   }
   if (!page) await open(map, o.gpu);
-  const p: Plate = await page!.evaluate((a) => (window as any).PARA.render(a), { view, marks: spot.marks, lights: o.lights, res: o.res } as any);
+  const p: Plate = await page!.evaluate((a) => (window as any).PARA.render(a), { view, marks: spot.marks, lights: o.lights, res: o.res, floor: spot.floor ?? 0 } as any);
   mkdirSync(plateDir, { recursive: true });
   const [W, H] = p.world.split("x").map(Number);
   const layers: any[] = [];
@@ -183,6 +183,7 @@ async function renderSet(map: ParaMap, mapText: string, spotId: string, viewId: 
     bounds: [0, 0, W, H],
     background: SKY.day[1],
     floor: { y: ref, horizon: p.horizon, unit: +((M_PER_UNIT * (ref - p.horizon)) / p.eye).toFixed(4) },
+    ...(spot.indoor ? { indoor: true } : {}),
     lighting: { vignette: { color: "#3a2410", opacity: 0.18 } },
     focus: { depth: 1, range: 0.6 },
     marks,
@@ -209,9 +210,14 @@ export function autoView(spot: Spot, seed: number, back = 1, tall = false): View
   const az = (o.arc[0] + r() * (o.arc[1] - o.arc[0])) * (Math.PI / 180);
   const rad = (o.radius[0] + r() * (o.radius[1] - o.radius[0])) * back;
   const [cx, cz] = spot.center;
-  const from: [number, number] = [+(cx + Math.sin(az) * rad).toFixed(2), +(cz - Math.cos(az) * rad).toFixed(2)];
+  let from: [number, number] = [+(cx + Math.sin(az) * rad).toFixed(2), +(cz - Math.cos(az) * rad).toFixed(2)];
+  if (o.box) { // a room: the camera stays inside its walls
+    const [x0, z0, x1, z1] = o.box;
+    from = [Math.min(x1, Math.max(x0, from[0])), Math.min(z1, Math.max(z0, from[1]))];
+  }
+  const [f0, f1] = o.fov ?? [36, 42];
   const j = o.look ?? 1.5;
-  return { from, look: [+(cx + (r() - 0.5) * 2 * j).toFixed(2), +(cz + (r() - 0.5) * 2 * j).toFixed(2)], eye: +(1.2 + r() * 0.35).toFixed(2), fov: +(36 + r() * 6).toFixed(1), horizon: +((tall ? 0.5 : 0.38) + r() * 0.08).toFixed(3), about: `auto, seed ${seed}` }; // tall: a vertical frame, the cast lower in it
+  return { from, look: [+(cx + (r() - 0.5) * 2 * j).toFixed(2), +(cz + (r() - 0.5) * 2 * j).toFixed(2)], eye: +(1.2 + r() * 0.35).toFixed(2), fov: +(f0 + r() * (f1 - f0)).toFixed(1), horizon: +((tall ? 0.5 : 0.38) + r() * 0.08).toFixed(3), about: `auto, seed ${seed}` }; // tall: a vertical frame, the cast lower in it
 }
 
 /** Where a ground mark lands on a plate from this view (cylindrical: the renderer's strips agree to < 1 px). */
@@ -229,7 +235,7 @@ function landing(v: View, at: [number, number], W = 3840, H = 1080) {
  * bushes and trunks as circles (from the map's items; scatter is kept off the spots by its avoid rects). */
 type Blocker = { seg?: [[number, number], [number, number]]; box?: { c: [number, number]; ux: [number, number]; uz: [number, number]; hw: number; hd: number }; circle?: { c: [number, number]; r: number } };
 const ROUND: Record<string, number> = { haystack: 1.5, bush: 0.6, banana: 0.8, bamboo: 1.6, tree: 0.6, shimul: 0.7, palm: 0.3, tubewell: 0.35 };
-const BOXES: Record<string, [number, number]> = { house: [6, 4], stall: [3.6, 2.6], coop: [1.2, 1.0] };
+const BOXES: Record<string, [number, number]> = { house: [6, 4], stall: [3.6, 2.6], coop: [1.2, 1.0], mosque: [10, 7], school: [14, 7.5], shop: [3.2, 2.6], almirah: [1.0, 0.5] };
 const FACE_DEG: Record<string, number> = { south: 0, west: 90, north: 180, east: -90 };
 export function blockers(map: ParaMap): Blocker[] {
   const out: Blocker[] = [];
@@ -284,7 +290,7 @@ export function sightBlocked(bl: Blocker[], from: [number, number], to: [number,
 export function autoFit(spot: Spot, seed: number, need: string[], span = 1350, also: string[] = [], bl: Blocker[] = []) {
   let best: { v: View; s: number; score: number } | undefined;
   const steps = span < 1000 ? 7 : 4; // a narrow (vertical) frame may need the camera further back
-  const minGap = need.length > 1 ? (span < 1000 ? span / 2.4 : span / 4.5) : 0; // room for a close-up of one
+  const minGap = need.length > 1 ? (span < 1000 ? Math.min(span, 364) / 2.4 : span / 4.5) : 0; // room for a close-up of one (an indoor span is wider, the gap is not)
   for (let k = 0; k < 15 * steps; k++) { // 15 tries at each distance
     const v = autoView(spot, seed + k, 1 + 0.8 * Math.floor(k / 15) / 3, span < 1000); // later tries stand further back
     const pts = need.map((n) => {
@@ -299,7 +305,7 @@ export function autoFit(spot: Spot, seed: number, need: string[], span = 1350, a
       const p = landing(v, m.at);
       return p.u > 80 && p.u < 3760 && p.v < 1075 && p.r > 1.5;
     });
-    const ok = pts.every((p) => p.u > 200 && p.u < 3640 && p.v < 1060 && p.r > 3.6);
+    const ok = pts.every((p) => p.u > 200 && p.u < 3640 && p.v < 1060 && p.r > (spot.orbit?.near ?? 3.6));
     // misfits lose; among cameras that fit, the nearest wins (bigger people: sharper close-ups)
     const su = [...us].sort((x, y) => x - y);
     const gap = su.slice(1).reduce((g, u, i) => Math.min(g, u - su[i]), Infinity); // side by side, not one behind another

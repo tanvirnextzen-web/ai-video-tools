@@ -367,7 +367,7 @@
    ],
    "about": "from the pond lane: the crossroad and the lane to the yard"
   },
-  "hash": "b182a67e5b43",
+  "hash": "e4d7c8ce0acd",
   "res": 1.5,
   "lights": [
    "day",
@@ -394,6 +394,6 @@
   "front": [
    "counter"
   ],
-  "renderMs": 7774
+  "renderMs": 13212
  }
 }

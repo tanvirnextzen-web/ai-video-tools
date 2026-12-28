@@ -320,7 +320,7 @@
    ],
    "about": "from the east along the road"
   },
-  "hash": "be9722d0921b",
+  "hash": "f5bf081e8ac8",
   "res": 1.5,
   "lights": [
    "day",
@@ -336,6 +336,7 @@
    "tree12",
    "pole42",
    "wire2",
+   "scatter2-16",
    "scatter4-11",
    "scatter4-13",
    "scatter4-54",
@@ -345,6 +346,6 @@
    "scatter9-77"
   ],
   "front": [],
-  "renderMs": 7964
+  "renderMs": 13830
  }
 }

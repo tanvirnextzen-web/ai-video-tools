@@ -34,7 +34,7 @@ Only `id`, `place`, `cast` and `lines` are needed. The rest:
 
 | field | values | default |
 |---|---|---|
-| `place` | `cha-dokan` `uthan` `pukur-par` `rastar-mor` `gramer-rasta` (3D para), or a set id | |
+| `place` | outside: `cha-dokan` `uthan` `pukur-par` `rastar-mor` `gramer-rasta` `masjid` `bazar` `school` `math` `khal-par` `baranda`; inside: `ghorer-bhitor` (Arif's room) `rannaghar` (the kitchen); or a set id. Inside, the weather is light and sound only (no rain falls) | |
 | `view` | `auto` (a new camera for this id) or a named view (`python -m staging para`) | `auto` |
 | `cast` | ids: `arif puchu ma karim rahim bhulu mini mitu rasel`; or `{"ma": "door", "arif": null}` to fix marks | marks chosen near each other |
 | `mood` | `morning day afternoon evening night`, a timeline, or `auto` | `auto` (seeded by id) |

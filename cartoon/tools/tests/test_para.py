@@ -123,3 +123,30 @@ def test_vertical_frames_and_pointed_marks_get_their_own_camera(calls, monkeypat
     assert calls[-1][-4:] == ["--span", "364", "--also", "haystack"]     # a mark the cast stands on is not repeated
     para.resolve({"para": "uthan", "view": "auto", "seed": 5}, need=["left"])
     assert "--span" not in calls[-1] and "--also" not in calls[-1]
+
+
+def test_the_map_has_the_villages_places_indoors_and_out():
+    m = json.loads(para.MAP.read_text(encoding="utf-8"))
+    sp = m["spots"]
+    for s in ("cha-dokan", "uthan", "pukur-par", "rastar-mor", "gramer-rasta", "masjid", "bazar", "school", "math",
+              "khal-par", "ghorer-bhitor", "rannaghar", "baranda"):
+        assert s in sp, s
+    types = {i["type"] for i in m["items"]}
+    assert {"mosque", "school", "flagpole", "shop", "umbrella", "goal", "sanko", "chouki", "chula"} <= types
+    assert m["canals"] and any(i["type"] == "sanko" for i in m["items"])
+    rooms = {i["id"]: i for i in m["items"] if i.get("inside")}
+    assert set(rooms) == {"arif-ghar", "rannaghar"}
+    for name in ("ghorer-bhitor", "rannaghar"):
+        s = sp[name]
+        assert s["indoor"] and s["floor"] > 0, name                     # under a roof, standing on the plinth
+        x0, z0, x1, z1 = s["orbit"]["box"]
+        for v in s["views"].values():                                    # every camera is inside the room
+            assert x0 - 0.3 <= v["from"][0] <= x1 + 0.3 and z0 - 0.3 <= v["from"][1] <= z1 + 0.3, (name, v)
+    assert sp["baranda"]["floor"] > 0 and not sp["baranda"].get("indoor")  # a veranda: raised, but the rain is seen
+
+
+def test_indoor_sets_say_so():
+    for p in sorted(sets.LIB.glob("para-*.set.json")):
+        d = json.loads(p.read_text(encoding="utf-8"))
+        indoor = d["source"]["spot"] in ("ghorer-bhitor", "rannaghar")
+        assert bool(d.get("indoor")) == indoor, p.name

@@ -376,7 +376,7 @@
    ],
    "about": "from the veranda: the yard and the gate"
   },
-  "hash": "0e16b566a1ea",
+  "hash": "3bf730755114",
   "res": 1.5,
   "lights": [
    "day",
@@ -392,6 +392,6 @@
   "front": [
    "counter"
   ],
-  "renderMs": 9029
+  "renderMs": 13097
  }
 }

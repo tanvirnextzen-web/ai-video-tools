@@ -115,3 +115,18 @@ def test_episode_weather_by_line(tmp_path):
 def test_sky_alone():
     sky = Sky(load_set("tea-stall-vector"), "evening", None)
     assert sky.static() and sky.lightning_times(20, 7) == []
+
+
+def test_indoor_sets_keep_the_light_and_sound_but_not_the_rain():
+    st = load_set("tea-stall-vector")
+    out = Sky(st, "day", "storm")
+    st.d["indoor"] = True
+    try:
+        inside = Sky(st, "day", "storm")
+        assert out.particles(10) and inside.particles(10) == []          # no rain falls in a room
+        assert inside.fog_layers(10) == ([], {}) and Sky(st, "day", "fog").fog_layers(10) == ([], {})
+        assert inside.state("day", "storm") == out.state("day", "storm")  # the storm's light comes in
+        assert inside.lightning_times(20, 7) == out.lightning_times(20, 7) != []
+        assert [s["file"] for s in inside.sounds(10)] == ["rain.wav"]     # and its sound
+    finally:
+        st.d.pop("indoor")

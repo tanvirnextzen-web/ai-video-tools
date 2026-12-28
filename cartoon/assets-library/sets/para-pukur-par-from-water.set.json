@@ -17,7 +17,7 @@
  "floor": {
   "y": 1040,
   "horizon": 453.6,
-  "unit": 2.4614
+  "unit": 2.2917
  },
  "lighting": {
   "vignette": {
@@ -31,32 +31,32 @@
  },
  "marks": {
   "ghat-top": {
-   "x": 1810,
-   "y": 729
+   "x": 1849,
+   "y": 652
   },
   "ghat-left": {
-   "x": 1368,
-   "y": 675
-  },
-  "ghat-right": {
-   "x": 2427,
-   "y": 721
-  },
-  "bank-left": {
-   "x": 770,
-   "y": 620
-  },
-  "bank-right": {
-   "x": 3488,
-   "y": 703
-  },
-  "lane": {
-   "x": 2024,
+   "x": 1523,
    "y": 627
   },
+  "ghat-right": {
+   "x": 2266,
+   "y": 650
+  },
+  "bank-left": {
+   "x": 1019,
+   "y": 598
+  },
+  "bank-right": {
+   "x": 3026,
+   "y": 659
+  },
+  "lane": {
+   "x": 1997,
+   "y": 596
+  },
   "ghat-near": {
-   "x": 1912,
-   "y": 674,
+   "x": 1914,
+   "y": 624,
    "about": "a near spot for a tight group"
   }
  },
@@ -349,16 +349,17 @@
   "view": "from-water",
   "camera": {
    "from": [
-    2.4,
-    33.5
+    3.2,
+    37.2
    ],
    "look": [
     0,
     24
    ],
+   "eye": 1.45,
    "about": "from the water: the ghat steps and the bank"
   },
-  "hash": "34255f48b8a8",
+  "hash": "9829daaf07b6",
   "res": 1.5,
   "lights": [
    "day",
@@ -367,11 +368,14 @@
    "night"
   ],
   "fg": [
-   "ghat"
+   "ghat",
+   "palm70",
+   "lily80",
+   "lily82"
   ],
   "front": [
    "counter"
   ],
-  "renderMs": 8768
+  "renderMs": 13315
  }
 }

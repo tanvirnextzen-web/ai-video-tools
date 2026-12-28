@@ -14,7 +14,7 @@ ambience sounds for the mix.
 
 Moods: morning, day, afternoon, evening, night (MOODS in sets.py; a set's "moods" can override).
 Weather: clear, cloudy, drizzle, rain, storm, fog, windy (WEATHER below; a set's "weathers" can
-override). A set layer may say "hide": [moods/weather it is not seen in] or "only": [...] for the
+override; an "indoor" set keeps the light and sound but drops rain, leaves and fog). A set layer may say "hide": [moods/weather it is not seen in] or "only": [...] for the
 ones it is seen in; it fades with the change.
 """
 import json
@@ -83,6 +83,9 @@ class Sky:
         self.st = st
         self.moods = dict(MOODS, **st.d.get("moods", {}))
         self.weathers = dict(WEATHER, **st.d.get("weathers", {}))
+        if st.d.get("indoor"):         # under a roof: the light and the sound of the weather, no rain, leaves or fog
+            self.weathers = {k: {x: y for x, y in v.items() if x not in ("rain", "leaves", "fog")}
+                             for k, v in self.weathers.items()}
         self.mood_tl = timeline(mood, "mood", t)
         self.weather_tl = timeline(weather, "weather", t)
         for _, m, _ in self.mood_tl:

@@ -74,6 +74,10 @@ def build(staging, out_path, duration=None, lines=None, strict=True, reach=()):
     need = [m["mark"] if isinstance(m["mark"], str) else m["mark"]["mark"] for m in staging["cast"]]
     cw, ch = _canvas(staging.get("canvas", "16:9"))
     span = 1350 if cw >= ch else int(1080 * cw / ch * 0.6)    # a vertical frame holds a tighter group
+    spec = staging["set"]
+    spot = spec.get("para") if isinstance(spec, dict) else None
+    if spot and cw < ch and para.spots().get(spot, {}).get("indoor"):
+        span = int(1080 * cw / ch * 0.85)                    # a room: the camera cannot step back, the group may fill more of the frame
     st = load_set(para.resolve(staging["set"], seed_from=Path(out_path).stem, need=need, span=span, also=staging.get("see", [])))
     cast = load_cast()
     fps = staging.get("fps", 24)

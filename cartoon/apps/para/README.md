@@ -1,8 +1,9 @@
 # apps/para: Shimulpara in 3D, rendered as staging sets
 
 The whole village is one map, [`assets-library/para/shimulpara.para.json`](../../assets-library/para/shimulpara.para.json):
-roads and lanes, the tea stall, Arif's yard, the pond and its ghat, the crossroads, paddy all round,
-trees, poles, fences and a treeline. It is built from code (three.js low-poly, toon shading and ink
+roads and lanes, the tea stall, Arif's yard, the pond and its ghat, the crossroads, the mosque, the bazaar,
+the school and its playing field, the canal with its bamboo bridge (sanko), houses along the lanes, paddy all
+round, trees, poles, fences and a treeline. Arif's house and the kitchen are hollow: there are cameras inside. It is built from code (three.js low-poly, toon shading and ink
 outlines); there are no 3D model files.
 
 A **spot** is a place in the map with its marks (where the cast stands, in metres) and a few named
@@ -16,6 +17,29 @@ A **spot** is a place in the map with its marks (where the cast stands, in metre
 
 The set picks its plate from the scene's mood and weather (`grey` for cloudy, rain, storm, fog), so
 day/night and weather work as on every other set; the sky, sun, moon, clouds and stars stay vector.
+
+## Places (spots)
+
+| spot | what | views |
+|---|---|---|
+| `cha-dokan` | Karim's tea stall | front, side, reverse, wide |
+| `uthan` | Arif's yard | front, reverse, side |
+| `baranda` | the veranda of Arif's house (raised floor) | along, east |
+| `ghorer-bhitor` | inside Arif's house: chouki, almirah, table and lamp | room, bed |
+| `rannaghar` | inside the kitchen: chula, pots, firewood | chula, door |
+| `pukur-par` | the pond and its ghat | bank, along, from-water |
+| `rastar-mor` | the crossroads | east, south, west |
+| `gramer-rasta` | the village road | along, across |
+| `masjid` | the mosque north of the road | front, side, gate |
+| `bazar` | four shops and umbrella stalls | lane, east, road |
+| `school` | the primary school and its flag | front, side, corner |
+| `math` | the playing field, two bamboo goals | side, end, corner |
+| `khal-par` | the canal and its bamboo bridge | bank, along, across |
+
+A spot can say `"floor": 0.35` (its people and cameras stand on a plinth or a veranda) and `"indoor": true`
+(its sets say so, and a scene there keeps the weather's light and sound but no rain, leaves or fog). An
+indoor orbit has a `box` (auto cameras stay inside the room), `near` (the nearest a mark may be) and a
+wider `fov`. Things near the camera are drawn over the cast, but never through a wall (a depth pre-pass).
 
 ## Fresh cameras
 

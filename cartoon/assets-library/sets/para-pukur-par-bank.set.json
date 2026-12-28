@@ -354,7 +354,7 @@
    ],
    "about": "from the lane: the ghat and the pond"
   },
-  "hash": "780dc52eef9a",
+  "hash": "3a749da359dc",
   "res": 1.5,
   "lights": [
    "day",
@@ -377,6 +377,6 @@
   "front": [
    "counter"
   ],
-  "renderMs": 7594
+  "renderMs": 10062
  }
 }

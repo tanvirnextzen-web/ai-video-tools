@@ -359,7 +359,7 @@
    ],
    "about": "down the road, houses both sides"
   },
-  "hash": "66bea87af5f3",
+  "hash": "0f609903dd51",
   "res": 1.5,
   "lights": [
    "day",
@@ -381,6 +381,6 @@
   "front": [
    "counter"
   ],
-  "renderMs": 6882
+  "renderMs": 11198
  }
 }

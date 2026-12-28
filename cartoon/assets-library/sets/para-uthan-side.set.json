@@ -373,7 +373,7 @@
    ],
    "about": "from the west house: kitchen, tubewell and cot"
   },
-  "hash": "1366de54fc10",
+  "hash": "042a0817f1a9",
   "res": 1.5,
   "lights": [
    "day",
@@ -387,6 +387,6 @@
   "front": [
    "counter"
   ],
-  "renderMs": 7625
+  "renderMs": 12027
  }
 }

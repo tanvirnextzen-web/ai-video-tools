@@ -264,69 +264,6 @@
    "only": [
     "night"
    ]
-  },
-  {
-   "id": "fg-day",
-   "z": 40,
-   "parallax": 1,
-   "image": "para/plates/gramer-rasta-across/day-fg.png",
-   "x": 0,
-   "y": 0,
-   "width": 3840,
-   "height": 1080
-  },
-  {
-   "id": "fg-evening",
-   "z": 40.1,
-   "parallax": 1,
-   "image": "para/plates/gramer-rasta-across/evening-fg.png",
-   "x": 0,
-   "y": 0,
-   "width": 3840,
-   "height": 1080,
-   "only": [
-    "evening"
-   ],
-   "hide": [
-    "cloudy",
-    "drizzle",
-    "rain",
-    "storm",
-    "fog"
-   ]
-  },
-  {
-   "id": "fg-grey",
-   "z": 40.2,
-   "parallax": 1,
-   "image": "para/plates/gramer-rasta-across/grey-fg.png",
-   "x": 0,
-   "y": 0,
-   "width": 3840,
-   "height": 1080,
-   "only": [
-    "cloudy",
-    "drizzle",
-    "rain",
-    "storm",
-    "fog"
-   ],
-   "hide": [
-    "night"
-   ]
-  },
-  {
-   "id": "fg-night",
-   "z": 40.3,
-   "parallax": 1,
-   "image": "para/plates/gramer-rasta-across/night-fg.png",
-   "x": 0,
-   "y": 0,
-   "width": 3840,
-   "height": 1080,
-   "only": [
-    "night"
-   ]
   }
  ],
  "life": [
@@ -359,7 +296,7 @@
    ],
    "about": "from the field path across the road"
   },
-  "hash": "0ef55b21e90b",
+  "hash": "5e30683b9a32",
   "res": 1.5,
   "lights": [
    "day",
@@ -367,12 +304,10 @@
    "grey",
    "night"
   ],
-  "fg": [
-   "banana34"
-  ],
+  "fg": [],
   "front": [
    "counter"
   ],
-  "renderMs": 6884
+  "renderMs": 9045
  }
 }

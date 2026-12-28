@@ -314,7 +314,7 @@
    ],
    "about": "from the gate: the main house and its veranda"
   },
-  "hash": "538195cde625",
+  "hash": "2a75a755983e",
   "res": 1.5,
   "lights": [
    "day",
@@ -326,6 +326,6 @@
   "front": [
    "counter"
   ],
-  "renderMs": 7100
+  "renderMs": 8389
  }
 }

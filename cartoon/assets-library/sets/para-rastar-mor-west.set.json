@@ -367,7 +367,7 @@
    ],
    "about": "from the west: shimul tree and stall"
   },
-  "hash": "46a6e21b54de",
+  "hash": "4ba20761b6ee",
   "res": 1.5,
   "lights": [
    "day",
@@ -406,6 +406,6 @@
   "front": [
    "counter"
   ],
-  "renderMs": 7562
+  "renderMs": 12750
  }
 }

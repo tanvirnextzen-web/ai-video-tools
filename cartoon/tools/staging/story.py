@@ -181,8 +181,9 @@ def choose_marks(place, cast, rng, fixed=None, near=NEAR):
     return out
 
 
-def from_story(story_path, out_dir=None):
-    """story.json -> (staging, episode) dicts and the folder they belong in."""
+def from_story(story_path, out_dir=None, attempt=0):
+    """story.json -> (staging, episode) dicts and the folder they belong in. `attempt` > 0 picks another
+    group of marks (when no camera of the place can hold the first one); the sky stays the same."""
     story_path = Path(story_path)
     s = json.loads(story_path.read_text(encoding="utf-8"))
     extra = set(s) - STORY_KEYS
@@ -207,6 +208,9 @@ def from_story(story_path, out_dir=None):
     is_para = place in para.spots()
     vertical = s.get("canvas", "9:16") == "9:16"
     marks = choose_marks(place, cast, rng, fixed, near=3.6 if vertical else NEAR)
+    if attempt:
+        alt = random.Random(f"{sid}-marks-{attempt}")       # its own seed: the sky draws below stay as they were
+        marks = choose_marks(place, cast, alt, fixed, near=3.6 if vertical else NEAR)
     for a, m in marks.items():
         if m not in _place_info(place)[1]:
             raise ValueError(f"story: mark {m!r} for {a} is not at {place}")
@@ -258,9 +262,9 @@ def from_story(story_path, out_dir=None):
     return staging, episode, out_dir
 
 
-def write_story(story_path, out_dir=None):
+def write_story(story_path, out_dir=None, attempt=0):
     """Writes <out>/<id>.staging.json and <id>.episode.json; returns the episode path."""
-    staging, episode, out_dir = from_story(story_path, out_dir)
+    staging, episode, out_dir = from_story(story_path, out_dir, attempt)
     out_dir.mkdir(parents=True, exist_ok=True)
     sid = Path(episode["staging"]).name[: -len(".staging.json")]
     (out_dir / f"{sid}.staging.json").write_text(json.dumps(staging, ensure_ascii=False, indent=1), encoding="utf-8")

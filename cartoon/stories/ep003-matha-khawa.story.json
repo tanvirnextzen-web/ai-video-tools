@@ -1,0 +1,15 @@
+{
+ "id": "ep003-matha-khawa",
+ "title": "মাথা খাওয়া",
+ "about": "In the kitchen Arif pesters Ma; she says 'don't eat my head', and Puchu takes it literally.",
+ "place": "rannaghar",
+ "cast": ["ma", "arif", "puchu"],
+ "lines": [
+  "arif>ma: মা, আজকে কী রান্না? বলো না মা, বলো না!",
+  "ma>arif: উফ আরিফ, আমার মাথা খাস না তো! [angry @end]",
+  "puchu>arif: আরিফ! তুমি মায়ের মাথা খাবে? [surprised @end]",
+  "arif>puchu: আরে না! মাথা খাওয়া মানে বারবার জ্বালানো। [point puchu]",
+  "puchu>ma: তাহলে মা, আমি কি মাছের মাথাটা খেতে পারি? [happy @end]",
+  "ma>puchu: হা হা, আচ্ছা, তোকেই দেব। [smile @end]"
+ ]
+}

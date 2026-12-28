@@ -108,8 +108,9 @@ Karim also gets: pour tea from a kettle, wipe a glass. Animals get: sit, walk 4 
 - `python -m staging episode ep.episode.json -o ep.scene.json`. The pilot is built this way.
 
 **3D para** ([apps/para](../apps/para/README.md)): the whole of Shimulpara as one low-poly toon map
-(tea stall, yard, pond, crossroads, village road, fields). 5 spots, 15 named views, each rendered on
-the CPU into a staging set in 4 lights; `{"para": spot, "view": "auto"}` gives every episode a new
+(tea stall, yard, veranda, pond, crossroads, village road, mosque, bazaar, school, playing field, canal with a
+bamboo bridge, fields, and inside Arif's house and the kitchen). 13 spots, 36 named views, each rendered on
+the CPU into a staging set in 4 lights; indoor spots keep the weather's light and sound, no rain; `{"para": spot, "view": "auto"}` gives every episode a new
 camera. The 2D rigs stand in it. Draft: waits for Tanvir's lock of the look.
 
 **Daily video** ([stories/README.md](../stories/README.md)): the agent writes one short

@@ -323,7 +323,7 @@
    ],
    "about": "across the road, the stall face on"
   },
-  "hash": "2f167d53b2f5",
+  "hash": "0359d4197080",
   "res": 1.5,
   "lights": [
    "day",
@@ -335,6 +335,6 @@
   "front": [
    "counter"
   ],
-  "renderMs": 8422
+  "renderMs": 11099
  }
 }

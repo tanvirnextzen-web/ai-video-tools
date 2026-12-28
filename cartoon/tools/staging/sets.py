@@ -15,7 +15,7 @@ ASSETS = CARTOON / "assets-library"
 LIB = ASSETS / "sets"
 
 SET_KEYS = {"id", "name", "about", "status", "world", "bounds", "background", "floor", "lighting", "focus", "marks",
-            "layers", "life", "moods", "weathers", "source"}
+            "layers", "life", "moods", "weathers", "indoor", "source"}
 LIFE_KEYS = {"particles", "drift", "mark", "x", "y", "about"}
 # Light moods, laid over a set's own lighting (a set's "moods" may override any of them). The engine's
 # lighting fields only: grade (a full-frame colour), ambient (darkness the point lights cut), vignette.

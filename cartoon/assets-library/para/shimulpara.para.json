@@ -65,6 +65,25 @@
     [
      48,
      40
+    ],
+    [
+     49.6,
+     56.2
+    ]
+   ],
+   "width": 1.6,
+   "color": "#d6aa6e"
+  },
+  {
+   "id": "field-path-south",
+   "points": [
+    [
+     50.8,
+     63.6
+    ],
+    [
+     52,
+     69.5
     ]
    ],
    "width": 1.6,
@@ -113,6 +132,46 @@
     ]
    ],
    "color": "#dcae70"
+  },
+  {
+   "id": "masjid-yard",
+   "rect": [
+    -88,
+    -18,
+    -72,
+    -2.75
+   ],
+   "color": "#e2c08e"
+  },
+  {
+   "id": "bazar",
+   "rect": [
+    -93,
+    2.75,
+    -70,
+    13.5
+   ],
+   "color": "#d6aa6e"
+  },
+  {
+   "id": "school-yard",
+   "rect": [
+    72,
+    -16.5,
+    92,
+    -2.75
+   ],
+   "color": "#e2bb80"
+  },
+  {
+   "id": "math",
+   "rect": [
+    70,
+    4,
+    96,
+    19
+   ],
+   "color": "#a3d36e"
   }
  ],
  "ponds": [
@@ -229,8 +288,8 @@
   {
    "type": "bush",
    "at": [
-    -3.6,
-    -4.6
+    -5.4,
+    -8.4
    ],
    "seed": 1
   },
@@ -471,8 +530,8 @@
   {
    "type": "banana",
    "at": [
-    38,
-    8.5
+    35.5,
+    11.5
    ],
    "seed": 18
   },
@@ -567,7 +626,8 @@
    "windows": [
     -2.9,
     2.9
-   ]
+   ],
+   "inside": true
   },
   {
    "type": "house",
@@ -590,11 +650,12 @@
     -48.0
    ],
    "face": "west",
-   "w": 4.6,
-   "d": 3.6,
+   "w": 6.0,
+   "d": 4.0,
    "wall": "#c98a55",
    "roof": "thatch",
-   "windows": []
+   "windows": [],
+   "inside": true
   },
   {
    "type": "fence",
@@ -640,7 +701,7 @@
    ],
    "to": [
     11,
-    -45.6
+    -44.8
    ],
    "kind": "mat"
   },
@@ -913,19 +974,19 @@
    "type": "paddy",
    "at": [
     -100,
-    -38
+    -39
    ],
    "w": 70,
-   "d": 44
+   "d": 40
   },
   {
    "type": "paddy",
    "at": [
     100,
-    -38
+    -39
    ],
    "w": 70,
-   "d": 44
+   "d": 40
   },
   {
    "type": "paddy",
@@ -962,6 +1023,511 @@
    ],
    "w": 90,
    "d": 36
+  },
+  {
+   "type": "mosque",
+   "id": "masjid",
+   "at": [
+    -80,
+    -14
+   ],
+   "face": "south"
+  },
+  {
+   "type": "palm",
+   "at": [
+    -89.5,
+    -9
+   ],
+   "seed": 101
+  },
+  {
+   "type": "tree",
+   "id": "masjid-tree",
+   "at": [
+    -70.5,
+    -9.5
+   ],
+   "s": 1.1,
+   "seed": 102
+  },
+  {
+   "type": "bush",
+   "at": [
+    -88.6,
+    -16.8
+   ],
+   "seed": 103
+  },
+  {
+   "type": "bush",
+   "at": [
+    -72.0,
+    -16.4
+   ],
+   "seed": 104
+  },
+  {
+   "type": "shop",
+   "id": "shop-veg",
+   "at": [
+    -88,
+    11.5
+   ],
+   "face": "north",
+   "w": 3.4,
+   "goods": "veg",
+   "seed": 1
+  },
+  {
+   "type": "shop",
+   "id": "shop-grocery",
+   "at": [
+    -84.2,
+    11.5
+   ],
+   "face": "north",
+   "w": 3.4,
+   "goods": "grocery",
+   "seed": 2
+  },
+  {
+   "type": "shop",
+   "id": "shop-cloth",
+   "at": [
+    -80.4,
+    11.5
+   ],
+   "face": "north",
+   "w": 3.4,
+   "goods": "cloth",
+   "seed": 3
+  },
+  {
+   "type": "shop",
+   "id": "shop-fish",
+   "at": [
+    -76.6,
+    11.5
+   ],
+   "face": "north",
+   "w": 3.4,
+   "goods": "fish",
+   "seed": 4
+  },
+  {
+   "type": "umbrella",
+   "id": "umbrella-1",
+   "at": [
+    -87,
+    6.8
+   ],
+   "face": "south",
+   "seed": 11
+  },
+  {
+   "type": "umbrella",
+   "id": "umbrella-2",
+   "at": [
+    -82,
+    7.1
+   ],
+   "face": "south",
+   "seed": 12
+  },
+  {
+   "type": "umbrella",
+   "id": "umbrella-3",
+   "at": [
+    -77,
+    6.6
+   ],
+   "face": "south",
+   "seed": 13
+  },
+  {
+   "type": "sacks",
+   "at": [
+    -86.2,
+    14.2
+   ]
+  },
+  {
+   "type": "van",
+   "at": [
+    -75.5,
+    3.6
+   ],
+   "rot": -12
+  },
+  {
+   "type": "drum",
+   "at": [
+    -79.3,
+    14.0
+   ]
+  },
+  {
+   "type": "banana",
+   "at": [
+    -93,
+    13.5
+   ],
+   "seed": 105
+  },
+  {
+   "type": "tree",
+   "at": [
+    -71,
+    15.5
+   ],
+   "s": 1.15,
+   "seed": 106
+  },
+  {
+   "type": "school",
+   "id": "school",
+   "at": [
+    82,
+    -12.5
+   ],
+   "face": "south"
+  },
+  {
+   "type": "flagpole",
+   "id": "flag",
+   "at": [
+    74.5,
+    -5.6
+   ]
+  },
+  {
+   "type": "tree",
+   "at": [
+    92.8,
+    -8
+   ],
+   "s": 1.2,
+   "seed": 107
+  },
+  {
+   "type": "palm",
+   "at": [
+    70.2,
+    -13
+   ],
+   "seed": 108
+  },
+  {
+   "type": "bush",
+   "at": [
+    91.5,
+    -15.6
+   ],
+   "seed": 109
+  },
+  {
+   "type": "goal",
+   "id": "goal-west",
+   "at": [
+    71.2,
+    11.5
+   ],
+   "face": "east"
+  },
+  {
+   "type": "goal",
+   "id": "goal-east",
+   "at": [
+    94.8,
+    11.5
+   ],
+   "face": "west"
+  },
+  {
+   "type": "tree",
+   "at": [
+    68.5,
+    4.8
+   ],
+   "s": 1.0,
+   "seed": 110
+  },
+  {
+   "type": "bench",
+   "at": [
+    76.5,
+    4.6
+   ],
+   "face": "south",
+   "w": 2.4
+  },
+  {
+   "type": "sanko",
+   "id": "sanko",
+   "at": [
+    50.1,
+    60.0
+   ],
+   "rot": 11,
+   "len": 9.5,
+   "lift": 0.9,
+   "depth": 1.2
+  },
+  {
+   "type": "bamboo",
+   "at": [
+    60.5,
+    53.5
+   ],
+   "seed": 111
+  },
+  {
+   "type": "tree",
+   "at": [
+    56.5,
+    52.4
+   ],
+   "s": 1.1,
+   "seed": 112
+  },
+  {
+   "type": "banana",
+   "at": [
+    39.5,
+    50.6
+   ],
+   "seed": 113
+  },
+  {
+   "type": "boat",
+   "id": "khal-boat",
+   "at": [
+    33,
+    58.6
+   ],
+   "rot": 6,
+   "y": -0.66
+  },
+  {
+   "type": "palm",
+   "at": [
+    58.5,
+    69.5
+   ],
+   "seed": 114
+  },
+  {
+   "type": "bush",
+   "at": [
+    57.5,
+    65.6
+   ],
+   "seed": 115
+  },
+  {
+   "type": "house",
+   "id": "lane-ghar-1",
+   "at": [
+    -13,
+    -24
+   ],
+   "face": "east",
+   "w": 6,
+   "d": 4.2,
+   "wall": "#efb3a0",
+   "roof": "thatch"
+  },
+  {
+   "type": "house",
+   "id": "lane-ghar-2",
+   "at": [
+    13.5,
+    -27
+   ],
+   "face": "west",
+   "w": 6,
+   "d": 4.0,
+   "wall": "#a9cfd8",
+   "roof": "tin"
+  },
+  {
+   "type": "banana",
+   "at": [
+    -7,
+    -30
+   ],
+   "seed": 116
+  },
+  {
+   "type": "banana",
+   "at": [
+    7.5,
+    -19
+   ],
+   "seed": 117
+  },
+  {
+   "type": "haystack",
+   "at": [
+    -9,
+    -16.5
+   ],
+   "s": 0.8
+  },
+  {
+   "type": "tree",
+   "at": [
+    9.2,
+    -33
+   ],
+   "s": 1.0,
+   "seed": 118
+  },
+  {
+   "type": "coop",
+   "at": [
+    -8.6,
+    -27.2
+   ],
+   "face": "east"
+  },
+  {
+   "type": "house",
+   "id": "lane-ghar-3",
+   "at": [
+    -13,
+    17
+   ],
+   "face": "east",
+   "w": 6,
+   "d": 4.2,
+   "wall": "#f3ddb2",
+   "roof": "rust"
+  },
+  {
+   "type": "house",
+   "id": "lane-ghar-4",
+   "at": [
+    13,
+    17.5
+   ],
+   "face": "west",
+   "w": 6,
+   "d": 4.0,
+   "wall": "#efb3a0",
+   "roof": "rust"
+  },
+  {
+   "type": "coop",
+   "at": [
+    9.4,
+    14.6
+   ],
+   "face": "west"
+  },
+  {
+   "type": "clothesline",
+   "at": [
+    -8.2,
+    15.4
+   ],
+   "rot": 90,
+   "len": 4
+  },
+  {
+   "type": "banana",
+   "at": [
+    -6.2,
+    20.4
+   ],
+   "seed": 119
+  },
+  {
+   "type": "chouki",
+   "id": "chouki",
+   "at": [
+    2.4,
+    -59.9
+   ],
+   "face": "south",
+   "y": 0.35
+  },
+  {
+   "type": "almirah",
+   "id": "almirah",
+   "at": [
+    -3.5,
+    -60.35
+   ],
+   "face": "south",
+   "y": 0.35
+  },
+  {
+   "type": "table",
+   "id": "table",
+   "at": [
+    -1.6,
+    -60.2
+   ],
+   "face": "south",
+   "y": 0.35
+  },
+  {
+   "type": "trunk",
+   "at": [
+    3.7,
+    -57.6
+   ],
+   "face": "west",
+   "y": 0.35
+  },
+  {
+   "type": "shelf",
+   "at": [
+    0.6,
+    -60.55
+   ],
+   "face": "south",
+   "y": 0.35
+  },
+  {
+   "type": "chula",
+   "id": "chula",
+   "at": [
+    13.95,
+    -49.0
+   ],
+   "face": "west",
+   "y": 0.35
+  },
+  {
+   "type": "pots",
+   "at": [
+    13.95,
+    -46.2
+   ],
+   "face": "west",
+   "y": 0.35
+  },
+  {
+   "type": "firewood",
+   "at": [
+    11.25,
+    -50.2
+   ],
+   "face": "west",
+   "y": 0.35
+  },
+  {
+   "type": "shelf",
+   "at": [
+    12.4,
+    -50.66
+   ],
+   "face": "south",
+   "y": 0.35,
+   "w": 1.4
   }
  ],
  "scatter": [
@@ -1021,6 +1587,24 @@
      68,
      52,
      108
+    ],
+    [
+     -97,
+     -20,
+     -62,
+     20
+    ],
+    [
+     62,
+     -20,
+     100,
+     22
+    ],
+    [
+     -65,
+     48,
+     70,
+     72
     ]
    ]
   },
@@ -1076,6 +1660,24 @@
      68,
      52,
      108
+    ],
+    [
+     -97,
+     -20,
+     -62,
+     20
+    ],
+    [
+     62,
+     -20,
+     100,
+     22
+    ],
+    [
+     -65,
+     48,
+     70,
+     72
     ]
    ]
   },
@@ -1119,6 +1721,36 @@
      22,
      20,
      52
+    ],
+    [
+     -62,
+     52,
+     66,
+     62
+    ],
+    [
+     -17,
+     -30,
+     -9,
+     -20
+    ],
+    [
+     9,
+     -31,
+     18,
+     -23
+    ],
+    [
+     -17,
+     13,
+     -9,
+     21
+    ],
+    [
+     9,
+     13,
+     18,
+     22
     ]
    ]
   },
@@ -1402,14 +2034,15 @@
     },
     "reverse": {
      "from": [
-      9.6,
-      -8.6
+      8.2,
+      -8.7
      ],
      "look": [
-      7.0,
+      7.6,
       4.0
      ],
      "horizon": 0.44,
+     "width": 2880,
      "about": "Karim's side: customers, the road and the houses across"
     },
     "wide": {
@@ -1677,13 +2310,14 @@
     },
     "from-water": {
      "from": [
-      2.4,
-      33.5
+      3.2,
+      37.2
      ],
      "look": [
       0,
       24
      ],
+     "eye": 1.45,
      "about": "from the water: the ghat steps and the bank"
     }
    },
@@ -1899,6 +2533,987 @@
     ],
     "look": 1.5
    }
+  },
+  "masjid": {
+   "name": "মসজিদ",
+   "about": "The village mosque north of the road: its platform, the yard and two minarets",
+   "center": [
+    -80,
+    -5.4
+   ],
+   "marks": {
+    "center": {
+     "at": [
+      -80,
+      -5.2
+     ]
+    },
+    "platform": {
+     "at": [
+      -80,
+      -6.6
+     ],
+     "about": "at the foot of the platform"
+    },
+    "gate": {
+     "at": [
+      -80,
+      -3.4
+     ]
+    },
+    "left": {
+     "at": [
+      -83.6,
+      -5.8
+     ]
+    },
+    "right": {
+     "at": [
+      -76.4,
+      -5.8
+     ]
+    },
+    "tree": {
+     "at": [
+      -72.4,
+      -6.4
+     ]
+    },
+    "center-left": {
+     "at": [
+      -81.6,
+      -5.2
+     ],
+     "about": "a near spot for a tight group"
+    },
+    "center-right": {
+     "at": [
+      -78.4,
+      -5.2
+     ],
+     "about": "a near spot for a tight group"
+    },
+    "road": {
+     "at": [
+      -80,
+      0.4
+     ]
+    }
+   },
+   "views": {
+    "front": {
+     "from": [
+      -80.6,
+      6.0
+     ],
+     "look": [
+      -80,
+      -12
+     ],
+     "about": "from across the road: the mosque face on"
+    },
+    "side": {
+     "from": [
+      -90.5,
+      -2.0
+     ],
+     "look": [
+      -77,
+      -9
+     ],
+     "about": "from the west along the yard"
+    },
+    "gate": {
+     "from": [
+      -73.2,
+      -1.4
+     ],
+     "look": [
+      -84,
+      -9
+     ],
+     "about": "from the road by the tree"
+    }
+   },
+   "orbit": {
+    "radius": [
+     7,
+     11
+    ],
+    "arc": [
+     120,
+     240
+    ],
+    "look": 1.5
+   }
+  },
+  "bazar": {
+   "name": "হাট-বাজার",
+   "about": "The bazaar south of the road: four shops (veg, grocery, cloth, fish) and umbrella stalls",
+   "center": [
+    -82,
+    8.9
+   ],
+   "marks": {
+    "center": {
+     "at": [
+      -82,
+      8.8
+     ]
+    },
+    "shop-veg": {
+     "at": [
+      -88,
+      9.4
+     ]
+    },
+    "shop-grocery": {
+     "at": [
+      -84.2,
+      9.4
+     ]
+    },
+    "shop-cloth": {
+     "at": [
+      -80.4,
+      9.4
+     ]
+    },
+    "shop-fish": {
+     "at": [
+      -76.6,
+      9.4
+     ]
+    },
+    "lane-left": {
+     "at": [
+      -85.6,
+      8.9
+     ]
+    },
+    "lane-right": {
+     "at": [
+      -78.4,
+      8.9
+     ]
+    },
+    "center-left": {
+     "at": [
+      -83.6,
+      8.9
+     ],
+     "about": "a near spot for a tight group"
+    },
+    "center-right": {
+     "at": [
+      -80.4,
+      8.7
+     ],
+     "about": "a near spot for a tight group"
+    },
+    "road": {
+     "at": [
+      -82,
+      1.0
+     ]
+    },
+    "umbrella": {
+     "at": [
+      -82,
+      5.2
+     ],
+     "about": "in front of the middle umbrella stall"
+    }
+   },
+   "views": {
+    "lane": {
+     "from": [
+      -93.6,
+      8.8
+     ],
+     "look": [
+      -74,
+      8.5
+     ],
+     "about": "down the lane between the stalls and the shops"
+    },
+    "east": {
+     "from": [
+      -70.4,
+      9.4
+     ],
+     "look": [
+      -90,
+      8.6
+     ],
+     "about": "up the lane from the east, the van at the corner"
+    },
+    "road": {
+     "from": [
+      -82.4,
+      -0.8
+     ],
+     "look": [
+      -82,
+      12
+     ],
+     "about": "from the road: umbrellas in front, shops behind"
+    }
+   },
+   "orbit": {
+    "radius": [
+     6,
+     10
+    ],
+    "arc": [
+     -110,
+     110
+    ],
+    "look": 1.2
+   }
+  },
+  "school": {
+   "name": "স্কুল",
+   "about": "The primary school north of the road: classrooms, the veranda and the flag in the yard",
+   "center": [
+    82,
+    -5.4
+   ],
+   "marks": {
+    "center": {
+     "at": [
+      82,
+      -5.2
+     ]
+    },
+    "veranda": {
+     "at": [
+      82,
+      -6.9
+     ],
+     "about": "at the veranda's edge"
+    },
+    "flag": {
+     "at": [
+      75.6,
+      -4.4
+     ]
+    },
+    "left": {
+     "at": [
+      78.5,
+      -5.6
+     ]
+    },
+    "right": {
+     "at": [
+      85.5,
+      -5.6
+     ]
+    },
+    "gate": {
+     "at": [
+      82,
+      -3.4
+     ]
+    },
+    "center-left": {
+     "at": [
+      80.4,
+      -5.0
+     ],
+     "about": "a near spot for a tight group"
+    },
+    "center-right": {
+     "at": [
+      83.6,
+      -5.0
+     ],
+     "about": "a near spot for a tight group"
+    },
+    "road": {
+     "at": [
+      82,
+      0.4
+     ]
+    }
+   },
+   "views": {
+    "front": {
+     "from": [
+      82.6,
+      5.5
+     ],
+     "look": [
+      82,
+      -12
+     ],
+     "about": "from the field across the road"
+    },
+    "side": {
+     "from": [
+      71.4,
+      -1.6
+     ],
+     "look": [
+      86,
+      -9
+     ],
+     "about": "from the flag's side"
+    },
+    "corner": {
+     "from": [
+      90.8,
+      -2.2
+     ],
+     "look": [
+      77,
+      -8.6
+     ],
+     "about": "from the east end of the yard"
+    }
+   },
+   "orbit": {
+    "radius": [
+     7,
+     11
+    ],
+    "arc": [
+     120,
+     240
+    ],
+    "look": 1.5
+   }
+  },
+  "math": {
+   "name": "খেলার মাঠ",
+   "about": "The playing field south of the road, two bamboo goals",
+   "center": [
+    83,
+    11.5
+   ],
+   "marks": {
+    "center": {
+     "at": [
+      83,
+      11.5
+     ]
+    },
+    "goal-west": {
+     "at": [
+      72.9,
+      11.5
+     ]
+    },
+    "goal-east": {
+     "at": [
+      93.1,
+      11.5
+     ]
+    },
+    "left": {
+     "at": [
+      79,
+      12.0
+     ]
+    },
+    "right": {
+     "at": [
+      87,
+      11.0
+     ]
+    },
+    "sideline": {
+     "at": [
+      83,
+      5.6
+     ]
+    },
+    "near-goal": {
+     "at": [
+      75.6,
+      13.0
+     ]
+    },
+    "center-left": {
+     "at": [
+      81.4,
+      11.5
+     ],
+     "about": "a near spot for a tight group"
+    },
+    "center-right": {
+     "at": [
+      84.6,
+      11.5
+     ],
+     "about": "a near spot for a tight group"
+    }
+   },
+   "views": {
+    "side": {
+     "from": [
+      83.5,
+      1.6
+     ],
+     "look": [
+      83,
+      16
+     ],
+     "about": "from the road edge across the field"
+    },
+    "end": {
+     "from": [
+      92.0,
+      17.0
+     ],
+     "look": [
+      72,
+      10.0
+     ],
+     "about": "from the east end of the field, near the goal"
+    },
+    "corner": {
+     "from": [
+      74.5,
+      18.4
+     ],
+     "look": [
+      90,
+      8
+     ],
+     "about": "from the south-west corner"
+    }
+   },
+   "orbit": {
+    "radius": [
+     8,
+     13
+    ],
+    "arc": [
+     0,
+     360
+    ],
+    "look": 2.0
+   }
+  },
+  "khal-par": {
+   "name": "খালপাড়",
+   "about": "The canal south of the pond, its bamboo bridge (sanko) and the field path",
+   "center": [
+    49.6,
+    54.6
+   ],
+   "marks": {
+    "bridge-foot": {
+     "at": [
+      49.8,
+      55.7
+     ],
+     "about": "at the bridge's foot"
+    },
+    "bank-left": {
+     "at": [
+      45.2,
+      55.0
+     ]
+    },
+    "bank-right": {
+     "at": [
+      54.4,
+      56.0
+     ]
+    },
+    "path": {
+     "at": [
+      48.9,
+      51.4
+     ]
+    },
+    "center-left": {
+     "at": [
+      48.1,
+      54.4
+     ],
+     "about": "a near spot for a tight group"
+    },
+    "center-right": {
+     "at": [
+      51.2,
+      54.8
+     ],
+     "about": "a near spot for a tight group"
+    },
+    "far-bank": {
+     "at": [
+      51.4,
+      65.2
+     ],
+     "about": "across the canal"
+    }
+   },
+   "views": {
+    "bank": {
+     "from": [
+      44.4,
+      49.2
+     ],
+     "look": [
+      52,
+      61
+     ],
+     "about": "from the path: the bridge and the canal"
+    },
+    "along": {
+     "from": [
+      36.2,
+      54.8
+     ],
+     "look": [
+      56,
+      57.4
+     ],
+     "about": "along the north bank"
+    },
+    "across": {
+     "from": [
+      53.4,
+      66.8
+     ],
+     "look": [
+      49,
+      54
+     ],
+     "about": "from the far bank, over the water"
+    }
+   },
+   "orbit": {
+    "radius": [
+     6,
+     10
+    ],
+    "arc": [
+     -100,
+     100
+    ],
+    "look": 1.5
+   }
+  },
+  "ghorer-bhitor": {
+   "name": "ঘরের ভেতর",
+   "about": "Inside Arif's house: the chouki, the almirah, the study table with the lamp, the door to the yard",
+   "center": [
+    0.3,
+    -58.6
+   ],
+   "floor": 0.35,
+   "indoor": true,
+   "marks": {
+    "center": {
+     "at": [
+      0.4,
+      -58.4
+     ]
+    },
+    "door": {
+     "at": [
+      0,
+      -57.2
+     ],
+     "about": "just inside the door"
+    },
+    "bed": {
+     "at": [
+      1.6,
+      -58.9
+     ],
+     "about": "by the chouki"
+    },
+    "table": {
+     "at": [
+      -1.6,
+      -59.1
+     ],
+     "about": "at the table"
+    },
+    "left": {
+     "at": [
+      -2.4,
+      -58.2
+     ]
+    },
+    "right": {
+     "at": [
+      2.6,
+      -58.3
+     ]
+    },
+    "center-left": {
+     "at": [
+      -0.6,
+      -58.3
+     ],
+     "about": "a near spot for a tight group"
+    },
+    "center-right": {
+     "at": [
+      1.4,
+      -58.3
+     ],
+     "about": "a near spot for a tight group"
+    },
+    "almirah": {
+     "at": [
+      -3.3,
+      -59.4
+     ]
+    },
+    "lamp": {
+     "at": [
+      -1.3,
+      -60.3
+     ],
+     "h": 0.92,
+     "about": "the lamp on the table"
+    }
+   },
+   "views": {
+    "room": {
+     "from": [
+      -3.5,
+      -57.15
+     ],
+     "look": [
+      2.0,
+      -59.8
+     ],
+     "fov": 54,
+     "width": 2880,
+     "about": "from the corner by the door: chouki, shelf, table"
+    },
+    "bed": {
+     "from": [
+      3.45,
+      -57.2
+     ],
+     "look": [
+      -2.0,
+      -59.8
+     ],
+     "fov": 54,
+     "width": 2880,
+     "about": "from beside the chouki: the table and the almirah"
+    }
+   },
+   "orbit": {
+    "radius": [
+     3.2,
+     4.2
+    ],
+    "arc": [
+     0,
+     360
+    ],
+    "look": 0.8,
+    "box": [
+     -3.55,
+     -60.0,
+     3.55,
+     -57.1
+    ],
+    "near": 2.3,
+    "fov": [
+     50,
+     58
+    ]
+   },
+   "life": []
+  },
+  "rannaghar": {
+   "name": "রান্নাঘর",
+   "about": "Inside the thatched kitchen: the mud chula, pots, firewood and the shelf",
+   "center": [
+    12.4,
+    -48.0
+   ],
+   "floor": 0.35,
+   "indoor": true,
+   "marks": {
+    "chula": {
+     "at": [
+      13.1,
+      -49.0
+     ],
+     "about": "at the chula"
+    },
+    "center": {
+     "at": [
+      12.3,
+      -48.0
+     ]
+    },
+    "door": {
+     "at": [
+      11.2,
+      -48.0
+     ],
+     "about": "just inside the door"
+    },
+    "left": {
+     "at": [
+      12.3,
+      -49.6
+     ]
+    },
+    "right": {
+     "at": [
+      12.4,
+      -46.4
+     ]
+    },
+    "pots": {
+     "at": [
+      13.1,
+      -46.3
+     ],
+     "about": "by the pots"
+    },
+    "center-left": {
+     "at": [
+      12.0,
+      -48.7
+     ],
+     "about": "a near spot for a tight group"
+    },
+    "center-right": {
+     "at": [
+      12.0,
+      -47.3
+     ],
+     "about": "a near spot for a tight group"
+    },
+    "chula-smoke": {
+     "at": [
+      13.85,
+      -49.3
+     ],
+     "h": 0.55,
+     "about": "smoke from the chula"
+    }
+   },
+   "views": {
+    "chula": {
+     "from": [
+      11.3,
+      -45.75
+     ],
+     "look": [
+      13.9,
+      -49.8
+     ],
+     "fov": 58,
+     "width": 2880,
+     "about": "from the door corner: the chula and the shelf"
+    },
+    "door": {
+     "from": [
+      13.6,
+      -45.75
+     ],
+     "look": [
+      10.6,
+      -49.4
+     ],
+     "fov": 58,
+     "width": 2880,
+     "about": "from the pots: the doorway and the yard"
+    },
+    "length": {
+     "from": [
+      12.4,
+      -45.6
+     ],
+     "look": [
+      12.4,
+      -51.0
+     ],
+     "fov": 56,
+     "width": 2880,
+     "about": "down the length of the kitchen"
+    }
+   },
+   "orbit": {
+    "radius": [
+     2.2,
+     3.2
+    ],
+    "arc": [
+     0,
+     360
+    ],
+    "look": 0.5,
+    "box": [
+     11.2,
+     -50.3,
+     13.7,
+     -45.6
+    ],
+    "near": 2.0,
+    "fov": [
+     54,
+     60
+    ]
+   },
+   "life": [
+    {
+     "particles": {
+      "preset": "smoke",
+      "scale": 0.35,
+      "opacity": 0.5,
+      "layer": "behind"
+     },
+     "mark": "chula-smoke",
+     "about": "smoke from the chula"
+    }
+   ]
+  },
+  "baranda": {
+   "name": "বারান্দা",
+   "about": "The veranda of Arif's house: under the tin eave, the yard below",
+   "center": [
+    0.4,
+    -55.4
+   ],
+   "floor": 0.28,
+   "marks": {
+    "center": {
+     "at": [
+      0.9,
+      -55.4
+     ]
+    },
+    "door": {
+     "at": [
+      0.0,
+      -55.9
+     ],
+     "about": "in front of the door"
+    },
+    "left": {
+     "at": [
+      -2.6,
+      -55.5
+     ]
+    },
+    "right": {
+     "at": [
+      2.8,
+      -55.4
+     ]
+    },
+    "edge": {
+     "at": [
+      1.5,
+      -54.8
+     ],
+     "about": "the veranda's edge, the yard below"
+    },
+    "center-left": {
+     "at": [
+      -0.8,
+      -55.4
+     ],
+     "about": "a near spot for a tight group"
+    },
+    "center-right": {
+     "at": [
+      2.0,
+      -55.4
+     ],
+     "about": "a near spot for a tight group"
+    }
+   },
+   "views": {
+    "along": {
+     "from": [
+      -4.1,
+      -55.3
+     ],
+     "look": [
+      4.2,
+      -55.6
+     ],
+     "fov": 46,
+     "about": "along the veranda from the west end"
+    },
+    "east": {
+     "from": [
+      4.1,
+      -55.6
+     ],
+     "look": [
+      -4.2,
+      -55.2
+     ],
+     "fov": 46,
+     "about": "along the veranda from the east end"
+    }
+   },
+   "orbit": {
+    "radius": [
+     3.6,
+     4.4
+    ],
+    "arc": [
+     0,
+     360
+    ],
+    "look": 0.6,
+    "box": [
+     -3.9,
+     -55.9,
+     3.9,
+     -54.9
+    ],
+    "near": 2.6,
+    "fov": [
+     42,
+     50
+    ]
+   }
   }
- }
+ },
+ "canals": [
+  {
+   "id": "khal",
+   "points": [
+    [
+     -58,
+     57
+    ],
+    [
+     -30,
+     61
+    ],
+    [
+     0,
+     59.5
+    ],
+    [
+     24,
+     57.5
+    ],
+    [
+     50,
+     60
+    ],
+    [
+     63,
+     64
+    ]
+   ],
+   "width": 6,
+   "depth": 1.2
+  }
+ ]
 }

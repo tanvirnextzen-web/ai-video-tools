@@ -225,7 +225,7 @@ export function ellipse(cx: number, cz: number, a: number, b: number, n = 48): [
 
 // ---------------------------------------------------------------- roofs
 /** A gable roof over a w x d footprint at height h: ridge along x, slopes front (+z) and back. */
-function gable(w: number, d: number, h: number, rise: number, oh: number, mat: THREE.Material, gableMat: THREE.Material) {
+export function gable(w: number, d: number, h: number, rise: number, oh: number, mat: THREE.Material, gableMat: THREE.Material) {
   const g = new THREE.Group();
   const half = d / 2 + oh;
   const ang = Math.atan2(rise, d / 2);
@@ -250,7 +250,7 @@ function gable(w: number, d: number, h: number, rise: number, oh: number, mat: T
 }
 
 /** A lean-to: one slab from height hb at the back (-z) to hf at the front, overhanging oh. */
-function leanTo(w: number, d: number, hb: number, hf: number, oh: number, mat: THREE.Material) {
+export function leanTo(w: number, d: number, hb: number, hf: number, oh: number, mat: THREE.Material) {
   const len = Math.hypot(d + oh * 2, hb - hf);
   const geo = new THREE.BoxGeometry(w + oh * 2, 0.07, len);
   const m = mesh(geo, mat);
@@ -263,8 +263,10 @@ function leanTo(w: number, d: number, hb: number, hf: number, oh: number, mat: T
 export type HouseP = {
   w?: number; d?: number; h?: number; wall?: string; roof?: "tin" | "rust" | "blue" | "thatch";
   door?: number; windows?: number[]; veranda?: number; plinth?: number; shop?: boolean;
+  /** hollow, with an open doorway, so a camera can stand inside (its floor is the plinth top) */
+  inside?: boolean;
 };
-const roofMat = (k: HouseP["roof"]) => {
+export const roofMat = (k: HouseP["roof"]) => {
   if (k === "thatch") return toon(PAL.thatch, { map: striped("thatch", "#ffffff", "#d9c6a0", 2, 3), key: "thatch" });
   const c = k === "rust" ? PAL.tinRust : k === "blue" ? PAL.tinBlue : PAL.tin;
   return toon(c, { map: striped("tin", "#ffffff", "#c9d0d4", 6, 1), key: "tin" });
@@ -275,12 +277,41 @@ export function house(p: HouseP) {
   const g = new THREE.Group();
   const wall = toon(p.wall ?? PAL.wall);
   g.add(box(w + 0.3, pl, d + 0.3, PAL.plinth));
-  g.add(box(w, h - pl, d, wall, [0, pl, 0]));
+  const dx = p.door ?? 0;
+  if (p.inside) {
+    // four walls, the front one with a doorway; a lime-washed inside; the roof's underside is the ceiling
+    const t = 0.12, wh = h - pl, inner = toon("#fff1d2"); // lime wash, a shade lighter: the room is lit by the sky alone
+    const slab = (sw: number, sh: number, sd: number, at: [number, number, number], m: THREE.Material) => g.add(box(sw, sh, sd, m, at));
+    slab(w, wh, t, [0, pl, -d / 2 + t / 2], wall);
+    for (const s of [-1, 1]) slab(t, wh, d, [(s * (w - t)) / 2, pl, 0], wall);
+    const dl = dx - 0.5, dr = dx + 0.5;
+    slab(dl + w / 2, wh, t, [(-w / 2 + dl) / 2, pl, d / 2 - t / 2], wall);
+    slab(w / 2 - dr, wh, t, [(dr + w / 2) / 2, pl, d / 2 - t / 2], wall);
+    slab(1.0, wh - 1.9, t, [dx, pl + 1.9, d / 2 - t / 2], wall);
+    // the lime wash: thin panels just inside each wall (back, sides, front either side of the door)
+    // (6 cm thick, so the walls' ink, pushed out in screen space, cannot show through at a grazing angle)
+    const k = 0.06;
+    g.add(box(w - 2 * t - 2 * k, wh - 0.02, k, inner, [0, pl, -d / 2 + t + k / 2], false));
+    for (const s of [-1, 1]) g.add(box(k, wh - 0.02, d - 2 * t - 2 * k, inner, [s * (w / 2 - t - k / 2), pl, 0], false));
+    g.add(box(dl + w / 2 - t, wh - 0.02, k, inner, [(-w / 2 + t + dl) / 2, pl, d / 2 - t - k / 2], false));
+    g.add(box(w / 2 - t - dr, wh - 0.02, k, inner, [(dr + w / 2 - t) / 2, pl, d / 2 - t - k / 2], false));
+    g.add(box(w - 2 * t, 0.012, d - 2 * t, toon(PAL.clay), [0, pl, 0], false)); // a clay floor
+    // the door leaf, swung right open, flat against the outside of the front wall (out of the room's way)
+    g.add(box(0.92, 1.85, 0.05, PAL.door, [dl - 0.48, pl, d / 2 + 0.03], true));
+    g.add(box(1.15, 0.12, 0.1, PAL.woodDark, [dx, pl + 1.85, d / 2 + 0.04]));
+    // windows from the inside: a pale panel, bars and a frame (the outside keeps its own below)
+    for (const wx of p.windows ?? [-w / 3.2, w / 3.2]) {
+      g.add(box(0.8, 0.75, 0.02, "#b9dbe6", [wx, pl + 0.75, d / 2 - t - 0.02], false));
+      for (const bx of [-0.2, 0, 0.2]) g.add(box(0.04, 0.75, 0.04, PAL.woodDark, [wx + bx, pl + 0.75, d / 2 - t - 0.05], false));
+      g.add(box(1.0, 0.08, 0.08, PAL.woodDark, [wx, pl + 0.7, d / 2 - t - 0.05], false));
+    }
+  } else g.add(box(w, h - pl, d, wall, [0, pl, 0]));
   const rm = roofMat(p.roof);
   g.add(gable(w, d, h, p.roof === "thatch" ? 1.3 : 0.95, 0.45, rm, wall));
   // the door and windows on the front (+z)
-  const dx = p.door ?? 0;
-  if (p.shop) {
+  if (p.inside) {
+    // the doorway is open: nothing to add outside
+  } else if (p.shop) {
     g.add(box(w * 0.7, h - pl - 0.5, 0.06, PAL.door, [dx, pl + 0.05, d / 2 + 0.01], false));
     g.add(box(w * 0.75, 0.12, 0.12, PAL.woodDark, [dx, h - 0.45, d / 2 + 0.05]));
   } else {

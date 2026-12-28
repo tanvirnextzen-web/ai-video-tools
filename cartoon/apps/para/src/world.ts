@@ -5,6 +5,7 @@
  */
 import * as THREE from "three";
 import * as K from "./kit";
+import * as P from "./places";
 
 export type XZ = [number, number];
 export type Item = { type: string; id?: string; at?: XZ; rot?: number; front?: boolean; [k: string]: unknown };
@@ -14,6 +15,7 @@ export type ParaMap = {
   roads: { id?: string; points: XZ[]; width: number; color?: string; edge?: string }[];
   areas: { id?: string; points?: XZ[]; rect?: [number, number, number, number]; color: string; lift?: number }[];
   ponds: { id?: string; at: XZ; radii: [number, number]; depth?: number }[];
+  canals?: { id?: string; points: XZ[]; width: number; depth?: number }[];
   items: Item[];
   scatter?: { kind: string; area: [number, number, number, number]; count: number; seed: number; s?: [number, number]; avoid?: [number, number, number, number][] }[];
   treeline?: { radius: [number, number]; count: number; seed: number };
@@ -22,8 +24,13 @@ export type ParaMap = {
 export type Mark = { at: XZ; h?: number; stand?: boolean; behind?: string; about?: string };
 export type View = { from: XZ; look: XZ; eye?: number; fov?: number; horizon?: number; width?: number; about?: string };
 export type Spot = {
-  name: string; about?: string; center: XZ; marks: Record<string, Mark>; views: Record<string, View>;
-  orbit?: { radius: [number, number]; arc: [number, number]; look?: number };
+  name: string; about?: string; center: XZ;
+  /** standing height of the spot's floor (a plinth, a veranda): the camera and the marks stand on it */
+  floor?: number;
+  /** under a roof: no rain, leaves or fog in its scenes */
+  indoor?: boolean; marks: Record<string, Mark>; views: Record<string, View>;
+  /** box [x0, z0, x1, z1]: auto cameras stay inside it (a room); near: the nearest a mark may be (m); fov: [min, max] */
+  orbit?: { radius: [number, number]; arc: [number, number]; look?: number; box?: [number, number, number, number]; near?: number; fov?: [number, number] };
   life?: { particles: Record<string, unknown>; mark: string; about?: string }[];
 };
 
@@ -34,6 +41,9 @@ const BUILD: Record<string, (p: any) => THREE.Object3D> = {
   pole: K.pole, ghat: K.ghat, tuft: K.tuft, stone: K.stone,
   fence: (p) => K.fenceRun(p.len ?? 4, p.kind ?? "bamboo"),
   paddy: (p) => K.paddy(p.w ?? 30, p.d ?? 20),
+  mosque: P.mosque, school: P.school, flagpole: P.flagpole, shop: P.shop, umbrella: P.umbrella, goal: P.goal,
+  sanko: P.sanko, chouki: P.chouki, almirah: P.almirah, table: P.tableLamp, trunk: P.trunk, shelf: P.shelf,
+  chula: P.chula, pots: P.pots, firewood: P.firewood,
 };
 
 function strip(points: XZ[], width: number): XZ[] {
@@ -73,6 +83,7 @@ export function buildWorld(map: ParaMap) {
   };
   const [W, D] = map.size;
   const holes = map.ponds.map((p) => K.ellipse(p.at[0], p.at[1], p.radii[0], p.radii[1]).reverse());
+  for (const c of map.canals ?? []) holes.push(strip(c.points, c.width));
   add(K.flat([[-W / 2, -D / 2], [W / 2, -D / 2], [W / 2, D / 2], [-W / 2, D / 2]], map.ground.color, 0, holes), { id: "ground", ground: true });
 
   for (const [i, a] of map.areas.entries()) {
@@ -86,6 +97,10 @@ export function buildWorld(map: ParaMap) {
   for (const [i, p] of map.ponds.entries()) {
     const g = K.pond(p.radii[0], p.radii[1], p.depth ?? 1.0);
     add(place(g, p.at), { id: p.id ?? `pond${i}`, ground: true });
+  }
+  for (const [i, c] of (map.canals ?? []).entries()) {
+    const d = c.depth ?? 1.1;
+    add(P.canal(strip(c.points, c.width), strip(c.points, c.width - 2.4), strip(c.points, c.width - 1.4), d), { id: c.id ?? `canal${i}`, ground: true });
   }
   for (const [i, it] of map.items.entries()) {
     const fn = BUILD[it.type];

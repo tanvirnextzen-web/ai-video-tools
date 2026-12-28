@@ -98,3 +98,11 @@ def test_speak_time_tracks_the_pilot_voices():
     for text, real in [("টান দিলেই আসে!", 1.35), ("চিন্তা কইরো না। টান দিলেই আসে!", 2.6),
                        ("পুচু, আমি ধরে রেখেছি।", 1.9), ("দুইটা গেল...", 1.2)]:
         assert abs(story.speak_time(text) - real) < 0.6, (text, story.speak_time(text))
+
+
+def test_a_retry_moves_the_cast_but_keeps_the_sky(tmp_path):
+    first = story.from_story(_story(tmp_path, place="rannaghar"), tmp_path)[0]
+    marks = {json.dumps(story.from_story(_story(tmp_path, place="rannaghar"), tmp_path, attempt=k)[0]["cast"]) for k in range(1, 5)}
+    assert len(marks | {json.dumps(first["cast"])}) > 1               # other groups of marks to try
+    again = story.from_story(_story(tmp_path, place="rannaghar"), tmp_path, attempt=2)[0]
+    assert (again["mood"], again["weather"]) == (first["mood"], first["weather"])
