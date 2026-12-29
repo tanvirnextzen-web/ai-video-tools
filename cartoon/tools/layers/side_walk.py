@@ -1,0 +1,234 @@
+"""Walk clip + test scene for a human side rig built by side_rig.py (facing right).
+
+`finish_human(doc)` adds, in place and idempotently: IK legs (thigh+shin), the walk clip with its
+stride, level feet (their own angle to the floor), mouth visemes, blink and breathe.
+`human_walktest(D, name, front)` then writes walktest.scene.json: the side rig stands, walks right,
+hands over to the front rig behind a quick squash, talks, turns back and walks out left.
+
+The walk: one cycle = two steps. A planted foot slides back STEP over the stance while the body
+moves, so the stride (body travel per cycle) is STEP / STANCE and walkTo's speed matches the feet.
+The body bobs down at each contact, the arms swing against the legs with the forearm a little late,
+the foot rolls heel -> flat -> toe.
+"""
+import json
+import math
+import pathlib
+
+WALK = {"T": 0.92, "STEP": 100.0, "LIFT": 26.0, "STANCE": 0.56, "N": 16, "SWING": 22.0}
+VISEMES = {"X": "rest", "A": "closed", "B": "slight", "C": "open", "D": "wide", "E": "o", "F": "o", "G": "smile", "H": "open"}
+
+
+def _foot(u, w):
+    """Near foot at cycle phase u (0 = heel strike, forward): (dx, dy, roll deg)."""
+    u %= 1.0
+    STEP, LIFT, STANCE = w["STEP"], w["LIFT"], w["STANCE"]
+    if u < STANCE:                       # planted: slides back under the travelling body
+        k = u / STANCE
+        x = STEP * (0.5 - k)
+        roll = 12 * (1 - k / 0.18) if k < 0.18 else (-16 * ((k - 0.8) / 0.2) if k > 0.8 else 0.0)
+        return x, 0.0, roll
+    k = (u - STANCE) / (1 - STANCE)      # swing: back -> forward on an arc
+    s = 0.5 - 0.5 * math.cos(math.pi * k)
+    x = STEP * (-0.5 + s)
+    y = -LIFT * math.sin(math.pi * k) ** 1.2
+    roll = -16 * (1 - k / 0.3) if k < 0.3 else 8 * math.sin(math.pi * (k - 0.3) / 0.7)
+    return x, y, roll
+
+
+def finish_human(doc, walk=None, visemes=None, roll=True, hold=False):
+    """roll=False keeps the feet flat (a foot under a long cloth shows no heel roll); hold=True keeps the
+    near arm still (it holds something: Rahim's cane)."""
+    w = dict(WALK, **(walk or {}))
+    T, N = w["T"], w["N"]
+
+    def keys(fn):
+        out = [[round(i * T / N, 4), round(fn(i / N), 3)] for i in range(N)]
+        out.append([T, out[0][1]])
+        return out
+
+    tracks = {}
+    for leg, ph in (("N", 0.0), ("F", 0.5)):
+        tracks[f"ik.leg{leg}.x"] = keys(lambda u, ph=ph: _foot(u + ph, w)[0])
+        tracks[f"ik.leg{leg}.y"] = keys(lambda u, ph=ph: _foot(u + ph, w)[1])
+        if roll:
+            tracks[f"bones.foot_{leg}.rotation"] = keys(lambda u, ph=ph: -_foot(u + ph, w)[2])
+    tracks["bones.body.y"] = keys(lambda u: 5.0 * math.cos(4 * math.pi * u))
+    tracks["bones.body.rotation"] = keys(lambda u: 3.0 + 0.8 * math.cos(4 * math.pi * u))
+    tracks["bones.head.rotation"] = keys(lambda u: -2.0 - 0.8 * math.cos(4 * math.pi * u))
+    SW = w["SWING"]   # the near arm swings back while the near foot is forward (negative = forward)
+    if not hold:
+        tracks["bones.armU_N.rotation"] = keys(lambda u: SW * math.cos(2 * math.pi * u))
+        tracks["bones.armL_N.rotation"] = keys(lambda u: -10 + 8 * math.cos(2 * math.pi * (u - 0.08)))
+    tracks["bones.armU_F.rotation"] = keys(lambda u: -SW * math.cos(2 * math.pi * u))
+    tracks["bones.armL_F.rotation"] = keys(lambda u: -10 - 8 * math.cos(2 * math.pi * (u - 0.08)))
+
+    for b in doc["skeleton"]:              # the feet keep their own angle to the floor (not the shin's), a prop stays upright
+        if b["id"].startswith(("foot_", "prop_")):
+            b["inheritRotation"] = False
+    doc["ik"] = [{"id": "legN", "bones": ["thigh_N", "shin_N"], "bend": 1},
+                 {"id": "legF", "bones": ["thigh_F", "shin_F"], "bend": 1}]
+    stride = w["STEP"] / w["STANCE"]
+    doc["clips"] = {"walk": {"duration": T, "loop": True, "stride": stride, "tracks": tracks}}
+    doc["controls"] = {"mouth": {"type": "viseme", "part": "mouth", "map": visemes or VISEMES}}
+    doc["behaviors"] = [
+        {"type": "blink", "id": "blink", "part": "eyes", "open": "open", "closed": "closed", "interval": [1.8, 2.8], "duration": 0.14},
+        {"type": "breathe", "id": "breathe", "bone": "body", "amount": 0.012, "period": 3.0},
+    ]
+    return w, stride
+
+
+def sheet_height(png):
+    """A locked sheet's drawn height (alpha rows), the front rig's height in setup px."""
+    import numpy as np
+    from PIL import Image
+    a = np.asarray(Image.open(png).convert("RGBA"))[..., 3] > 128
+    ys = np.nonzero(a.any(1))[0]
+    return int(ys.max() - ys.min() + 1)
+
+
+def human_walktest(D, name, front, front_sheet=None, walk=None, visemes=None, roll=True, SC=0.62, X=(385, 630, 330), hold=False):
+    """D: the side rig's folder (holds <name>-side-rig.toon.json); front: the front rig's toon.json,
+    relative to D; front_sheet: its locked sheet, whose drawn height sizes the side rig to match.
+    Writes walktest.scene.json and returns its timing."""
+    D = pathlib.Path(D)
+    p = D / f"{name}-side-rig.toon.json"
+    doc = json.loads(p.read_text(encoding="utf-8"))
+    w, STRIDE = finish_human(doc, walk, visemes, roll, hold)
+    p.write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
+    T = w["T"]
+
+    W, H, G = 1280, 720, 660
+    fr = json.loads((D / front).read_text(encoding="utf-8"))
+    if front_sheet:
+        h_front = sheet_height(front_sheet)
+    else:
+        h_front = -fr["anchors"]["top"]["at"][1] if "top" in fr.get("anchors", {}) else 690
+    h_side = -doc["anchors"]["top"]["at"][1]
+    sc_side = round(SC * h_front / h_side, 4)
+    X0, X1, X2 = X
+    SPEED = round(STRIDE * sc_side / T, 1)
+    TURN1 = round(0.8 + (X1 - X0) / SPEED + 0.1, 2)   # just after the walk arrives
+    SAY = TURN1 + 0.25
+    TURN2 = round(SAY + 1.75, 2)
+    BACK = TURN2 + 0.25
+    END = round(BACK + (X1 - X2) / SPEED + 0.8, 2)
+    seq = ["B", "C", "D", "B", "E", "C", "G", "B", "X", "C", "D", "E", "B", "A", "C", "X"]
+    cues = [{"start": round(i * 0.15, 2), "end": round(i * 0.15 + 0.13, 2), "value": seq[i % len(seq)]} for i in range(int(1.5 / 0.15))]
+    E = "sineInOut"
+    sid, fid = f"{name}Side", name
+    scene = {
+        "format": "toon-scene", "version": 1, "width": W, "height": H, "fps": 24, "background": "#efe4cc",
+        "layers": [{"id": "ground", "z": -10, "art": f"<rect x='-400' y='{G}' width='{W + 800}' height='200' fill='#d9c79a'/>"}],
+        "duration": END,
+        "characters": {sid: f"./{name}-side-rig.toon.json", fid: front},
+        "camera": {"x": W // 2, "y": H // 2, "zoom": 1},
+        "actors": [
+            {"id": "side", "character": sid, "x": X0, "y": G, "scale": sc_side, "z": 6},
+            {"id": "front", "character": fid, "x": X1, "y": G, "scale": SC, "z": 6, "opacity": 0},
+        ],
+        "props": [],
+        "tracks": {
+            # the hand-over (body bones point up, so scaleY is the width): a quick squash on the outgoing drawing, the other in on the next frame
+            "actors.side.opacity": [[0, 1], [TURN1 + 0.08, 1, "hold"], [TURN1 + 0.09, 0], [TURN2 + 0.08, 0, "hold"], [TURN2 + 0.09, 1]],
+            "actors.front.opacity": [[0, 0], [TURN1 + 0.08, 0, "hold"], [TURN1 + 0.09, 1], [TURN2 + 0.08, 1, "hold"], [TURN2 + 0.09, 0]],
+            "actors.side.bones.body.scaleY": [[0, 1], [TURN1, 1], [TURN1 + 0.08, 0.82, E], [TURN2 + 0.09, 0.82], [TURN2 + 0.2, 1, "backOut"]],
+            "actors.front.bones.body.scaleY": [[0, 0.82], [TURN1 + 0.09, 0.82], [TURN1 + 0.2, 1, "backOut"], [TURN2, 1], [TURN2 + 0.08, 0.82, E]],
+            "actors.front.bones.head.rotation": [[0, 0], [SAY, 0], [SAY + 0.2, -2.5, E], [SAY + 1.0, 2, E], [SAY + 1.6, 0, E]],
+        },
+        "script": [
+            {"at": 0.8, "actor": "side", "action": "walkTo", "x": X1, "clip": "walk", "speed": SPEED},
+            {"at": SAY, "actor": "front", "action": "say", "text": "...", "duration": 1.5, "bubble": False, "cues": cues},
+            {"at": TURN2, "actor": "side", "action": "face", "direction": "left"},
+            {"at": BACK, "actor": "side", "action": "walkTo", "x": X2, "clip": "walk", "speed": SPEED},
+        ],
+    }
+    (D / "walktest.scene.json").write_text(json.dumps(scene, ensure_ascii=False), encoding="utf-8")
+    return {"scale_side": sc_side, "speed": SPEED, "turns": (TURN1, TURN2), "duration": END, "h_front": h_front, "h_side": h_side}
+
+
+# --- quadrupeds (side_quad.py rigs: body, head, tail, leg_<id>/low_<id> for fN fF bN bF)
+QUAD = {"T": 0.8, "STANCE": 0.62, "STEP": 52.0, "LIFT": {"f": 22.0, "b": 18.0}, "N": 16,
+        "PHASE": {"bN": 0.0, "fN": 0.25, "bF": 0.5, "fF": 0.75}}   # lateral sequence (Muybridge)
+CAT_VISEMES = {"X": "rest", "A": "closed", "B": "meow", "C": "meow", "D": "meow", "E": "meow", "F": "closed", "G": "closed", "H": "tongue"}
+
+
+def _paw(u, lift, w):
+    u %= 1.0
+    if u < w["STANCE"]:
+        return w["STEP"] * (0.5 - u / w["STANCE"]), 0.0
+    k = (u - w["STANCE"]) / (1 - w["STANCE"])
+    s = 0.5 - 0.5 * math.cos(math.pi * k)
+    return w["STEP"] * (-0.5 + s), -lift * math.sin(math.pi * k)
+
+
+def finish_quad(doc, walk=None, visemes=None, tail_sway=6.0):
+    w = dict(QUAD, **(walk or {}))
+    T, N = w["T"], w["N"]
+
+    def keys(fn):
+        out = [[round(i * T / N, 4), round(fn(i / N), 3)] for i in range(N)]
+        out.append([T, out[0][1]])
+        return out
+
+    tracks = {}
+    for leg, ph in w["PHASE"].items():
+        lift = w["LIFT"][leg[0]]
+        tracks[f"ik.leg{leg}.x"] = keys(lambda u, ph=ph, lift=lift: _paw(u + ph, lift, w)[0])
+        tracks[f"ik.leg{leg}.y"] = keys(lambda u, ph=ph, lift=lift: _paw(u + ph, lift, w)[1])
+    if w.get("HOP"):      # a hop (rabbit): one arc a cycle, nose up on the push, down on the landing
+        H = w["HOP"]
+        tracks["bones.body.y"] = keys(lambda u: -H * math.sin(math.pi * u) ** 1.5)
+        tracks["bones.body.rotation"] = keys(lambda u: -5.0 * math.sin(2 * math.pi * u))
+        tracks["bones.head.rotation"] = keys(lambda u: 3.0 * math.sin(2 * math.pi * (u - 0.1)))
+    else:                 # hips and shoulders as two bouncing balls a quarter cycle apart: the spine rocks
+        tracks["bones.body.y"] = keys(lambda u: 2.5 * math.cos(4 * math.pi * u))
+        tracks["bones.body.rotation"] = keys(lambda u: 1.6 * math.sin(4 * math.pi * u))
+        tracks["bones.head.rotation"] = keys(lambda u: -1.8 * math.sin(4 * math.pi * (u - 0.08)))
+    tracks["bones.tail.rotation"] = keys(lambda u: tail_sway * math.sin(2 * math.pi * (u - 0.15)))
+    stride = w["STEP"] / w["STANCE"]
+    doc["ik"] = [{"id": f"leg{leg}", "bones": [f"leg_{leg}", f"low_{leg}"], "bend": (-1 if leg[0] == "f" else 1)} for leg in w["PHASE"]]
+    doc["clips"] = {"walk": {"duration": T, "loop": True, "stride": stride, "tracks": tracks}}
+    doc["controls"] = {"mouth": {"type": "viseme", "part": "mouth", "map": visemes or CAT_VISEMES}}
+    parts = {p["id"] for p in doc["parts"]}
+    beh = []
+    if "eyes" in parts:      # a rig without eye pieces cannot blink
+        beh.append({"type": "blink", "id": "blink", "part": "eyes", "open": "open", "closed": "closed", "interval": [1.6, 2.6], "duration": 0.14})
+    beh += [{"type": "breathe", "id": "breathe", "bone": "body", "amount": 0.012, "period": 2.4},
+            {"type": "sway", "id": "tail", "bone": "tail", "angle": 4, "period": 2.2}]
+    doc["behaviors"] = beh
+    return w, stride
+
+
+def quad_walktest(D, name, walk=None, visemes=None, tail_sway=6.0, SC=0.75, X=(330, 760), say_value="C"):
+    """Stand, walk right, stop, call (meow/bark), turn round (squash, flip, spring) and walk back."""
+    D = pathlib.Path(D)
+    p = D / f"{name}-side-rig.toon.json"
+    doc = json.loads(p.read_text(encoding="utf-8"))
+    w, STRIDE = finish_quad(doc, walk, visemes, tail_sway)
+    p.write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
+    T = w["T"]
+    W, H, G = 1280, 720, 640
+    speed = round(STRIDE * SC / T, 1)
+    X0, X1 = X
+    cues = [{"start": 0.0, "end": 0.12, "value": "A"}, {"start": 0.12, "end": 0.55, "value": say_value}, {"start": 0.55, "end": 0.7, "value": "A"}]
+    t1 = 0.6 + (X1 - X0) / speed
+    TF = round(t1 + 1.1, 2)   # the turn: squash narrow, flip, spring back (the body bone runs along the animal, so scaleX is its length)
+    sid = f"{name}Side"
+    scene = {
+        "format": "toon-scene", "version": 1, "width": W, "height": H, "fps": 24, "background": "#efe4cc",
+        "layers": [{"id": "ground", "z": -10, "art": f"<rect x='-400' y='{G}' width='{W + 800}' height='200' fill='#d9c79a'/>"}],
+        "duration": round(t1 + 1.4 + (X1 - X0) / speed + 0.6, 2),
+        "characters": {sid: f"./{name}-side-rig.toon.json"},
+        "camera": {"x": W // 2, "y": H // 2, "zoom": 1},
+        "actors": [{"id": name, "character": sid, "x": X0, "y": G, "scale": SC, "z": 6}],
+        "props": [],
+        "tracks": {f"actors.{name}.bones.body.scaleX": [[0, 1], [TF - 0.1, 1], [TF, 0.78, "sineIn"], [TF + 0.14, 1, "backOut"]]},
+        "script": [
+            {"at": 0.6, "actor": name, "action": "walkTo", "x": X1, "clip": "walk", "speed": speed},
+            {"at": round(t1 + 0.2, 2), "actor": name, "action": "say", "text": "...", "duration": 0.7, "bubble": False, "cues": cues},
+            {"at": TF, "actor": name, "action": "face", "direction": "left"},
+            {"at": round(t1 + 1.4, 2), "actor": name, "action": "walkTo", "x": X0, "clip": "walk", "speed": speed},
+        ],
+    }
+    (D / "walktest.scene.json").write_text(json.dumps(scene, ensure_ascii=False), encoding="utf-8")
+    return {"speed": speed, "duration": scene["duration"]}

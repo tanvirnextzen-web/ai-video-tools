@@ -1,5 +1,5 @@
 {
- "_about": "Part names per Gemini layer image, in the order the prompts in assets-library/candidates/GEMINI-LAYER-PROMPTS.md (and cutout-karim/GEMINI-LAYER-PROMPT.md) ask for them. Rows top to bottom, each left to right. R/L = the character's right/left (viewer's left/right). A character entry overrides _default; a string names a _kinds entry.",
+ "_about": "Part names per Gemini layer image, in the order the prompts in assets-library/candidates/GEMINI-LAYER-PROMPTS.md ask for them. Rows top to bottom, each left to right. R/L = the character's right/left (viewer's left/right). A character entry overrides _default; a string names a _kinds entry.",
  "_kinds": {
   "face_human": [
    [

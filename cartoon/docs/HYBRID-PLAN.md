@@ -77,7 +77,7 @@ Karim also gets: pour tea from a kettle, wipe a glass. Animals get: sit, walk 4 
 ## Phases
 | Phase | Work | Needs | Check |
 |---|---|---|---|
-| 0 | Tools: `slice.py` (A1, A2) and `video_qa.py` (A6, B3). Try `slice.py` on the 5 Karim images already in the repo | `scipy` into `cartoon/.venv` | Karim parts come out named and clean; `video_qa.py` passes on `cutout-karim/proof.mp4` |
+| 0 | Tools: `slice.py` (A1, A2) and `video_qa.py` (A6, B3). Try `slice.py` on the 5 Karim images already in the repo | `scipy` into `cartoon/.venv` | Karim parts come out named and clean; `video_qa.py` passes on the Karim cut-out proof (since replaced by `rig-karim`) |
 | 1 | **8 s hybrid proof**: Karim at the tea stall in three.js (Remotion). Background `bg-cha-dokan-new.png` split into 3–4 depth layers, plus the existing `fg-chadokan-*` foreground. Camera push-in/parallax, light, ground shadow, depth blur, 3 cuts (wide → medium → close-up), Karim waves and talks. Side-by-side with the current version | `npm install` at the repo root; the depth layers are derived art, so they need Tanvir's lock | rig checks + `video_qa.py` + my frame-check + Tanvir watches |
 | 2 | Add 1–2 L5 poses (sit, pour) to the proof | the L5 images | the same checks |
 | 3 | Roll out per character after the 37 images and Tanvir's pass on the proof: slice → align → rig → test video → checks → Tanvir's pass | the 37 images | per character |
@@ -119,9 +119,20 @@ camera. The 2D rigs stand in it. Draft: waits for Tanvir's lock of the look.
 QA, a muted video and video QA. It stops at the first failure. A new id means new marks, camera and sky.
 
 **Still needs art (Tanvir's lock):**
-- Walking from one mark to another: the human rigs have no leg bones (legs are painted in the
-  body) and every rig is front view only. It needs side/three-quarter bodies and separate legs
-  per character.
+- Walking from one mark to another: the front rigs have no leg bones (legs are painted in the
+  body). Side rigs, built from the locked side sheets plus Gemini side pieces, are the way:
+  - All 9 have one (`demo-arif-puchu/rig-<name>/side`): the people by `tools/layers/side_rig.py`,
+    the animals by `tools/layers/side_quad.py`, the walk clips and tests by `side_walk.py`. They
+    walk with foot lock, blink, talk and turn, and hand over to the front rig. Candidates, waiting
+    for the lock (each README lists its known limits).
+  - Mitu, Karim, Ma and Rahim have **cloth legs** (shin+foot pieces under the frock, lungi or saree;
+    the thigh a bone with nothing drawn). Karim's gamchha and Ma's pallu are the locked sheet's
+    own pixels (`overlays`); Rahim's near arm is bent at rest round the cane (`bend`, `props`).
+  - Mini hops on her hind legs only. Bhulu and Mini have no eyes yet (`05-side-face` still
+    missing from Gemini).
+  - The cloth (frock, lungi, saree, pallu, gamchha) doesn't swing yet; Gemini's walking-cloth
+    poses are in the candidates, unused.
+  - Not yet: `[walk to=...]` in stories, with a path on the para map.
 - Panoramas for the sets (`assets-library/sets/GEMINI-PANORAMA-REQUEST.md`).
 - Wrist step, Ma's pallu and the lungi as moving pieces (pilot README, steps 4–5).
 
