@@ -8,14 +8,18 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "qa"))
 import staging_qa  # noqa: E402
 
 
-def _scene(tmp_path):
+def _scene(tmp_path, ids=("a", "b")):
     p = tmp_path / "s.scene.json"
-    p.write_text(json.dumps({"fps": 24, "width": 40, "height": 20, "actors": [{"id": "a"}, {"id": "b"}]}))
+    p.write_text(json.dumps({"fps": 24, "width": 40, "height": 20, "actors": [{"id": i} for i in ids]}))
     return p
 
 
-def _fake(monkeypatch, frames):
-    monkeypatch.setattr(staging_qa, "masks", lambda scene, actor, work: frames[actor])
+def _fake(monkeypatch, frames, seen=None):
+    def masks(scene, actor, work, actor_ids=None):
+        if seen is not None:
+            seen[actor] = actor_ids
+        return np.packbits(frames[actor], axis=2)        # as masks() gives them: packed along the rows
+    monkeypatch.setattr(staging_qa, "masks", masks)
 
 
 def test_clean_staging_passes(tmp_path, monkeypatch):
@@ -41,3 +45,17 @@ def test_edge_crop_and_overlap_are_found_with_their_times(tmp_path, monkeypatch)
 
 def test_ranges_merge_consecutive_frames():
     assert staging_qa._ranges([0, 1, 2, 5, 6], 24) == [(0, 3 / 24), (5 / 24, 7 / 24)]
+
+
+def test_a_side_drawing_is_its_character_not_a_neighbour(tmp_path, monkeypatch):
+    a = np.zeros((3, 10, 20), bool); a[:, 4:9, 3:9] = True     # a and its side drawing, one mask
+    b = np.zeros((3, 10, 20), bool); b[:, 4:9, 12:15] = True
+    seen = {}
+    _fake(monkeypatch, {"a": a, "b": b}, seen)
+    fails, _ = staging_qa.check(_scene(tmp_path, ("a", "b", "a_side")), tmp_path)
+    assert fails == [] and seen == {"a": ["a", "a_side"], "b": ["b"]}
+
+
+def test_grow_does_not_wrap():
+    m = np.zeros((4, 6), bool); m[:, 0] = True
+    assert not staging_qa._grow(m, 1)[:, -1].any() and staging_qa._grow(m, 1)[:, 1].all()

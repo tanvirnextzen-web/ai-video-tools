@@ -35,10 +35,7 @@ def _foot(u, w):
     return x, y, roll
 
 
-def finish_human(doc, walk=None, visemes=None, roll=True, hold=False):
-    """roll=False keeps the feet flat (a foot under a long cloth shows no heel roll); hold=True keeps the
-    near arm still (it holds something: Rahim's cane)."""
-    w = dict(WALK, **(walk or {}))
+def _human_tracks(w, roll, hold, run=False):
     T, N = w["T"], w["N"]
 
     def keys(fn):
@@ -52,23 +49,46 @@ def finish_human(doc, walk=None, visemes=None, roll=True, hold=False):
         tracks[f"ik.leg{leg}.y"] = keys(lambda u, ph=ph: _foot(u + ph, w)[1])
         if roll:
             tracks[f"bones.foot_{leg}.rotation"] = keys(lambda u, ph=ph: -_foot(u + ph, w)[2])
-    tracks["bones.body.y"] = keys(lambda u: 5.0 * math.cos(4 * math.pi * u))
-    tracks["bones.body.rotation"] = keys(lambda u: 3.0 + 0.8 * math.cos(4 * math.pi * u))
-    tracks["bones.head.rotation"] = keys(lambda u: -2.0 - 0.8 * math.cos(4 * math.pi * u))
     SW = w["SWING"]   # the near arm swings back while the near foot is forward (negative = forward)
+    if run:           # lowest at mid-stance (the knee takes the weight), up in the flight; a forward lean
+        mid = w["STANCE"] / 2
+        tracks["bones.body.y"] = keys(lambda u: 9.0 * math.cos(4 * math.pi * (u - mid)))
+        tracks["bones.body.rotation"] = keys(lambda u: 9.0 + 1.5 * math.cos(4 * math.pi * (u - mid)))
+        tracks["bones.head.rotation"] = keys(lambda u: -6.0 - 1.0 * math.cos(4 * math.pi * (u - mid - 0.05)))
+        bend = -70.0  # the forearms bent up, pumping
+    else:
+        tracks["bones.body.y"] = keys(lambda u: 5.0 * math.cos(4 * math.pi * u))
+        tracks["bones.body.rotation"] = keys(lambda u: 3.0 + 0.8 * math.cos(4 * math.pi * u))
+        tracks["bones.head.rotation"] = keys(lambda u: -2.0 - 0.8 * math.cos(4 * math.pi * u))
+        bend = -10.0
     if not hold:
         tracks["bones.armU_N.rotation"] = keys(lambda u: SW * math.cos(2 * math.pi * u))
-        tracks["bones.armL_N.rotation"] = keys(lambda u: -10 + 8 * math.cos(2 * math.pi * (u - 0.08)))
+        tracks["bones.armL_N.rotation"] = keys(lambda u: bend + 8 * math.cos(2 * math.pi * (u - 0.08)))
     tracks["bones.armU_F.rotation"] = keys(lambda u: -SW * math.cos(2 * math.pi * u))
-    tracks["bones.armL_F.rotation"] = keys(lambda u: -10 - 8 * math.cos(2 * math.pi * (u - 0.08)))
+    tracks["bones.armL_F.rotation"] = keys(lambda u: bend - 8 * math.cos(2 * math.pi * (u - 0.08)))
+    return tracks
 
+
+def run_params(w):
+    """A run from a rig's walk: longer, higher, quicker steps with a flight (both feet off the ground)."""
+    return dict(w, T=round(w["T"] * 0.58, 3), STEP=w["STEP"] * 1.6, LIFT=w["LIFT"] * 1.7, STANCE=0.38,
+                SWING=w["SWING"] * 1.5)
+
+
+def finish_human(doc, walk=None, visemes=None, roll=True, hold=False):
+    """roll=False keeps the feet flat (a foot under a long cloth shows no heel roll); hold=True keeps the
+    near arm still (it holds something: Rahim's cane). Adds the walk and the run clips."""
+    w = dict(WALK, **(walk or {}))
+    r = run_params(w)
     for b in doc["skeleton"]:              # the feet keep their own angle to the floor (not the shin's), a prop stays upright
         if b["id"].startswith(("foot_", "prop_")):
             b["inheritRotation"] = False
     doc["ik"] = [{"id": "legN", "bones": ["thigh_N", "shin_N"], "bend": 1},
                  {"id": "legF", "bones": ["thigh_F", "shin_F"], "bend": 1}]
     stride = w["STEP"] / w["STANCE"]
-    doc["clips"] = {"walk": {"duration": T, "loop": True, "stride": stride, "tracks": tracks}}
+    doc["clips"] = {"walk": {"duration": w["T"], "loop": True, "stride": stride, "tracks": _human_tracks(w, roll, hold)},
+                    "run": {"duration": r["T"], "loop": True, "stride": r["STEP"] / r["STANCE"],
+                            "tracks": _human_tracks(r, roll, hold, run=True)}}
     doc["controls"] = {"mouth": {"type": "viseme", "part": "mouth", "map": visemes or VISEMES}}
     doc["behaviors"] = [
         {"type": "blink", "id": "blink", "part": "eyes", "open": "open", "closed": "closed", "interval": [1.8, 2.8], "duration": 0.14},
@@ -161,8 +181,7 @@ def _paw(u, lift, w):
     return w["STEP"] * (-0.5 + s), -lift * math.sin(math.pi * k)
 
 
-def finish_quad(doc, walk=None, visemes=None, tail_sway=6.0):
-    w = dict(QUAD, **(walk or {}))
+def _quad_tracks(w, tail_sway, run=False):
     T, N = w["T"], w["N"]
 
     def keys(fn):
@@ -180,14 +199,41 @@ def finish_quad(doc, walk=None, visemes=None, tail_sway=6.0):
         tracks["bones.body.y"] = keys(lambda u: -H * math.sin(math.pi * u) ** 1.5)
         tracks["bones.body.rotation"] = keys(lambda u: -5.0 * math.sin(2 * math.pi * u))
         tracks["bones.head.rotation"] = keys(lambda u: 3.0 * math.sin(2 * math.pi * (u - 0.1)))
+    elif run:             # a gallop: the back reaches and gathers once a cycle, the body rises in the flight
+        tracks["bones.body.y"] = keys(lambda u: 6.0 * math.cos(2 * math.pi * u))
+        tracks["bones.body.rotation"] = keys(lambda u: 5.0 * math.sin(2 * math.pi * u))
+        tracks["bones.head.rotation"] = keys(lambda u: -3.5 * math.sin(2 * math.pi * (u - 0.1)))
     else:                 # hips and shoulders as two bouncing balls a quarter cycle apart: the spine rocks
         tracks["bones.body.y"] = keys(lambda u: 2.5 * math.cos(4 * math.pi * u))
         tracks["bones.body.rotation"] = keys(lambda u: 1.6 * math.sin(4 * math.pi * u))
         tracks["bones.head.rotation"] = keys(lambda u: -1.8 * math.sin(4 * math.pi * (u - 0.08)))
-    tracks["bones.tail.rotation"] = keys(lambda u: tail_sway * math.sin(2 * math.pi * (u - 0.15)))
+    if run:               # the tail streams out behind
+        tracks["bones.tail.rotation"] = keys(lambda u: -8.0 + 0.5 * tail_sway * math.sin(2 * math.pi * (u - 0.15)))
+    else:
+        tracks["bones.tail.rotation"] = keys(lambda u: tail_sway * math.sin(2 * math.pi * (u - 0.15)))
+    return tracks
+
+
+def quad_run_params(w):
+    """A gallop from a quad's walk (a hop: higher, longer hops)."""
+    if w.get("HOP"):
+        return dict(w, T=round(w["T"] * 0.7, 3), STEP=w["STEP"] * 1.5, HOP=w["HOP"] * 1.5,
+                    LIFT={k: v * 1.4 for k, v in w["LIFT"].items()})
+    ph = {"bN": 0.0, "bF": 0.08, "fN": 0.5, "fF": 0.58}
+    # (the steps only a little longer than the walk's: a short hind leg cannot reach further; the speed is the
+    # quicker beat)
+    return dict(w, T=round(w["T"] * 0.55, 3), STEP=w["STEP"] * 1.2, STANCE=0.45,
+                LIFT={k: v * 1.4 for k, v in w["LIFT"].items()}, PHASE={k: ph[k] for k in w["PHASE"]})
+
+
+def finish_quad(doc, walk=None, visemes=None, tail_sway=6.0):
+    w = dict(QUAD, **(walk or {}))
+    r = quad_run_params(w)
     stride = w["STEP"] / w["STANCE"]
     doc["ik"] = [{"id": f"leg{leg}", "bones": [f"leg_{leg}", f"low_{leg}"], "bend": (-1 if leg[0] == "f" else 1)} for leg in w["PHASE"]]
-    doc["clips"] = {"walk": {"duration": T, "loop": True, "stride": stride, "tracks": tracks}}
+    doc["clips"] = {"walk": {"duration": w["T"], "loop": True, "stride": stride, "tracks": _quad_tracks(w, tail_sway)},
+                    "run": {"duration": r["T"], "loop": True, "stride": r["STEP"] / r["STANCE"],
+                            "tracks": _quad_tracks(r, tail_sway, run=True)}}
     doc["controls"] = {"mouth": {"type": "viseme", "part": "mouth", "map": visemes or CAT_VISEMES}}
     parts = {p["id"] for p in doc["parts"]}
     beh = []

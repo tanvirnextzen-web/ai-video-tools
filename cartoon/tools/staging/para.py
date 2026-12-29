@@ -22,7 +22,7 @@ from .sets import ASSETS, CARTOON, LIB
 PARA = ASSETS / "para"
 MAP = PARA / "shimulpara.para.json"
 CLI = CARTOON / "apps" / "para" / "src" / "cli.ts"
-AUTO_V = 2              # apps/para/src/cli.ts AUTO_V: how auto cameras are chosen (part of the cache name)
+AUTO_V = 3              # apps/para/src/cli.ts AUTO_V: how auto cameras are chosen (part of the cache name)
 SKY = {"day": ("#7cc4ec", "#e2f3fb"), "evening": ("#6f73b4", "#ffb98a"), "grey": ("#97a3b0", "#cfd6dd"),
        "night": ("#121838", "#2f3d72")}
 

@@ -200,7 +200,7 @@ async function renderSet(map: ParaMap, mapText: string, spotId: string, viewId: 
 }
 
 /** Bump when autoFit/autoView choose differently: cached auto sets have it in their name (para.py AUTO_V too). */
-export const AUTO_V = 2;
+export const AUTO_V = 3;
 
 /** A camera somewhere new around a spot: seeded, inside the spot's orbit, looking at its centre. */
 export function autoView(spot: Spot, seed: number, back = 1, tall = false): View {
@@ -267,14 +267,17 @@ export function sightBlocked(bl: Blocker[], from: [number, number], to: [number,
     if (b.seg && segHits(from, end, b.seg[0], b.seg[1])) { why?.(b); return true; }
     if (b.circle) {
       const { c, r } = b.circle, dx = end[0] - from[0], dz = end[1] - from[1];
-      if (Math.hypot(from[0] - c[0], from[1] - c[1]) < r + 0.5) continue;
+      const near = Math.hypot(from[0] - c[0], from[1] - c[1]);
+      if (near < r) { why?.(b); return true; } // the camera inside it (a haystack, a bush): it sees straw
+      if (near < r + 0.5) continue;
       const t = Math.max(0, Math.min(1, ((c[0] - from[0]) * dx + (c[1] - from[1]) * dz) / (dx * dx + dz * dz)));
       if (Math.hypot(from[0] + dx * t - c[0], from[1] + dz * t - c[1]) < r) { why?.(b); return true; }
     }
     if (b.box) {
       const { c, ux, uz, hw, hd } = b.box;
       const inBox = (q: [number, number]) => { const px = q[0] - c[0], pz = q[1] - c[1]; return Math.abs(px * ux[0] + pz * ux[1]) < hw && Math.abs(px * uz[0] + pz * uz[1]) < hd; };
-      if (inBox(from) || inBox(to)) continue; // the camera or the actor is inside (behind the stall's counter)
+      if (inBox(from) && !inBox(to)) { why?.(b); return true; } // the camera inside a house the actor is not in: a wall
+      if (inBox(from) || inBox(to)) continue; // both inside (a room), or the actor is (behind the stall's counter)
       for (let i = 0; i <= 24; i++) { // sample the ray in the box's frame
         const px = from[0] + (end[0] - from[0]) * (i / 24) - c[0], pz = from[1] + (end[1] - from[1]) * (i / 24) - c[1];
         if (Math.abs(px * ux[0] + pz * ux[1]) < hw && Math.abs(px * uz[0] + pz * uz[1]) < hd) { why?.(b); return true; }

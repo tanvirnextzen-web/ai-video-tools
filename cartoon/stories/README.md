@@ -53,6 +53,13 @@ A line is `actor: text` or `actor>listener: text`, then beats in brackets:
 | `[tap]` | Puchu's paw slaps down |
 | `[fly prop X]` `[catch prop tug=X]` | a prop flies to X; a hand catches it |
 | `[wait 0.8]` | a pause before this line |
+| `[walk X]` `[run X]` | walk or run to X (a mark, or a cast id: it stops beside them). Long walks are cut short by the camera |
+| `[fall]` | falls over and gets up. `side=back` (default) or `front`, `from=X` (what knocked it), `hold=0.9` (s on the ground) |
+| `[sit]` `[stand]` | sits on the ground (people: legs out; animals: on their haunches) and gets up. Not Karim, Ma, Mitu, Rahim |
+
+`walk`, `run`, `fall` and `sit` use the side rigs, which are candidates: Tanvir locks them before a
+video with these beats is shown to anyone. While someone walks, falls or sits they can talk and make
+faces, but not point, shock, tap or catch.
 
 Options in a beat: `who=karim` (the doer; the speaker otherwise), `@0.5` (seconds into the line),
 `@end`, `@end+0.3`, `@-0.4`. The camera (wide, close-ups on the speaker, two-shots on who talks to whom),

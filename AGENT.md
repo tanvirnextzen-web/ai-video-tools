@@ -85,10 +85,18 @@ Needs Node.js, FFmpeg and Python 3. Everything runs on a CPU; no GPU needed.
 - **Time and weather:** `mood` (morning … night) and `weather` (clear, cloudy, drizzle, rain, storm,
   fog, windy), fixed or as a timeline.
 
-Not yet possible (do not write stories that need these):
-- **Walking from mark to mark in a story.** All 9 characters have side rigs that walk
-  (`rig-<name>/side`, candidates, not locked), but stories have no `[walk to=...]` yet.
-- **Sitting, running, falling as whole-body actions.**
+- **Whole-body moves:** `[walk X]`, `[run X]` (X: a mark or a cast id), `[fall]`, `[sit]`, `[stand]`.
+  They swap to the character's side rig (`rig-<name>/side`) and back. **The side rigs are
+  candidates, not locked:** a video with these beats is a test for Tanvir until he locks them.
+
+Limits (write around them):
+- **A long walk is cut short** (TV style: it sets off, a cut, it arrives). Over about 3.4 s of walking
+  the camera cuts, so a walk across the set still takes only about 3 s on screen.
+- **Karim, Ma, Mitu and Rahim cannot `[sit]`** (a lungi or saree over the legs): the run stops with
+  an error. They can walk, run and fall.
+- **Nobody else may act while walking, falling or sitting:** a `[point]`, `[shock]`, `[tap]` or
+  `[catch]` by someone who is away on their side rig is an error. Lines and faces are fine.
+- **A `[stand]` needs a `[sit]` before it.** A sit with no stand lasts to the end.
 
 ## 5. When new art is needed
 

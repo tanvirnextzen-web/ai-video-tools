@@ -73,11 +73,14 @@ the upper arm. A beat can start before the last one has finished: it goes on fro
 | `catch` | `who`, `prop`, `hold`, `tug`, `hand`, `heap` | The prop flies off its place into the hand at the beat's time (onto the rig's grip anchor), is held for `hold` s, tugged towards `tug` in jerks (the body pulled after it, the other arm out for balance, an angry face), then slips out and flies on to `tug`. |
 | `emote` | `who`, `face` (`smile`, `happy`, `surprised`, `angry`, `sad`), `duration` | Brows and mouth switch to the face's drawings, if the rig has them; the mouth is left to the voice while the actor talks. |
 | `look` | `who`, `at`, `duration` | An explicit look, over the automatic ones. |
+| `walk` / `run` | `who`, `to` (a mark, a cast id or `[x, y]`) | The front drawing hands over to the side rig (`<id>_side`: a narrow squash, an opacity swap, a spring), which walks there with its walk or run clip at the speed its stride gives (the feet keep to the ground; its scale and z follow the set's depth), then hands back. To a cast id: it stops beside them, by the side drawing's reach. Longer than `LONG` (3.4 s): two legs with a camera cut between (each `LEG` s at speed, the cut on a frame). The shadow follows. |
+| `fall` | `who`, `side` (`back`, `front`), `from`, `hold` | Hands over to the side rig, faces `from` (or the nearest), falls (`hit`), lies `hold` s, gets up, hands back; a thud. The camera holds a wide on it. |
+| `sit` / `stand` | `who` | The side rig sits: a person on the ground with the legs out (IK); a cat or dog on its haunches; a rabbit lower. Not for a rig with a long cloth over its legs (an error). `stand` reverses it and hands back. |
 
-Characters stay on their marks: there is no `walk` beat yet. The human rigs have no leg bones
-(the legs are painted in the body) and every rig is front view only, so a move across the set
-would slide. It needs side-view bodies and separate legs from the locked sheets (Tanvir's lock).
-To move someone between shots today, give them a different mark in the next scene's staging.
+**Side rigs are candidates** (`demo-arif-puchu/rig-<name>/side/`, `"side"` in `cast.json`): until
+Tanvir locks them, an episode with these beats is a test. While an actor is away on its side rig,
+lines and faces go to the side drawing (`say` is split at the hand-overs); a gesture beat is an error.
+Staging QA treats `<id>` and `<id>_side` as one character.
 
 Automatic, with no beat:
 

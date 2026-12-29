@@ -1,66 +1,75 @@
 {
- "about": "The cast for staging. height: the figure's height in set units (a set's floor.unit scales it, its floor.horizon shrinks it upstage); rigHeight / rigWidth: the drawn figure on its rig (rig px, feet at the origin); kind: human or quad (a quad's close-up is its whole body). Heights are the pilot's and the all-cast proof's.",
+ "about": "The cast for staging. height: the figure's height in set units (a set's floor.unit scales it, its floor.horizon shrinks it upstage); rigHeight / rigWidth: the drawn figure on its rig (rig px, feet at the origin); kind: human or quad (a quad's close-up is its whole body). Heights are the pilot's and the all-cast proof's. side: the side rig (facing right) that walks, runs and falls; a candidate until locked.",
  "rahim": {
   "rig": "demo-arif-puchu/rig-rahim/rahim-rig.toon.json",
   "height": 280,
   "rigHeight": 703,
   "rigWidth": 335,
-  "kind": "human"
+  "kind": "human",
+  "side": "demo-arif-puchu/rig-rahim/side/rahim-side-rig.toon.json"
  },
  "ma": {
   "rig": "demo-arif-puchu/rig-ma/ma-rig.toon.json",
   "height": 285,
   "rigHeight": 728,
   "rigWidth": 303,
-  "kind": "human"
+  "kind": "human",
+  "side": "demo-arif-puchu/rig-ma/side/ma-side-rig.toon.json"
  },
  "karim": {
   "rig": "demo-arif-puchu/rig-karim/karim-rig.toon.json",
   "height": 300,
   "rigHeight": 742,
   "rigWidth": 371,
-  "kind": "human"
+  "kind": "human",
+  "side": "demo-arif-puchu/rig-karim/side/karim-side-rig.toon.json"
  },
  "arif": {
   "rig": "demo-arif-puchu/rig-arif/arif-rig.toon.json",
   "height": 215,
   "rigHeight": 694,
   "rigWidth": 286,
-  "kind": "human"
+  "kind": "human",
+  "side": "demo-arif-puchu/rig-arif/side/arif-side-rig.toon.json"
  },
  "puchu": {
   "rig": "demo-arif-puchu/rig-puchu/puchu-rig.toon.json",
   "height": 110,
   "rigHeight": 590,
   "rigWidth": 355,
-  "kind": "quad"
+  "kind": "quad",
+  "side": "demo-arif-puchu/rig-puchu/side/puchu-side-rig.toon.json"
  },
  "bhulu": {
   "rig": "demo-arif-puchu/rig-bhulu/bhulu-rig.toon.json",
   "height": 135,
   "rigHeight": 596,
   "rigWidth": 407,
-  "kind": "quad"
+  "kind": "quad",
+  "side": "demo-arif-puchu/rig-bhulu/side/bhulu-side-rig.toon.json"
  },
  "mini": {
   "rig": "demo-arif-puchu/rig-mini/mini-rig.toon.json",
   "height": 95,
   "rigHeight": 658,
   "rigWidth": 373,
-  "kind": "quad"
+  "kind": "quad",
+  "side": "demo-arif-puchu/rig-mini/side/mini-side-rig.toon.json"
  },
  "mitu": {
   "rig": "demo-arif-puchu/rig-mitu/mitu-rig.toon.json",
   "height": 195,
   "rigHeight": 702,
   "rigWidth": 318,
-  "kind": "human"
+  "kind": "human",
+  "side": "demo-arif-puchu/rig-mitu/side/mitu-side-rig.toon.json"
  },
  "rasel": {
   "rig": "demo-arif-puchu/rig-rasel/rasel-rig.toon.json",
   "height": 215,
   "rigHeight": 682,
   "rigWidth": 296,
-  "kind": "human"
+  "kind": "human",
+  "side": "demo-arif-puchu/rig-rasel/side/rasel-side-rig.toon.json"
  }
 }

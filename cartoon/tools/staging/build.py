@@ -13,8 +13,14 @@ staging = {
   "lines": [{"actor": "arif", "at": 1.0, "duration": 1.5, "to": "puchu"}]   # for "auto" and the checks
   "see": ["haystack"],                   # 3D para auto camera: marks the beats point or look at, kept in view
 }
+
+An episode's walks (`walks` to build()): [{"who", "at", "to": mark | cast id | [x, y], "clip": "walk" | "run"}].
+Each is resolved here (where it goes, how long it takes at the side rig's stride) into info["moves"], the
+walker's side rig joins the scene hidden, and the camera frames the walk whole (camera.plan's `moves`).
 """
+import json as _json
 import json
+import math
 import os
 from pathlib import Path
 
@@ -65,13 +71,117 @@ def place(stage_set, cast, members):
     return placed
 
 
-def build(staging, out_path, duration=None, lines=None, strict=True, reach=()):
+SWAP = 0.09            # s: the hand-over between the front and the side drawing (a squash, then the other)
+_SIDE = {}
+
+
+def side_info(cast_entry):
+    """The side rig of a cast member: its height (rig px, to its top anchor) and its clips' (duration, stride)."""
+    path = CARTOON / cast_entry["side"]
+    if path not in _SIDE:
+        d = _json.loads(path.read_text(encoding="utf-8"))
+        h = -d["anchors"]["top"]["at"][1]
+        xs = [b[k][0] for b in d["skeleton"] for k in ("from", "to") if k in b] + \
+             [a["at"][0] for a in d["anchors"].values()]
+        _SIDE[path] = {"height": h, "front": max(xs) + 0.12 * h,   # how far it reaches ahead of its origin (rig px)
+                       "clips": {k: (c["duration"], c.get("stride", 0)) for k, c in d.get("clips", {}).items()}}
+    return _SIDE[path]
+
+
+def figure_at(stage_set, cast_entry, x, y, like):
+    """A placed figure (as place() gives) moved to (x, y): its size from the set's depth there."""
+    h = stage_set.figure_height(cast_entry, y)
+    sc = h / cast_entry["rigHeight"]
+    return dict(like, x=round(x, 2), y=round(y, 2), height=h, width=cast_entry["rigWidth"] * sc, scale=round(sc, 4))
+
+
+LONG = 3.4             # s: a walk longer than this is cut short, the way TV does: it sets off, a cut, it arrives
+LEG = 1.5              # s: each end of a cut-short walk (the walk at speed at the cut)
+
+
+def resolve_moves(stage_set, cast, placed, walks, z_range, fps=24):
+    """walks -> moves (legs), in time: each from where the walker is then to its place, timed by its side rig.
+    A leg: {who, walk (its walk's number), clip, t0, w0 (the walk starts), w1 (it arrives), t1, from, to
+    (placed figures), side0, side1 (the side rig's scale at each end), dur, ease, first, last}. A walk is one
+    leg (t0: the hand-over starts, t1: the front drawing is back), or, when longer than LONG, two legs with
+    a cut between (the camera cuts at the second leg's t0, which jumps it to the last LEG of the way)."""
+    now = {n: dict(p) for n, p in placed.items()}
+    busy = {}
+    out = []
+    lo, hi = z_range
+    zf = lambda y: round(8 + (0 if hi == lo else 0.9 * (min(max(y, lo), hi) - lo) / (hi - lo)), 3)
+    for k, w in enumerate(sorted(walks, key=lambda w: w["at"])):
+        n = w["who"]
+        if n not in placed:
+            raise ValueError(f"walk at {w['at']}: {n} is not in the cast")
+        c = cast[n]
+        if not c.get("side"):
+            raise ValueError(f"walk: {n} has no side rig in cast.json")
+        if w["at"] < busy.get(n, -1):
+            raise ValueError(f"walk at {w['at']}: {n} is still walking (until {busy[n]:.2f} s)")
+        si = side_info(c)
+        clip = w.get("clip", "walk")
+        if clip not in si["clips"]:
+            raise ValueError(f"walk: {n}'s side rig has no {clip!r} clip")
+        a = now[n]
+        to = w["to"]
+        if isinstance(to, (list, tuple)):
+            x1, y1 = to
+        elif to in placed:                       # up to someone: beside them, on the side it comes from
+            b = now[to]
+            # its nose (side drawing, facing them) or its front drawing's half, whichever reaches further
+            reach = max(0.5 * a["width"], si["front"] * a["height"] / si["height"])
+            gap = 0.5 * b["width"] + reach + 0.06 * b["height"]
+            x1, y1 = b["x"] + (gap if a["x"] > b["x"] else -gap), b["y"] + 2
+        else:
+            x1, y1, _ = stage_set.mark(to)
+        b = figure_at(stage_set, c, x1, y1, a)
+        b["z"] = zf(y1)
+        T, stride = si["clips"][clip]
+        sc = lambda fig: round(fig["height"] / si["height"], 4)
+        speed = stride * 0.5 * (sc(a) + sc(b)) / T     # world px/s: the feet keep to the ground
+        dist = math.hypot(x1 - a["x"], y1 - a["y"])
+        if dist < 1:
+            raise ValueError(f"walk at {w['at']}: {n} is already at {to!r}")
+        ramp = min(0.3, dist / speed / 3)
+        dur = round(dist / speed + ramp, 3)
+        t0 = round(w["at"], 4)
+        w0 = round(t0 + SWAP + 0.03, 4)
+        base = {"who": n, "walk": k, "clip": clip}
+        if dur <= LONG:
+            w1 = round(w0 + dur, 4)
+            t1 = round(w1 + 0.05 + SWAP, 4)
+            out.append(dict(base, t0=t0, w0=w0, w1=w1, t1=t1, **{"from": dict(a)}, to=b, side0=sc(a), side1=sc(b),
+                            dur=dur, ease=None, first=True, last=True))
+        else:                                    # sets off, a cut, the last of the way (each a walkTo: the feet keep to it)
+            ux, uy = (x1 - a["x"]) / dist, (y1 - a["y"]) / dist
+            d_leg = speed * (LEG - 0.3)          # LEG s at the walk's speed, its 0.3 s ramp at one end
+            tc = round(math.ceil((w0 + LEG) * fps) / fps, 4)       # the cut on a frame
+            lega = figure_at(stage_set, c, a["x"] + ux * d_leg, a["y"] + uy * d_leg, a)
+            legb = figure_at(stage_set, c, x1 - ux * d_leg, y1 - uy * d_leg, a)
+            lega["z"], legb["z"] = zf(lega["y"]), zf(legb["y"])
+            w1 = round(tc + LEG, 4)
+            t1 = round(w1 + 0.05 + SWAP, 4)
+            out.append(dict(base, t0=t0, w0=w0, w1=tc, t1=tc, **{"from": dict(a)}, to=lega, side0=sc(a), side1=sc(lega),
+                            dur=round(tc - w0, 4), ease=None, first=True, last=False))
+            out.append(dict(base, t0=tc, w0=tc, w1=w1, t1=t1, **{"from": legb}, to=b, side0=sc(legb), side1=sc(b),
+                            dur=LEG, ease=None, first=False, last=True))
+        now[n] = b
+        busy[n] = out[-1]["t1"]
+    return out
+
+
+def build(staging, out_path, duration=None, lines=None, strict=True, reach=(), walks=(), sides=(), falls=()):
     """Returns (scene, info). `out_path` is where the scene will be written (character paths are made
-    relative to it). `duration` / `lines` override the staging's (an episode's voices decide them)."""
+    relative to it). `duration` / `lines` override the staging's (an episode's voices decide them).
+    walks: see above; sides: cast members whose side rig the scene needs besides the walkers; falls:
+    [(who, t0, t1)], each held in one full shot."""
     extra = set(staging) - STAGING_KEYS
     if extra:
         raise ValueError(f"staging: unknown field(s) {sorted(extra)} (allowed: {sorted(STAGING_KEYS)})")
     need = [m["mark"] if isinstance(m["mark"], str) else m["mark"]["mark"] for m in staging["cast"]]
+    ids = {m["id"] for m in staging["cast"]}
+    need += [w["to"] for w in walks if isinstance(w["to"], str) and w["to"] not in ids and w["to"] not in need]
     cw, ch = _canvas(staging.get("canvas", "16:9"))
     span = 1350 if cw >= ch else int(1080 * cw / ch * 0.6)    # a vertical frame holds a tighter group
     spec = staging["set"]
@@ -84,6 +194,8 @@ def build(staging, out_path, duration=None, lines=None, strict=True, reach=()):
     dur = duration if duration is not None else staging["duration"]
     lines = lines if lines is not None else staging.get("lines", [])
     placed = place(st, cast, staging["cast"])
+    ys = [p["y"] for p in placed.values()]
+    moves = resolve_moves(st, cast, placed, walks, (min(ys), max(ys)), fps=staging.get("fps", 24)) if walks else []
 
     layers = st.layers(embed=False)
     for n, p in placed.items():
@@ -94,13 +206,14 @@ def build(staging, out_path, duration=None, lines=None, strict=True, reach=()):
 
     shots = staging.get("shots", "auto")
     plan = lambda sh, strict_: camera.plan(sh, placed, (cw, ch), st.bounds, dur, strict=strict_, marks=st.marks,
-                                           fps=fps, reach=reach)
+                                           fps=fps, reach=reach, moves=moves)
     snap = lambda sh: [dict(x, at=round(round(x["at"] * fps) / fps, 4)) for x in sh]   # cuts on frames
     if isinstance(shots, list):
         shots = snap(shots)
     if shots == "auto":
-        shots = snap(camera.auto_shots(lines, placed, dur))
+        shots = snap(camera.auto_shots(lines, placed, dur, moves=moves, holds=falls))
         # someone the framing cannot leave out (standing behind, half in the frame) joins the shot instead
+        tried = {}
         for _ in range(8):
             planned, _, warns = plan(shots, False)
             fix = False
@@ -117,7 +230,13 @@ def build(staging, out_path, duration=None, lines=None, strict=True, reach=()):
                     t = float(w.split("cut at ", 1)[1].split(":", 1)[0])
                     k = min(range(len(shots)), key=lambda k: abs(shots[k]["at"] - t))
                     sp = shots[k].get("speaker")
-                    if sp and shots[k]["type"] != "close" and [sp] != shots[k - 1]["on"]:
+                    tried[t] = tried.get(t, 0) + 1
+                    if shots[k].get("walk"):     # a walk's cut stays (it hides the jump): the shot before changes
+                        shots[k - 1].update(type="medium" if shots[k - 1]["type"] != "medium" else "wide",
+                                            move=dict(camera.DEFAULT_MOVE["medium"]))
+                    elif tried[t] > 2:           # going round in circles (two people side by side): no cut
+                        del shots[k]
+                    elif sp and shots[k]["type"] != "close" and [sp] != shots[k - 1]["on"]:
                         # a close-up of the one who speaks tells the cut apart
                         shots[k].update(type="close", on=[sp], move=dict(camera.DEFAULT_MOVE["close"]))
                     elif set(shots[k]["on"]) == set(shots[k - 1]["on"]):
@@ -130,7 +249,7 @@ def build(staging, out_path, duration=None, lines=None, strict=True, reach=()):
             if not fix:
                 break
     planned, cam_tracks, warns = plan(shots, strict)
-    warns += speaker_checks(lines, planned, placed, (cw, ch))
+    warns += speaker_checks(lines, planned, placed, (cw, ch), moves)
 
     out_dir = Path(out_path).resolve().parent
     characters = {n: _rel(CARTOON / cast[n]["rig"], out_dir) for n in placed}
@@ -144,6 +263,15 @@ def build(staging, out_path, duration=None, lines=None, strict=True, reach=()):
              "actors": [{"id": n, "character": n, "x": p["x"], "y": p["y"], "scale": p["scale"], "z": p["z"],
                          "seed": p["seed"]} for n, p in placed.items()],
              "props": [], "tracks": dict(cam_tracks), "script": []}
+    # the side rigs that walk (or fall): hidden until their hand-over, where the walk starts
+    for n in sorted({m["who"] for m in moves} | set(sides)):
+        sid = f"{n}_side"
+        scene["characters"][sid] = _rel(CARTOON / cast[n]["side"], out_dir)
+        first = next((m for m in moves if m["who"] == n), None)
+        p = first["from"] if first else placed[n]
+        sc = first["side0"] if first else round(p["height"] / side_info(cast[n])["height"], 4)
+        scene["actors"].append({"id": sid, "character": sid, "x": p["x"], "y": p["y"], "scale": sc, "z": p["z"],
+                                "seed": p["seed"] + 1, "opacity": 0})
     sky = Sky(st, staging.get("mood"), staging.get("weather"))
     light, light_tracks = sky.lighting(dur)
     for sec in ("grade", "ambient", "vignette"):      # a section never seen costs a pass on every frame: left out
@@ -170,7 +298,7 @@ def build(staging, out_path, duration=None, lines=None, strict=True, reach=()):
     kept = {l["id"] for l in scene["layers"]}
     scene["tracks"] = {k: v for k, v in scene["tracks"].items()   # and their tracks (a drift on an unseen sky)
                        if not k.startswith("layers.") or k.split(".")[1] in kept}
-    info = {"set": st, "placed": placed, "shots": planned, "warnings": warns, "ambience": sky.sounds(dur)}
+    info = {"set": st, "placed": placed, "shots": planned, "warnings": warns, "ambience": sky.sounds(dur), "moves": moves}
     return scene, info
 
 
@@ -183,7 +311,7 @@ def _rel(path, start):
         return Path(path).resolve().as_posix()
 
 
-def speaker_checks(lines, planned, placed, canvas):
+def speaker_checks(lines, planned, placed, canvas, moves=()):
     """Every line is spoken in a shot that shows its speaker's face (a voice from off the frame is a choice
     a staging must say, with "offscreen": true on the line)."""
     cam = camera.Camera(canvas, None)
@@ -193,7 +321,9 @@ def speaker_checks(lines, planned, placed, canvas):
             continue
         mid = ln["at"] + ln.get("duration", 0) / 2
         shot = next((s for s in planned if s["at"] <= mid < s["to"]), planned[-1])
-        p = placed.get(ln["actor"])
+        if any(m["who"] == ln["actor"] and m["t0"] <= mid <= m["t1"] for m in moves):
+            continue                             # said walking: the walk's shot holds the whole walk
+        p = camera.placed_at(placed, moves, mid).get(ln["actor"])
         if p is None:
             out.append(f"line at {ln['at']}: {ln['actor']} is not in the cast")
             continue

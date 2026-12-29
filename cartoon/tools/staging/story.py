@@ -24,6 +24,8 @@ A line is `actor[>listener]: text [beat] [beat]...`. The line's length comes fro
 (voice-timeline.json next to the story), else from the text. A beat is `[do args... key=value @when]`:
   tap · shock · smile happy surprised angry sad (a face) · emote <face> · point <place> · look <place>
   fly <prop> <to> [over=<place>] · catch <prop> [tug=<place>] · wait <s> (a pause before this line)
+  walk <place> · run <place> (to a mark, or up to someone) · fall [side=back|front] [from=<id>] [hold=<s>]
+  sit [<place to face>] · stand
 The doer is the speaker unless `who=<id>`. `@0.5` is 0.5 s into the line, `@end`, `@end+0.3`, `@-0.4`.
 A place is a cast id, a prop id or a mark of the place.
 """
@@ -128,8 +130,23 @@ def parse_line(i, s, cast):
             if not pos:
                 raise ValueError(f"line {i + 1}: [catch <prop>]")
             b["prop"] = pos[0]
-        elif do not in ("tap", "shock"):
-            raise ValueError(f"line {i + 1}: unknown beat [{do}]: tap shock point look fly catch emote wait "
+        elif do in ("walk", "run"):
+            to = kw.pop("to", pos[0] if pos else None)
+            if not to:
+                raise ValueError(f"line {i + 1}: [{do} <place>] needs a place (a mark or a cast id)")
+            if to == who and "who" not in kw:
+                raise ValueError(f"line {i + 1}: {who} cannot {do} up to itself: [{do} {to} who=<id>]")
+            b["to"] = to
+        elif do == "sit":
+            if pos:
+                b["to"] = pos[0]
+        elif do == "fall":
+            if kw.get("side", "back") not in ("back", "front"):
+                raise ValueError(f"line {i + 1}: [fall side=back|front]")
+            if kw.get("from") and kw["from"] not in cast:
+                raise ValueError(f"line {i + 1}: [fall from={kw['from']}]: not in the cast")
+        elif do not in ("tap", "shock", "stand"):
+            raise ValueError(f"line {i + 1}: unknown beat [{do}]: tap shock point look fly catch emote walk run fall sit stand wait "
                              f"or a face ({', '.join(sorted(FACES))})")
         if do != "fly":
             b["who"] = kw.pop("who", who)

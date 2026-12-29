@@ -132,7 +132,10 @@ QA, a muted video and video QA. It stops at the first failure. A new id means ne
     missing from Gemini).
   - The cloth (frock, lungi, saree, pallu, gamchha) doesn't swing yet; Gemini's walking-cloth
     poses are in the candidates, unused.
-  - Not yet: `[walk to=...]` in stories, with a path on the para map.
+  - In stories since 2026-12-29: `[walk X]` `[run X]` `[fall]` `[sit]` `[stand]` (tools/staging
+    build.py `resolve_moves`, episode.py; run clips in `side_walk.py`). A walk over 3.4 s is cut
+    short by a camera cut; a walk to someone stops by the side drawing's reach. Cloth rigs can't sit.
+    Walks go straight from mark to mark (no path round houses on the para map yet).
 - Panoramas for the sets (`assets-library/sets/GEMINI-PANORAMA-REQUEST.md`).
 - Wrist step, Ma's pallu and the lungi as moving pieces (pilot README, steps 4–5).
 
