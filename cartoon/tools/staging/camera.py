@@ -26,7 +26,10 @@ import math
 E = "sineInOut"
 TYPES = ("establish", "wide", "full", "two", "group", "medium", "close")
 MOVE_KEYS = {"push", "pull", "truck"}
-SHOT_KEYS = {"at", "type", "on", "move", "blur", "place", "panTo", "about", "speaker", "walk"}
+SHOT_KEYS = {"at", "type", "on", "move", "blur", "place", "panTo", "about", "speaker", "walk", "cut", "walker", "fall"}
+# two people further apart than this (in heights) get a close-up each, not a two-shot: a TV two-shot
+# keeps its pair near enough that the frame stays on their faces (wider, both come out small)
+FAR_TWO = 2.2
 DEFAULT_MOVE = {"establish": {"push": 0.03}, "wide": {"truck": 0.035, "push": 0.05}, "full": {"push": 0.04},
                 "two": {"truck": -0.018, "push": 0.045}, "group": {"truck": 0.02, "push": 0.04},
                 "medium": {"push": 0.05}, "close": {"push": 0.06}}
@@ -290,26 +293,103 @@ def tracks(planned, duration):
     return tr
 
 
-def auto_shots(lines, placed, duration, opening=2.5, min_len=1.6, hold=4.5, moves=(), holds=()):
+def cutaways(shots, lines, duration, min_len=1.6):
+    """A line spoken off a walk's shot (the speaker far from the walker): a cutaway to the speaker,
+    then back to the walk, as TV does it, not a frame so wide that everyone is a speck."""
+    for ln in sorted(lines, key=lambda l: l["at"]):
+        mid = ln["at"] + ln["duration"] / 2
+        k = max((i for i, x in enumerate(shots) if x["at"] <= mid), default=None)
+        if k is None or not (shots[k].get("walk") or shots[k].get("walker")) or ln["actor"] in shots[k]["on"] or shots[k]["type"] == "close":
+            continue
+        start = max(round(ln["at"] - 0.15, 3), shots[k]["at"])
+        if start - shots[k]["at"] < min_len:
+            if shots[k].get("fall"):         # a fall is the gag: seen first, the cutaway after
+                start = round(shots[k]["at"] + min_len, 3)
+                if start > ln["at"] + ln["duration"] - 0.6:
+                    continue
+            else:
+                start = shots[k]["at"]       # the cutaway takes the walk shot's cut (and hides the walker's jump)
+        end = round(max(ln["at"] + ln["duration"] + 0.1, start + min_len), 3)
+        nxt = shots[k + 1]["at"] if k + 1 < len(shots) else duration
+        if nxt - start < min_len:
+            if start == shots[k]["at"] and k + 1 < len(shots) and shots[k + 1]["on"] == [ln["actor"]]:
+                shots[k + 1]["at"] = start   # the speaker's own shot comes next: it starts at this cut
+                if shots[k].get("cut"):
+                    shots[k + 1]["cut"] = True
+                del shots[k]
+            continue
+        cut = {"at": start, "type": "close", "on": [ln["actor"]], "speaker": ln["actor"], "walk": True,
+               "move": dict(DEFAULT_MOVE["close"])}
+        if start == shots[k]["at"] and shots[k].get("cut"):
+            cut["cut"] = True
+        back = dict(shots[k], at=end) if nxt - end >= min_len else None
+        if back:
+            back.pop("cut", None)
+        if start == shots[k]["at"]:
+            shots[k:k + 1] = [cut] + ([back] if back else [])
+        else:
+            shots[k + 1:k + 1] = [cut] + ([back] if back else [])
+    return shots
+
+
+def auto_shots(lines, placed, duration, opening=2.5, min_len=1.6, hold=4.5, moves=(), holds=(), aspect=16 / 9):
     """A shot list from the lines, the way a sitcom covers a scene: a wide on everyone first; then a cut
     just before a line when its speaker is not the shot's subject (a close-up on a lone speaker, a two-shot
     of the speaker and the one spoken to); never a shot shorter than `min_len`; back to the wide when a
     line is spoken to everyone; a wide or group shot is held at most `hold` s once a line wants a closer
     shot. lines: [{actor, at, duration, to?}] in time. moves: the walks; a wide holds each walk whole, from
     just before the hand-over to just after the walker is back in front. holds: [(who, t0, t1)]: a fall, held
-    in one wide shot on the one who falls and whoever stands by (lying, the body is on the floor line)."""
+    in one wide shot on the one who falls and whoever stands by (lying, the body is on the floor line).
+    aspect: the frame's width / height. A tall frame holds fewer people side by side: those far apart get
+    a close-up each instead of a two-shot, and a wide keeps to the ones near the speaker."""
     everyone = list(placed)
     placed_all = placed
+    tall = aspect < 1
+    near_k = 0.55 if tall else 1.0              # how far apart (in heights) a frame still holds people well
+    hmax = max(p["height"] for p in placed.values())
+
+    def gathered(pl, who=None):
+        """Everyone, or (when they have spread wider than the frame holds well) the speaker and those near."""
+        xs = [q["x"] for q in pl.values()]
+        if max(xs) - min(xs) <= (5.0 * near_k) * hmax or who not in pl:
+            return list(pl)
+        return sorted([n for n, q in pl.items() if abs(q["x"] - pl[who]["x"]) <= 2.2 * near_k * hmax], key=lambda n: pl[n]["x"])
     walks = {}
     for m in sorted(moves, key=lambda m: m["t0"]):
         walks.setdefault((m["who"], m["walk"]), []).append(m)
     windows = []                             # (start, end, [cut times], walker)
+    leg_at = {}                              # (walker, a leg's start) -> the leg
     for (who_, _), legs in sorted(walks.items(), key=lambda kv: kv[1][0]["t0"]):
         windows.append((round(max(legs[0]["t0"] - 0.15, 0.0), 3), legs[-1]["t1"] + 0.25, [l["t0"] for l in legs[1:]], who_))
+        for l in legs:
+            leg_at[(who_, l["t0"])] = l
+        leg_at[(who_, None)] = {"t0": legs[0]["t0"], "t1": legs[-1]["t1"], "from": legs[0]["from"], "to": legs[-1]["to"]}
+
+    def by_path(who_, leg):
+        """The walker(s) and whoever stands by the path (the shot that follows it): not everyone, or a far
+        neighbour makes the frame so wide the walker is a speck. who_: one walker, or a tuple of walkers
+        whose walks overlap (leg: None, their legs then)."""
+        if isinstance(who_, tuple):
+            out = set()
+            for w_ in who_:
+                out |= set(by_path(w_, leg_at[(w_, None)]))
+            pa = placed_at(placed_all, moves, min(leg_at[(w_, None)]["t0"] for w_ in who_))
+            return sorted(out, key=lambda n: pa[n]["x"])
+        pa = placed_at(placed_all, moves, leg["t0"], leg["t1"])
+        h = placed_all[who_]["height"]
+        x0 = min(leg["from"]["x"], leg["to"]["x"]) - 1.2 * near_k * h
+        x1 = max(leg["from"]["x"], leg["to"]["x"]) + 1.2 * near_k * h
+        talk = {ln["actor"] for ln in lines if ln["at"] < leg["t1"] + 0.25 and ln["at"] + ln["duration"] > leg["t0"] - 0.15}
+        # one who speaks meanwhile joins if near enough; a far one gets a cutaway instead (below)
+        near = lambda q, k: x0 - k * near_k * h <= q["x"] <= x1 + k * near_k * h
+        return sorted([n for n, q in pa.items() if n == who_ or near(q, 0) or (n in talk and near(q, 1.3))],
+                      key=lambda n: pa[n]["x"])
     merged = []
     for w in windows:
-        if merged and w[0] <= merged[-1][1] + min_len and not w[2] and not merged[-1][2]:
-            merged[-1] = (merged[-1][0], max(merged[-1][1], w[1]), [], None)
+        # (two walks close together share one wide; not in a tall frame, which cannot hold both well)
+        if not tall and merged and w[0] <= merged[-1][1] + min_len and not w[2] and not merged[-1][2]:
+            prev = merged[-1][3] if isinstance(merged[-1][3], tuple) else (merged[-1][3],)
+            merged[-1] = (merged[-1][0], max(merged[-1][1], w[1]), [], tuple(dict.fromkeys(prev + (w[3],))))
         else:
             merged.append(w)
     for who_, h0, h1 in sorted(holds, key=lambda h: h[1]):
@@ -325,15 +405,16 @@ def auto_shots(lines, placed, duration, opening=2.5, min_len=1.6, hold=4.5, move
             continue
         done = [a for a, b, _, _ in merged if cur["at"] < a and b <= ln["at"]]
         if done:                             # a walk's wide came in since: the line cuts from that
-            cur = {"at": done[-1], "type": "wide", "on": everyone}
+            cur = {"at": done[-1], "type": "wide", "on": gathered(placed, who)}
         broad = cur["type"] in ("wide", "group", "establish", "full")
         if who in cur["on"] and (cur["type"] in ("close", "medium") or (to and to in cur["on"])):
             if not broad or ln["at"] - cur["at"] < hold or to == "all" or ln["duration"] < min_len:
                 continue
+        far = to and to in placed and abs(placed[who]["x"] - placed[to]["x"]) > (FAR_TWO * near_k) * max(placed[who]["height"], placed[to]["height"])
         if to == "all":
-            want = {"type": "wide", "on": everyone}
-        elif to and to in placed and not any(min(placed[who]["x"], placed[to]["x"]) < p["x"] < max(placed[who]["x"], placed[to]["x"])
-                                             for n, p in placed.items() if n not in (who, to)):
+            want = {"type": "wide", "on": gathered(placed, who)}
+        elif to and to in placed and not far and not any(min(placed[who]["x"], placed[to]["x"]) < p["x"] < max(placed[who]["x"], placed[to]["x"])
+                                                         for n, p in placed.items() if n not in (who, to)):
             want = {"type": "two", "on": sorted({who, to}, key=lambda n: placed[n]["x"])}
         elif to and to in placed:              # someone stands between them: shot / reverse shot, one face each
             want = {"type": "close", "on": [who]}
@@ -348,21 +429,23 @@ def auto_shots(lines, placed, duration, opening=2.5, min_len=1.6, hold=4.5, move
     for a, b, cuts, who_ in merged:          # the walks' wides, the line shots inside them out
         shots = [s for s in shots if not (a - min_len < s["at"] < b) or s["at"] == 0.0 or s.get("walk")]
         if cuts is None:                     # a fall: the one who falls, full figure, with whoever is beside
-            pa = placed_at(placed_all, moves, a)
+            pa = placed_at(placed_all, moves, b)     # where they are by then (a walk that ends in it, arrived)
             me = pa[who_]
-            by = sorted([n for n, q in pa.items() if abs(q["x"] - me["x"]) < 1.6 * me["height"]], key=lambda n: pa[n]["x"])
-            shots.append({"at": a if a >= min_len else 0.0, "type": "wide", "on": by, "walk": True})
+            by = sorted([n for n, q in pa.items() if abs(q["x"] - me["x"]) < 1.6 * near_k * me["height"]], key=lambda n: pa[n]["x"])
+            shots.append({"at": a if a >= min_len else 0.0, "type": "wide", "on": by, "walk": True, "walker": who_, "fall": True})
             if a < min_len:
                 shots = [x for x in shots if not (x["at"] == 0.0 and not x.get("walk"))]
         elif cuts:                           # cut short: it sets off (on it alone), the cut, it arrives among the rest
             if a >= min_len:
-                shots.append({"at": a, "type": "full", "on": [who_], "walk": True})
+                shots.append({"at": a, "type": "full", "on": [who_], "walk": True, "walker": who_})
             else:
-                shots = [s for s in shots if s["at"] != 0.0] + [{"at": 0.0, "type": "full", "on": [who_], "walk": True}]
-            shots += [{"at": c, "type": "wide", "on": everyone, "walk": True} for c in cuts]
+                shots = [s for s in shots if s["at"] != 0.0] + [{"at": 0.0, "type": "full", "on": [who_], "walk": True, "walker": who_}]
+            shots += [{"at": c, "type": "wide", "on": by_path(who_, leg_at[(who_, c)]), "walk": True, "cut": True, "walker": who_}
+                      for c in cuts]
         elif a >= min_len:                    # (sooner, the opening wide holds it)
-            shots.append({"at": a, "type": "wide", "on": everyone})
+            shots.append({"at": a, "type": "wide", "on": by_path(who_, leg_at.get((who_, None))), "walker": who_})
         shots.sort(key=lambda s: s["at"])
+    shots = cutaways(shots, lines, duration, min_len)
     # alternate the moves' sides so consecutive slides do not all go one way
     side = 1
     for s in shots:

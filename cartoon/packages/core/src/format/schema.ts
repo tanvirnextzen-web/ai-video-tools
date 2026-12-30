@@ -804,6 +804,16 @@ export const ActionSchema = z.discriminatedUnion("action", [
     speed: z.number().positive().optional(),
     clip: z.string().optional(),
     ease: EaseSchema.optional(),
+    rampIn: z
+      .number()
+      .min(0)
+      .optional()
+      .describe("Seconds the walk takes to come up to speed (default min(0.3, duration / 3)); 0: it is already moving (a walk picked up after a cut)"),
+    rampOut: z
+      .number()
+      .min(0)
+      .optional()
+      .describe("Seconds the walk takes to stop (default min(0.3, duration / 3)); 0: it is still moving at the end (a walk cut away from)"),
   }),
   z.strictObject({ ...At, ...ActorRef, action: z.literal("face"), direction: z.enum(["left", "right"]) }),
   z.strictObject({

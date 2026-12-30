@@ -272,10 +272,11 @@ class Episode:
         return round(ln["at"] + (ln["duration"] if spec.get("end") else 0) + spec.get("offset", 0), 4)
 
     def beat_time(self, b):
+        late = b.get("_late", 0.0)              # (a fall put off until its walker has arrived)
         if "at" in b and not isinstance(b["at"], (str, list)):
-            return self.t(b["at"])
+            return self.t(b["at"]) + late
         if "line" in b:
-            return self.t({"line": b["line"], "end": b.get("end", False), "offset": b.get("offset", 0)})
+            return self.t({"line": b["line"], "end": b.get("end", False), "offset": b.get("offset", 0)}) + late
         raise ValueError(f"beat {b}: give it a time (at: s) or a line")
 
     def place(self, spec, t=0.0):
@@ -320,6 +321,25 @@ class Episode:
                 self.staging[k] = [dict(c, at=self.t(c.get("at", 0))) for c in self.staging[k]]
         slots = [{"actor": l["actor"], "at": l["at"], "duration": l["duration"], "to": l.get("to"),
                   "offscreen": l.get("offscreen", False)} for l in lines]
+        for _ in range(3):                       # a fall while its walker is still on the way waits for it
+            base, info, walks = self._staged(dur, slots)
+            late = False
+            for b in self.ep.get("beats", []):
+                if b.get("do") != "fall":
+                    continue
+                t = self.beat_time(b)
+                starts = {m["walk"]: m["t0"] for m in info["moves"] if m["who"] == b["who"] and m["first"]}
+                ends = [m["t1"] for m in info["moves"] if m["who"] == b["who"] and m["last"] and starts.get(m["walk"], 1e9) < t + 1e-6]
+                if ends and max(ends) + 0.1 > t:
+                    b["_late"] = round(b.get("_late", 0.0) + max(ends) + 0.1 - t, 4)
+                    late = True
+            if not late:
+                break
+        self.base, self.info, self.set = base, info, info["set"]
+        return self._rest_of_build(base, info, lines, dur)
+
+    def _staged(self, dur, slots):
+        """The staging built for the beats as they are timed now: (scene base, info, walks)."""
         reach = []                               # arms out: the shots over it frame the gesture whole
         walks, falls, fall_spans = [], set(), []
         for b in self.ep.get("beats", []):
@@ -338,7 +358,10 @@ class Episode:
                 fall_spans.append((b["who"], t0, t0 + self.fall_length(b)))
                 reach.append((b["who"], t0, t0 + FALL["hit"] + b.get("hold", FALL["down"]) + FALL["up"] + 0.4, 2.6))
         base, info = _build(self.staging, self.out, duration=dur, lines=slots, reach=reach, walks=walks, sides=falls, falls=fall_spans)
-        self.base, self.info, self.set = base, info, info["set"]
+        return base, info, walks
+
+    def _rest_of_build(self, base, info, lines, dur):
+        """The beats, lines and life on the staged scene; writes it. Returns (scene, info)."""
         cast = {a["id"]: a for a in base["actors"] if a["id"] in info["placed"]}
         self.actors = {n: Actor(n, Rig((self.out.resolve().parent / base["characters"][n])), info["placed"][n])
                        for n in cast}
@@ -370,7 +393,7 @@ class Episode:
             for _, t, up in sits:
                 self.actors[n].away.append((t + SWAP, (up + SIT + 0.05 + SWAP) if up is not None else self.duration + 1))
         for b in beats:
-            extra = set(b) - BEAT_KEYS
+            extra = {k for k in set(b) - BEAT_KEYS if not k.startswith("_")}
             if extra:
                 raise ValueError(f"beat {b.get('do')} at {b.get('at', b.get('line'))}: unknown field(s) {sorted(extra)}")
             fn = getattr(self, "do_" + b["do"], None)
@@ -605,6 +628,10 @@ class Episode:
                     "y": round(to["y"], 2), "clip": m["clip"], "duration": m["dur"]}
             if m["ease"]:
                 walk["ease"] = m["ease"]
+            if not m["first"]:
+                walk["rampIn"] = 0               # picked up after the cut, at speed
+            if not m["last"]:
+                walk["rampOut"] = 0              # cut away from while still going
             self.script.append(walk)
             if m["last"]:
                 # there: the front drawing moves to the new place while hidden, and takes over again
@@ -632,14 +659,20 @@ class Episode:
         dist = math.hypot(to["x"] - fr["x"], to["y"] - fr["y"])
         dur = m["w1"] - m["w0"]
         ramp = min(0.3, dur / 3)
-        v = dist / (dur - ramp)
-        k = v * ramp / 2 / dist
+        r0 = ramp if m["first"] else 0.0         # walkTo's ramps: none at a cut
+        r1 = ramp if m["last"] else 0.0
+        v = dist / (dur - (r0 + r1) / 2)
+        k0, k1 = v * r0 / 2 / dist, v * r1 / 2 / dist
         j = 0.0 if m["first"] else -0.004
         e = 0.0 if m["last"] else -0.005
         for ch, a, b in (("x", fr["x"], to["x"]), ("y", fr["y"] + 1, to["y"] + 1),
                          ("scale", fr["height"] / home["height"], to["height"] / home["height"])):
-            keys = [[m["w0"] + j, round(a, 3)], [m["w0"] + ramp, round(a + k * (b - a), 3), "sineIn"],
-                    [m["w1"] - ramp, round(b - k * (b - a), 3)], [m["w1"] + e, round(b, 3), "sineOut"]]
+            keys = [[m["w0"] + j, round(a, 3)]]
+            if r0:
+                keys.append([m["w0"] + r0, round(a + k0 * (b - a), 3), "sineIn"])
+            if r1:
+                keys.append([m["w1"] - r1, round(b - k1 * (b - a), 3)])
+            keys.append([m["w1"] + e, round(b, 3), "sineOut" if r1 else "linear"])
             rest = {"x": home["x"], "y": home["y"] + 1, "scale": 1.0}[ch]
             self.tr.put(f"{L}.{ch}", keys, rest=round(rest, 3))
 

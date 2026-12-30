@@ -257,7 +257,7 @@ def build(cfg, D):
     rep["body"] = r
 
     # --- head: the sheet's own pixels inside head_cut
-    hm = rk.poly_mask((H, W), cfg["head_cut"])
+    hm = rk.soft_cut((H, W), cfg["head_cut"], cfg.get("cut_grow", 4))
     head_sheet = S.copy()
     head_sheet[..., 3] = (head_sheet[..., 3] * hm).astype(np.uint8)
     head = Piece(_resize(head_sheet, RES), 0, 0)

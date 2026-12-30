@@ -45,6 +45,36 @@ def _sole(a):
     return float(xs[k].mean()), float(ys.max())
 
 
+def _hide_joins(body, uppers, band):
+    """Paint the dark outline pixels in the body's edge band that lie over a leg's top with the colour
+    of the nearest light body pixel. Returns how many pixels were painted."""
+    from scipy import ndimage
+    a = body.a
+    B = a[..., 3] > 128
+    edge = B & ~ndimage.binary_erosion(B, iterations=band * RES)
+    leg = np.zeros(B.shape, bool)
+    for u in uppers:
+        c = rk.paste(B.shape, u.a, int(round(u.x * RES)), int(round(u.y * RES)))[..., 3] > 200
+        leg |= ndimage.binary_erosion(c, iterations=RES)    # well inside the leg, not its own outline
+    lum = a[..., :3].astype(np.float32) @ np.array([0.3, 0.59, 0.11], np.float32)
+    dark = lum < 125
+    near = ndimage.binary_dilation(edge & leg & dark, iterations=2 * RES) & leg
+    fix = near & B
+    fringe = near & ~B          # the outline's soft outer edge, over the leg: dropped
+    if not fix.any():
+        return 0
+    good = B & ~fix & ~ndimage.binary_dilation(dark, iterations=RES)
+    _, (iy, ix) = ndimage.distance_transform_edt(~good, return_indices=True)
+    out = a.copy()
+    src = out[..., :3][iy, ix]
+    soft = ndimage.gaussian_filter(fix.astype(np.float32), RES * 0.7)[..., None]
+    out[..., :3] = (out[..., :3] * (1 - soft) + src * soft).astype(np.uint8)
+    out[..., 3] = np.maximum(out[..., 3], (fix * 255).astype(np.uint8))
+    out[..., 3][fringe] = 0
+    body.a = out
+    return int(fix.sum())
+
+
 def build(cfg, D):
     SL = cfg["slice"]
     if not (SL / "manifest.json").exists():
@@ -70,7 +100,7 @@ def build(cfg, D):
     body.a[..., 3] = (body.a[..., 3] * sil).astype(np.uint8)
 
     def sheet_cut(poly):
-        m = rk.poly_mask((H, W), poly)
+        m = rk.soft_cut((H, W), poly, cfg.get("cut_grow", 4))
         a = S.copy()
         a[..., 3] = (a[..., 3] * m).astype(np.uint8)
         return Piece(_resize(a, RES), 0, 0)
@@ -122,6 +152,12 @@ def build(cfg, D):
                 l[k].y += dy
             l["hip"], l["knee"], l["sole"] = [(p[0], p[1] + dy) for p in (l["hip"], l["knee"], l["sole"])]
     rep["ground"] = ground
+
+    # the body's own outline where a leg hangs from it (Gemini drew the body alone, so it closes its
+    # haunch and shoulder with a dark line): painted over with the fur next to it, not cut away, so a
+    # swinging leg opens no notch in the body
+    if lg.get("hide_joins", True):
+        rep["joins_hidden_px"] = _hide_joins(body, [l[k] for l in legs.values() for k in ("U", "L")], lg.get("join_band", 9))
 
     # face switches
     face = {"eyes": {}, "mouths": {}}

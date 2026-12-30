@@ -129,8 +129,10 @@ def resolve_moves(stage_set, cast, placed, walks, z_range, fps=24):
             x1, y1 = to
         elif to in placed:                       # up to someone: beside them, on the side it comes from
             b = now[to]
-            # its nose (side drawing, facing them) or its front drawing's half, whichever reaches further
-            reach = max(0.5 * a["width"], si["front"] * a["height"] / si["height"])
+            # its nose (side drawing, facing them) or its front drawing's half, whichever reaches further;
+            # at its size there (beside them, at their depth), not where it sets off
+            there = figure_at(stage_set, c, b["x"], b["y"] + 2, a)
+            reach = max(0.5 * there["width"], si["front"] * there["height"] / si["height"])
             gap = 0.5 * b["width"] + reach + 0.06 * b["height"]
             x1, y1 = b["x"] + (gap if a["x"] > b["x"] else -gap), b["y"] + 2
         else:
@@ -155,7 +157,7 @@ def resolve_moves(stage_set, cast, placed, walks, z_range, fps=24):
                             dur=dur, ease=None, first=True, last=True))
         else:                                    # sets off, a cut, the last of the way (each a walkTo: the feet keep to it)
             ux, uy = (x1 - a["x"]) / dist, (y1 - a["y"]) / dist
-            d_leg = speed * (LEG - 0.3)          # LEG s at the walk's speed, its 0.3 s ramp at one end
+            d_leg = speed * (LEG - 0.15)         # LEG s at the walk's speed, its 0.3 s ramp at one end (none at the cut)
             tc = round(math.ceil((w0 + LEG) * fps) / fps, 4)       # the cut on a frame
             lega = figure_at(stage_set, c, a["x"] + ux * d_leg, a["y"] + uy * d_leg, a)
             legb = figure_at(stage_set, c, x1 - ux * d_leg, y1 - uy * d_leg, a)
@@ -211,10 +213,10 @@ def build(staging, out_path, duration=None, lines=None, strict=True, reach=(), w
     if isinstance(shots, list):
         shots = snap(shots)
     if shots == "auto":
-        shots = snap(camera.auto_shots(lines, placed, dur, moves=moves, holds=falls))
+        shots = snap(camera.auto_shots(lines, placed, dur, moves=moves, holds=falls, aspect=cw / ch))
         # someone the framing cannot leave out (standing behind, half in the frame) joins the shot instead
         tried = {}
-        for _ in range(8):
+        for _ in range(12):
             planned, _, warns = plan(shots, False)
             fix = False
             for k, sh in enumerate(shots):
@@ -222,7 +224,10 @@ def build(staging, out_path, duration=None, lines=None, strict=True, reach=(), w
                         if w.startswith(f"shot {k} at ") and "is half in the frame" in w]
                 if half:
                     on = sorted(set(sh["on"]) | set(half), key=lambda n: placed[n]["x"])
-                    sh.update(type="two" if len(on) == 2 else "group", on=on, move=dict(camera.DEFAULT_MOVE["two"]))
+                    if sh.get("walker"):         # a walk's shot: a wide on them all, room for the walk
+                        sh.update(type="wide", on=on, move=dict(camera.DEFAULT_MOVE["wide"]))
+                    else:
+                        sh.update(type="two" if len(on) == 2 else "group", on=on, move=dict(camera.DEFAULT_MOVE["two"]))
                     fix = True
             # two shots that came out alike (a jump cut): one shot on all of them instead
             for w in warns:
@@ -231,9 +236,41 @@ def build(staging, out_path, duration=None, lines=None, strict=True, reach=(), w
                     k = min(range(len(shots)), key=lambda k: abs(shots[k]["at"] - t))
                     sp = shots[k].get("speaker")
                     tried[t] = tried.get(t, 0) + 1
-                    if shots[k].get("walk"):     # a walk's cut stays (it hides the jump): the shot before changes
-                        shots[k - 1].update(type="medium" if shots[k - 1]["type"] != "medium" else "wide",
-                                            move=dict(camera.DEFAULT_MOVE["medium"]))
+                    if tried[t] > 2 and not shots[k].get("cut") and k > 0:
+                        del shots[k]                 # going round in circles: the shot before holds on
+                    elif tried[t] > 2 and k - 1 > 0 and not shots[k - 1].get("cut"):
+                        shots[k]["at"] = shots[k - 1]["at"]
+                        del shots[k - 1]
+                    elif shots[k].get("cut") or shots[k - 1].get("cut"):
+                        # a cut that hides a walker's jump must stay: the walk's shot goes in close on the
+                        # walker (another size, other subjects), or the shot before it goes
+                        c = k if shots[k].get("cut") else k - 1
+                        w_ = shots[c].get("walker")
+                        if w_ and isinstance(w_, str) and shots[c]["on"] != [w_]:
+                            shots[c].update(type="full", on=[w_], move=dict(camera.DEFAULT_MOVE["full"]))
+                        elif c == k and k - 1 > 0 and not shots[k - 1].get("cut"):
+                            shots[k]["at"] = shots[k - 1]["at"]
+                            del shots[k - 1]
+                        elif c == k - 1 and not shots[k].get("cut"):
+                            del shots[k]
+                        else:
+                            shots[k].update(type="close", on=[shots[k]["on"][0]], move=dict(camera.DEFAULT_MOVE["close"]))
+                    elif shots[k].get("walker") and shots[k].get("walker") == shots[k - 1].get("walker"):
+                        del shots[k]                 # one walker's two shots alike (its walk, its fall there): one
+                    elif shots[k].get("walker") or shots[k - 1].get("walker"):
+                        # a walk's own shot (it sets off, a fall, the wide that follows it) framed like the shot
+                        # next to it: it goes in on the walker alone; else the other one changes
+                        c = k if shots[k].get("walker") else k - 1
+                        o = k - 1 if c == k else k
+                        w_ = shots[c]["walker"]
+                        if isinstance(w_, str) and shots[c]["on"] != [w_]:
+                            shots[c].update(type="full", on=[w_], move=dict(camera.DEFAULT_MOVE["full"]))
+                        elif o > 0 and shots[o].get("speaker") and shots[o]["type"] != "close" and not shots[o].get("walker"):
+                            shots[o].update(type="close", on=[shots[o]["speaker"]], move=dict(camera.DEFAULT_MOVE["close"]))
+                        elif not shots[o].get("walker") and o > 0:
+                            del shots[o]
+                        else:
+                            del shots[k]
                     elif tried[t] > 2:           # going round in circles (two people side by side): no cut
                         del shots[k]
                     elif sp and shots[k]["type"] != "close" and [sp] != shots[k - 1]["on"]:
@@ -248,6 +285,45 @@ def build(staging, out_path, duration=None, lines=None, strict=True, reach=(), w
                     fix = True
             if not fix:
                 break
+        shots = snap(camera.cutaways(shots, lines, dur))   # (again: the mending may have changed the walks' shots)
+        # what is left is settled for sure: a jump cut loses one of its two shots (never a walk's cut,
+        # which hides a jump; never the opening), a subject the frame still cuts gets a wider shot
+        for _ in range(len(shots) + 2):
+            planned, _, warns = plan(shots, False)
+            bad = [w for w in warns if "a jump cut" in w or "is cut by the frame" in w or "is half in the frame" in w]
+            if not bad:
+                break
+            w = bad[0]
+            if "a jump cut" in w:
+                t = float(w.split("cut at ", 1)[1].split(":", 1)[0])
+                k = min(range(len(shots)), key=lambda k: abs(shots[k]["at"] - t))
+                if not shots[k].get("cut"):
+                    del shots[k]
+                elif k - 1 > 0 and not shots[k - 1].get("cut"):
+                    shots[k]["at"] = shots[k - 1]["at"]
+                    del shots[k - 1]
+                else:
+                    shots[k].update(type="close", on=[shots[k]["on"][0]], move=dict(camera.DEFAULT_MOVE["close"]))
+            elif "is half in the frame" in w:     # someone at the edge: in the shot, or (tried) the shot goes
+                k = int(w.split("shot ", 1)[1].split(" ", 1)[0])
+                n = w.split(": ", 1)[1].split(" is half")[0]
+                if n not in shots[k]["on"]:
+                    on = sorted(set(shots[k]["on"]) | {n}, key=lambda m: placed[m]["x"])
+                    ty = "wide" if shots[k].get("walker") or shots[k]["type"] == "wide" else ("two" if len(on) == 2 else "group")
+                    shots[k].update(type=ty, on=on, move=dict(camera.DEFAULT_MOVE[ty]))
+                elif k > 0 and not shots[k].get("cut"):
+                    del shots[k]
+                else:
+                    break
+            else:
+                k = int(w.split("shot ", 1)[1].split(" ", 1)[0])
+                wider = {"close": "medium", "medium": "two", "two": "group", "group": "wide", "full": "wide"}
+                if shots[k]["type"] in wider:
+                    shots[k].update(type=wider[shots[k]["type"]], move=dict(camera.DEFAULT_MOVE[wider[shots[k]["type"]]]))
+                elif k > 0 and not shots[k].get("cut"):
+                    del shots[k]
+                else:
+                    break
     planned, cam_tracks, warns = plan(shots, strict)
     warns += speaker_checks(lines, planned, placed, (cw, ch), moves)
 

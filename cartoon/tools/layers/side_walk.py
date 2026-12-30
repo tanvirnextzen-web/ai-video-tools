@@ -35,6 +35,34 @@ def _foot(u, w):
     return x, y, roll
 
 
+def _bob(u, w, run):
+    """The body's rise (px, up) at cycle phase u: lowest at mid-stance in a run, twice a cycle."""
+    if run:
+        return 9.0 * math.cos(4 * math.pi * (u - w["STANCE"] / 2))
+    return 5.0 * math.cos(4 * math.pi * u)
+
+
+def _crouch_human(doc, w, run=False):
+    """How far the body must sink (px) so each planted foot stays in its leg's reach (the engine's IK
+    does not stretch a leg: out of reach, the foot falls short and skates). A bone's y offset points up."""
+    sk = {b["id"]: b for b in doc["skeleton"]}
+    need = 0.0
+    for leg, ph in (("N", 0.0), ("F", 0.5)):
+        hip, knee, ankle = sk[f"thigh_{leg}"]["from"], sk[f"shin_{leg}"]["from"], sk[f"shin_{leg}"]["to"]
+        reach = 0.985 * (math.dist(hip, knee) + math.dist(knee, ankle))
+        for i in range(64):
+            u = i / 64
+            dx, dy, _ = _foot(u + ph, w)
+            if dy < 0:
+                continue
+            hy = hip[1] - _bob(u, w, run)
+            tx, ty = ankle[0] + dx, ankle[1] + dy
+            if abs(tx - hip[0]) >= reach:
+                continue
+            need = max(need, (ty - hy) - math.sqrt(reach ** 2 - (tx - hip[0]) ** 2))
+    return round(need + 1.0, 1) if need > 0 else 0.0
+
+
 def _human_tracks(w, roll, hold, run=False):
     T, N = w["T"], w["N"]
 
@@ -52,12 +80,12 @@ def _human_tracks(w, roll, hold, run=False):
     SW = w["SWING"]   # the near arm swings back while the near foot is forward (negative = forward)
     if run:           # lowest at mid-stance (the knee takes the weight), up in the flight; a forward lean
         mid = w["STANCE"] / 2
-        tracks["bones.body.y"] = keys(lambda u: 9.0 * math.cos(4 * math.pi * (u - mid)))
+        tracks["bones.body.y"] = keys(lambda u: -w.get("CROUCH", 0.0) + _bob(u, w, True))
         tracks["bones.body.rotation"] = keys(lambda u: 9.0 + 1.5 * math.cos(4 * math.pi * (u - mid)))
         tracks["bones.head.rotation"] = keys(lambda u: -6.0 - 1.0 * math.cos(4 * math.pi * (u - mid - 0.05)))
         bend = -70.0  # the forearms bent up, pumping
     else:
-        tracks["bones.body.y"] = keys(lambda u: 5.0 * math.cos(4 * math.pi * u))
+        tracks["bones.body.y"] = keys(lambda u: -w.get("CROUCH", 0.0) + _bob(u, w, False))
         tracks["bones.body.rotation"] = keys(lambda u: 3.0 + 0.8 * math.cos(4 * math.pi * u))
         tracks["bones.head.rotation"] = keys(lambda u: -2.0 - 0.8 * math.cos(4 * math.pi * u))
         bend = -10.0
@@ -71,7 +99,8 @@ def _human_tracks(w, roll, hold, run=False):
 
 def run_params(w):
     """A run from a rig's walk: longer, higher, quicker steps with a flight (both feet off the ground)."""
-    return dict(w, T=round(w["T"] * 0.58, 3), STEP=w["STEP"] * 1.6, LIFT=w["LIFT"] * 1.7, STANCE=0.38,
+    # (steps 1.35 times the walk's: a longer one is out of a short leg's reach without a deep crouch)
+    return dict(w, T=round(w["T"] * 0.5, 3), STEP=w["STEP"] * 1.35, LIFT=w["LIFT"] * 1.7, STANCE=0.38,
                 SWING=w["SWING"] * 1.5)
 
 
@@ -85,6 +114,8 @@ def finish_human(doc, walk=None, visemes=None, roll=True, hold=False):
             b["inheritRotation"] = False
     doc["ik"] = [{"id": "legN", "bones": ["thigh_N", "shin_N"], "bend": 1},
                  {"id": "legF", "bones": ["thigh_F", "shin_F"], "bend": 1}]
+    w["CROUCH"] = _crouch_human(doc, w)
+    r["CROUCH"] = _crouch_human(doc, r, run=True)
     stride = w["STEP"] / w["STANCE"]
     doc["clips"] = {"walk": {"duration": w["T"], "loop": True, "stride": stride, "tracks": _human_tracks(w, roll, hold)},
                     "run": {"duration": r["T"], "loop": True, "stride": r["STEP"] / r["STANCE"],
@@ -200,11 +231,11 @@ def _quad_tracks(w, tail_sway, run=False):
         tracks["bones.body.rotation"] = keys(lambda u: -5.0 * math.sin(2 * math.pi * u))
         tracks["bones.head.rotation"] = keys(lambda u: 3.0 * math.sin(2 * math.pi * (u - 0.1)))
     elif run:             # a gallop: the back reaches and gathers once a cycle, the body rises in the flight
-        tracks["bones.body.y"] = keys(lambda u: 6.0 * math.cos(2 * math.pi * u))
+        tracks["bones.body.y"] = keys(lambda u: -w.get("CROUCH", 0.0) + 6.0 * math.cos(2 * math.pi * u))
         tracks["bones.body.rotation"] = keys(lambda u: 5.0 * math.sin(2 * math.pi * u))
         tracks["bones.head.rotation"] = keys(lambda u: -3.5 * math.sin(2 * math.pi * (u - 0.1)))
     else:                 # hips and shoulders as two bouncing balls a quarter cycle apart: the spine rocks
-        tracks["bones.body.y"] = keys(lambda u: 2.5 * math.cos(4 * math.pi * u))
+        tracks["bones.body.y"] = keys(lambda u: -w.get("CROUCH", 0.0) + 2.5 * math.cos(4 * math.pi * u))
         tracks["bones.body.rotation"] = keys(lambda u: 1.6 * math.sin(4 * math.pi * u))
         tracks["bones.head.rotation"] = keys(lambda u: -1.8 * math.sin(4 * math.pi * (u - 0.08)))
     if run:               # the tail streams out behind
@@ -226,9 +257,46 @@ def quad_run_params(w):
                 LIFT={k: v * 1.4 for k, v in w["LIFT"].items()}, PHASE={k: ph[k] for k in w["PHASE"]})
 
 
+def _crouch(doc, w, run=False):
+    """How far the body must sink (px, down) through a cycle so every planted paw stays in its leg's
+    reach: a leg drawn near straight at rest cannot reach a paw half a step ahead or behind, and its IK
+    then lets the paw skate. Checked over the clip's own body bob and pitch (either way round)."""
+    sk = {b["id"]: b for b in doc["skeleton"]}
+    piv = sk["body"]["from"]
+    bob, pitch = (6.0, 5.0) if run else (2.5, 1.6)
+    freq = 1 if run else 2
+    need = 0.0
+    for leg, ph in w["PHASE"].items():
+        if f"leg_{leg}" not in sk:
+            continue
+        hip, knee, sole = sk[f"leg_{leg}"]["from"], sk[f"low_{leg}"]["from"], sk[f"low_{leg}"]["to"]
+        reach = 0.985 * (math.dist(hip, knee) + math.dist(knee, sole))
+        for i in range(64):
+            u = i / 64
+            px, py = _paw(u + ph, w["LIFT"][leg[0]], w)
+            if py < 0:                       # in the air: no reach needed
+                continue
+            by = bob * math.cos(2 * math.pi * freq * u)
+            a = math.radians(pitch * math.sin(2 * math.pi * freq * u))
+            dx, dy = hip[0] - piv[0], hip[1] - piv[1]
+            for sg in (1, -1):
+                hx = piv[0] + dx * math.cos(sg * a) - dy * math.sin(sg * a)
+                hy = piv[1] + dx * math.sin(sg * a) + dy * math.cos(sg * a) - by
+                tx, ty = sole[0] + px, sole[1] + py
+                ddx = tx - hx
+                if abs(ddx) >= reach:
+                    continue
+                need = max(need, (ty - hy) - math.sqrt(reach ** 2 - ddx ** 2))
+    return round(max(0.0, need) + 1.0, 1) if need > 0 else 0.0
+
+
 def finish_quad(doc, walk=None, visemes=None, tail_sway=6.0):
     w = dict(QUAD, **(walk or {}))
     r = quad_run_params(w)
+    # (CROUCH is keyed as -bones.body.y: a bone's y offset points up, so the body sinks by it)
+    if not w.get("HOP"):                     # (a hop's paws leave the ground together: no stance to keep)
+        w["CROUCH"] = _crouch(doc, w)
+        r["CROUCH"] = _crouch(doc, r, run=True)
     stride = w["STEP"] / w["STANCE"]
     doc["ik"] = [{"id": f"leg{leg}", "bones": [f"leg_{leg}", f"low_{leg}"], "bend": (-1 if leg[0] == "f" else 1)} for leg in w["PHASE"]]
     doc["clips"] = {"walk": {"duration": w["T"], "loop": True, "stride": stride, "tracks": _quad_tracks(w, tail_sway)},

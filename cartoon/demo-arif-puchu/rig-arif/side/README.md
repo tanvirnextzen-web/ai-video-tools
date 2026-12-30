@@ -38,7 +38,7 @@ npx tsx ../../../packages/cli/src/bin.ts check walktest.scene.json
 - **Checks:** `toon check` 0 errors; video QA passed (8.6 s, 96 ms/frame on this PC).
 
 ## Known limits (for the lock review)
-- **Faint lines:** a faint neck seam where the cut head meets the Gemini body, and small seams where the forearm and shin were shortened.
+- **Faint lines:** small seams where the forearm and shin were shortened. (The neck seam is gone: the head's cut now runs 4 px past its line and fades out, `rigkit.soft_cut`.)
 - **The sock top** has no outline line where the foot piece is cut.
 - **At rest:** the arm hangs a little shorter and the shorts are a little shorter than on the sheet.
 - **The squash** narrows the torso and head only; the legs are not children of the body.

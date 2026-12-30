@@ -26,6 +26,16 @@ def poly_mask(shape, pts):
     return np.asarray(m) > 0
 
 
+def soft_cut(shape, pts, grow=4):
+    """A polygon cut that runs `grow` px past its line and fades out there (a linear ramp): a piece
+    cut with it overlaps the piece under it, so the two edges don't leave a light, stepped seam."""
+    m = poly_mask(shape, pts)
+    if grow <= 0:
+        return m.astype(np.float32)
+    d = ndimage.distance_transform_edt(~m)
+    return np.clip(1.0 - d / float(grow), 0, 1).astype(np.float32)
+
+
 def ellipse_mask(shape, cx, cy, rx, ry, feather=0.0):
     m = Image.new("L", (shape[1], shape[0]), 0)
     ImageDraw.Draw(m).ellipse([cx - rx, cy - ry, cx + rx, cy + ry], fill=255)

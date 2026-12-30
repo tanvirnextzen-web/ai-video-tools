@@ -85,10 +85,12 @@ export function compileAction(ctx: CompileContext, a: ActionDef, path: string): 
       if (distance < 1e-6) return;
       const duration = a.duration ?? distance / (a.speed ?? 220);
       walkSpans.push({ actor: a.actor, path, start: a.at, end: a.at + duration });
-      // Trapezoidal velocity profile: accelerate, cruise, decelerate (no foot sliding pops).
+      // Trapezoidal velocity profile: accelerate, cruise, decelerate (no foot sliding pops). Either ramp
+      // may be 0: a walk already under way (picked up after a cut), or still going at its end (cut away
+      // from) — there the clip neither fades in nor out, so the planted feet keep to the ground.
       const ramp = Math.min(0.3, duration / 3);
-      const v = distance / (duration - ramp);
-      const rampDist = (v * ramp) / 2;
+      const rampIn = Math.min(a.rampIn ?? ramp, duration / 2), rampOut = Math.min(a.rampOut ?? ramp, duration / 2);
+      const v = distance / (duration - (rampIn + rampOut) / 2);
       const ux = (a.x - x0) / distance;
       const uy = (y1 - y0) / distance;
       for (const [buf, from, to, u] of [
@@ -100,12 +102,10 @@ export function compileAction(ctx: CompileContext, a: ActionDef, path: string): 
           buf.transition(a.at, to, duration, a.ease as Ease, from);
           continue;
         }
-        buf.push(
-          { t: a.at, v: from, ease: "linear" },
-          { t: a.at + ramp, v: from + u * rampDist, ease: ACCEL },
-          { t: a.at + duration - ramp, v: to - u * rampDist, ease: "linear" },
-          { t: a.at + duration, v: to, ease: DECEL },
-        );
+        buf.push({ t: a.at, v: from, ease: "linear" });
+        if (rampIn > 0) buf.push({ t: a.at + rampIn, v: from + (u * v * rampIn) / 2, ease: ACCEL });
+        if (rampOut > 0) buf.push({ t: a.at + duration - rampOut, v: to - (u * v * rampOut) / 2, ease: "linear" });
+        buf.push({ t: a.at + duration, v: to, ease: rampOut > 0 ? DECEL : "linear" });
       }
       if (Math.abs(a.x - x0) > 1e-6) {
         const was = !!buffers.placement.flip.valueAt(a.at), now = a.x < x0;
@@ -139,17 +139,47 @@ export function compileAction(ctx: CompileContext, a: ActionDef, path: string): 
         end: a.at + duration,
         speed,
         loop: true,
-        fadeIn: ramp,
-        fadeOut: ramp,
+        fadeIn: a.ease ? ramp : rampIn,
+        fadeOut: a.ease ? ramp : rampOut,
         layer: 0,
         blend: "override",
         weight: 1,
         ...(eased ? { ease: a.ease as Ease, easeSpan: duration } : {}),
       };
+      // An actor whose size changes on the way (scale keyed over the walk: it walks into the depth of
+      // the set) steps by its size at each moment, not its size at the start: the clip's own time is
+      // the ground covered over the stride at the scale then, sampled along the move.
+      if (clip.stride > 0 && !rig.rig3d && !eased) {
+        const scaleAt = (t: number) => {
+          const v = buffers.placement.scale.valueAt(t);
+          return Math.abs(Array.isArray(v) ? v[0] : typeof v === "number" ? v : 1);
+        };
+        const s1 = scaleAt(a.at + duration);
+        let lo = Math.min(actorScale, s1), hi = Math.max(actorScale, s1);
+        for (let k = 1; k < 8; k++) {
+          const s = scaleAt(a.at + (duration * k) / 8);
+          lo = Math.min(lo, s);
+          hi = Math.max(hi, s);
+        }
+        if (lo > 1e-6 && hi / lo > 1.01) {
+          const dt = 1 / 120, n = Math.ceil(duration / dt), v = [0];
+          let px = buffers.placement.x.valueAt(a.at) as number, py = buffers.placement.y.valueAt(a.at) as number;
+          for (let k = 1; k <= n; k++) {
+            const t = a.at + Math.min(k * dt, duration);
+            const qx = buffers.placement.x.valueAt(t) as number, qy = buffers.placement.y.valueAt(t) as number;
+            const s = scaleAt(t - dt / 2);
+            v.push(v[k - 1] + (Math.hypot(qx - px, qy - py) / (clip.stride * s)) * clip.duration);
+            px = qx;
+            py = qy;
+          }
+          walk.speed = 1;
+          walk.times = { dt, v };
+        }
+      }
       buffers.clips.push(walk);
       walkClips.add(walk);
       // (A 2.5D rig's steps are matched to its view once the whole script is in: see `drawnStride`.)
-      if (rig.rig3d && clip.stride > 0) walksIn3d.push({ actor: a.actor, walk, from: a.at + ramp, to: a.at + duration - ramp });
+      if (rig.rig3d && clip.stride > 0) walksIn3d.push({ actor: a.actor, walk, from: a.at + rampIn, to: a.at + duration - rampOut });
       return;
     }
     case "face": {

@@ -241,6 +241,12 @@ export interface ClipInstance {
   easeSpan?: number;
   /** Seconds into the clip the instance starts at (default 0): `play.from`. */
   offset?: number;
+  /**
+   * The clip's own time, sampled every `dt` s from `start` (`v[k]`: clip seconds at start + k·dt,
+   * before `speed`), in place of an even run: a `walkTo` whose actor grows or shrinks on the way (it
+   * walks into the depth of the set) sets it, so each step covers the ground its size then gives.
+   */
+  times?: { dt: number; v: number[] };
 }
 
 /** The middle of a track's values (where a stride scale is taken about), cached per track. */
@@ -272,7 +278,11 @@ export function clipInstanceWeight(inst: ClipInstance, t: number): number {
 
 export function clipLocalTime(inst: ClipInstance, duration: number, t: number): number {
   const span = inst.easeSpan ?? inst.end - inst.start;
-  const run = inst.ease !== undefined && span > 0 && Number.isFinite(span) ? getEasing(inst.ease)(clamp((t - inst.start) / span, 0, 1)) * span : t - inst.start;
+  let run: number;
+  if (inst.times) {
+    const { dt, v } = inst.times, u = Math.max(0, (t - inst.start) / dt), k = Math.min(Math.floor(u), v.length - 1);
+    run = k >= v.length - 1 ? v[v.length - 1] + (u - (v.length - 1)) * dt * (v.length > 1 ? (v[v.length - 1] - v[v.length - 2]) / dt : 1) : v[k] + (u - k) * (v[k + 1] - v[k]);
+  } else run = inst.ease !== undefined && span > 0 && Number.isFinite(span) ? getEasing(inst.ease)(clamp((t - inst.start) / span, 0, 1)) * span : t - inst.start;
   const local = Math.max(0, run * inst.speed + (inst.offset ?? 0));
   if (inst.loop) return local % duration;
   return Math.min(local, duration);

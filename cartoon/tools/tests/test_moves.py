@@ -109,3 +109,32 @@ def test_sit_and_stand(tmp_path):
 def test_a_stand_needs_a_sit(tmp_path):
     with pytest.raises(ValueError, match="not sitting"):
         _build(tmp_path, ["arif: উঠি। [stand @end]"])
+
+
+def test_a_long_walk_cut_keeps_its_speed_across_the_cut(walked):
+    """No ramp where a walk is cut (walkTo rampOut / rampIn 0): the feet do not skate there."""
+    scene, info = walked
+    legs = [m for m in info["moves"] if m["who"] == "arif" and m["clip"] == "walk"]
+    if len(legs) < 2:
+        pytest.skip("this walk is not cut short")
+    walks = [a for a in scene["script"] if a["actor"] == "arif_side" and a["action"] == "walkTo"]
+    assert walks[0].get("rampOut") == 0 and "rampIn" not in walks[0]
+    assert walks[-1].get("rampIn") == 0 and "rampOut" not in walks[-1]
+
+
+def test_a_far_speaker_during_a_walk_gets_a_cutaway(walked):
+    """Ma speaks from the door while Puchu runs: a close-up on her, not a frame wide enough for all."""
+    scene, info = walked
+    ma = next(s for s in info["shots"] if s["at"] <= 7.7 < s["to"])
+    assert ma["on"] == ["ma"] and ma["type"] == "close"
+    wide = [s for s in info["shots"] if s["type"] == "wide"]
+    assert all(s["a"][2] > 1.0 for s in wide[1:])          # no speck of a walker after the opening
+
+
+def test_a_fall_waits_for_its_walker(tmp_path):
+    scene, info = _build(tmp_path, ["arif>puchu: পুচু, টিউবওয়েলের কাছে চল। [walk tubewell @end]",
+                                    "arif: আরে আরে! [fall @0.1]",
+                                    "puchu: হি হি! [wait 2.4]"])
+    walk_end = max(m["t1"] for m in info["moves"] if m["who"] == "arif")
+    fall = next(a for a in scene["script"] if a["actor"] == "arif_side" and a["action"] == "fall")
+    assert fall["at"] > walk_end

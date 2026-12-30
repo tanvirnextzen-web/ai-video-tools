@@ -1,0 +1,26 @@
+{
+ "id": "ep004-chokhe-shorshe-ful",
+ "title": "চোখে সর্ষে ফুল",
+ "place": "uthan",
+ "mood": "afternoon",
+ "weather": "clear",
+ "canvas": "16:9",
+ "cast": {"rasel": "yard-front", "arif": "center-left", "puchu": "center", "ma": "center-right"},
+ "lines": [
+  "rasel>arif: আরিফ, চল দৌড় দিই! যে আগে গেটে যাবে, সে জিতবে!",
+  "arif>rasel: ঠিক আছে! এক, দুই, তিন! [run gate who=rasel @end]",
+  "arif: দাঁড়া রাসেল, আমিও আসছি! [run rasel @end]",
+  "arif: আরে আরে আরে! [fall @0.4 hold=1.0]",
+  "ma>arif: আরিফ! কী হলো বাবা? [wait 3.0] [surprised]",
+  "arif>ma: মা, পড়ে গিয়ে চোখে সর্ষে ফুল দেখছি! [wait 1.6] [sad @end]",
+  "puchu>arif: সর্ষে ফুল? কোথায়? আমিও দেখব! [surprised] [look arif]",
+  "puchu: দাঁড়াও, আমি খুঁজে আনছি! [run cot @end]",
+  "rasel>puchu: পুচু, চৌকির নিচে তো ফুল থাকে না! [wait 1.2] [look puchu]",
+  "puchu: চৌকির নিচে একটাও হলুদ ফুল নাই! [wait 0.8] [sad]",
+  "ma>puchu: পুচু, চোখে সর্ষে ফুল দেখা মানে মাথা ঘুরছে। [smile]",
+  "puchu: ও! তাহলে আমার মাথাও ঘুরছে, এত খুঁজে! [wait 0.4] [happy @end]",
+  "arif>puchu: হা হা! পুচু, তুই আসলে উল্টা বুঝিস! [happy] [smile who=rasel @end]",
+  "puchu>arif: তাহলে কাল আমিও পড়ে গিয়ে সর্ষে ফুল দেখব! [wait 0.5] [happy @end]",
+  "ma>puchu: না না পুচু, পড়তে হবে না! সর্ষে ফুল দেখতে মাঠে চল! [shock who=arif @0.3] [smile @end]"
+ ]
+}

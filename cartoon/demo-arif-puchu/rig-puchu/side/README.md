@@ -35,8 +35,12 @@ npx tsx ../../../packages/cli/src/bin.ts check walktest.scene.json
 - **Checks:** `toon check` 0 errors; video QA passed (13.5 s, 63 ms/frame on this PC).
 
 ## Known limits (for the lock review)
-- **A dark arc on the hind thigh:** the Gemini body has its own haunch and belly outline where the legs join.
-- **Faint joins** at the neck and at the base of the tail.
+- **The hind thigh arc is painted over:** the Gemini body closes its haunch and shoulder with a dark line where
+  the legs join; `side_quad._hide_joins` paints it with the fur beside it (not cut away, so a swinging leg opens no
+  notch). A faint lighter trace of it is left.
+- **The neck and tail joins** fade over 4 px (`rigkit.soft_cut`); a faint step is left at the tail root.
+- **The walk and run sink the body** a little (`CROUCH`, from the legs' reach): the legs are drawn near straight,
+  so a paw half a step away is out of reach at full height and would skate.
 - **At rest** the cat stands on four straight legs; the locked sheet shows a mid-step pose.
 - **The far legs' registration is weak**; they are placed by the near legs' scale.
 - **No ear movement** yet (the `ear` candidate is not used).

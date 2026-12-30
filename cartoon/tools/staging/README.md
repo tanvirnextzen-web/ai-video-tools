@@ -73,8 +73,8 @@ the upper arm. A beat can start before the last one has finished: it goes on fro
 | `catch` | `who`, `prop`, `hold`, `tug`, `hand`, `heap` | The prop flies off its place into the hand at the beat's time (onto the rig's grip anchor), is held for `hold` s, tugged towards `tug` in jerks (the body pulled after it, the other arm out for balance, an angry face), then slips out and flies on to `tug`. |
 | `emote` | `who`, `face` (`smile`, `happy`, `surprised`, `angry`, `sad`), `duration` | Brows and mouth switch to the face's drawings, if the rig has them; the mouth is left to the voice while the actor talks. |
 | `look` | `who`, `at`, `duration` | An explicit look, over the automatic ones. |
-| `walk` / `run` | `who`, `to` (a mark, a cast id or `[x, y]`) | The front drawing hands over to the side rig (`<id>_side`: a narrow squash, an opacity swap, a spring), which walks there with its walk or run clip at the speed its stride gives (the feet keep to the ground; its scale and z follow the set's depth), then hands back. To a cast id: it stops beside them, by the side drawing's reach. Longer than `LONG` (3.4 s): two legs with a camera cut between (each `LEG` s at speed, the cut on a frame). The shadow follows. |
-| `fall` | `who`, `side` (`back`, `front`), `from`, `hold` | Hands over to the side rig, faces `from` (or the nearest), falls (`hit`), lies `hold` s, gets up, hands back; a thud. The camera holds a wide on it. |
+| `walk` / `run` | `who`, `to` (a mark, a cast id or `[x, y]`) | The front drawing hands over to the side rig (`<id>_side`: a narrow squash, an opacity swap, a spring), which walks there with its walk or run clip at the speed its stride gives (the feet keep to the ground; its scale and z follow the set's depth), then hands back. To a cast id: it stops beside them, by the side drawing's reach at its size there (their depth). Longer than `LONG` (3.4 s): two legs with a camera cut between (each `LEG` s at speed, the cut on a frame; walkTo's `rampOut` / `rampIn` 0 there, so the feet do not skate at the cut). The shadow follows. |
+| `fall` | `who`, `side` (`back`, `front`), `from`, `hold` | Hands over to the side rig, faces `from` (or the nearest), falls (`hit`), lies `hold` s, gets up, hands back; a thud. The camera holds a wide on it. A fall timed while its walker is still on the way waits until it has arrived. |
 | `sit` / `stand` | `who` | The side rig sits: a person on the ground with the legs out (IK); a cat or dog on its haunches; a rabbit lower. Not for a rig with a long cloth over its legs (an error). `stand` reverses it and hands back. |
 
 **Side rigs are candidates** (`demo-arif-puchu/rig-<name>/side/`, `"side"` in `cast.json`): until
@@ -195,9 +195,20 @@ figure on its rig, rig px) and `kind` (`human` or `quad`).
 - **`"shots": "auto"`** covers the `lines` the way a sitcom does:
   - a wide on everyone first;
   - a cut just before a line whose speaker is not the shot's subject: a close-up on a lone speaker,
-    a two-shot with the one spoken to (`to`), the wide again for `"to": "all"`;
+    a two-shot with the one spoken to (`to`), the wide again for `"to": "all"`. A two-shot needs
+    its pair within `FAR_TWO` (2.2) heights of each other (camera.py); further apart, each gets a
+    close-up, so the frame never holds two small people with an empty yard between them;
   - no shot shorter than 1.6 s;
-  - a bystander the framing cannot leave out joins the shot.
+  - a bystander the framing cannot leave out joins the shot;
+  - a walk: a wide on the walker and whoever stands by its path (not everyone: a far neighbour would make
+    the walker a speck). A long walk's cut frames its last leg the same way. Someone far off who speaks
+    meanwhile gets a cutaway close-up, and the shot goes back to the walk (the cutaway may take the
+    walk's cut, which then hides the jump);
+  - a fall: a wide on the one who falls and whoever is beside it where it lands;
+  - a tall frame (9:16) holds fewer people side by side: two people far apart get a close-up each, a
+    wide keeps to those near the speaker, and two walks close together are covered one at a time;
+  - a jump cut is mended by going in on the walker, a close-up on the speaker, or letting the shot
+    before hold on (after a few tries).
 
 Check every staging on stills before a render (`toon render scene.json --time t -o f.png`), then
 `tools/qa/staging_qa.py` on the finished scene.
