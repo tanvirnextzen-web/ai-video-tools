@@ -15,7 +15,9 @@ import { foliage, ink, nightGlow, PAL, rng } from "./kit";
 import { buildWorld, type Mark, type ParaMap, type View } from "./world";
 
 export const LIGHTS = {
-  day: { az: 140, el: 52, sun: "#fff3dc", sunI: 2.7, sky: "#d9eeff", ground: "#c4a274", hemiI: 1.7, fog: "#dcecf6", shadow: true, glow: false },
+  // day: a warm sun and a cool teal sky light, so a side in shade turns cool, not grey (as painted
+  // backgrounds do; anime-meadow's sunTint and uShade, MIT)
+  day: { az: 140, el: 52, sun: "#fff0d2", sunI: 2.75, sky: "#b4dde2", ground: "#c4a274", hemiI: 1.75, fog: "#c9e4f2", shadow: true, glow: false },
   evening: { az: 255, el: 13, sun: "#ffb36b", sunI: 2.6, sky: "#ffd2a8", ground: "#7a5040", hemiI: 1.15, fog: "#f2c49a", shadow: true, glow: false },
   grey: { az: 150, el: 60, sun: "#eef2f4", sunI: 0.55, sky: "#d3dbe2", ground: "#958b78", hemiI: 2.2, fog: "#c3ccd4", shadow: false, glow: false },
   night: { az: 205, el: 42, sun: "#9fb2ff", sunI: 0.5, sky: "#3a4a86", ground: "#1d1a24", hemiI: 0.7, fog: "#1c2445", shadow: true, glow: true },

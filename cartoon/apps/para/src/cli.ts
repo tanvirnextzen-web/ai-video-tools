@@ -33,7 +33,7 @@ const M_PER_UNIT = 1.7 / 300; // cast.json heights: Karim (300) stands 1.7 m
 const LIGHTS = ["day", "evening", "grey", "night"] as const;
 const GREY = ["cloudy", "drizzle", "rain", "storm", "fog"];
 const SKY: Record<string, [string, string]> = {
-  day: ["#7cc4ec", "#e2f3fb"], evening: ["#6f73b4", "#ffb98a"], grey: ["#97a3b0", "#cfd6dd"], night: ["#121838", "#2f3d72"],
+  day: ["#3f93dc", "#b3ddf4"], evening: ["#6f73b4", "#ffb98a"], grey: ["#97a3b0", "#cfd6dd"], night: ["#121838", "#2f3d72"],
 };
 // which sky a layer belongs to, in the staging weather system's hide / only terms (weather.Sky)
 const SHOW: Record<string, { hide?: string[]; only?: string[] }> = {

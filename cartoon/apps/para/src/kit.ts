@@ -171,8 +171,8 @@ export function groundTex(base: string, seed = 11) {
       wrapDraw(S, x, y, 12, (X, Y) => { g.beginPath(); g.moveTo(X, Y); g.lineTo(X + lean, Y - h); g.stroke(); });
     }
   } else {
-    for (let i = 0; i < 260; i++) {
-      const x = r() * S, y = r() * S, w = 1.5 + r() * 4.5, h = w * (0.55 + r() * 0.3);
+    for (let i = 0; i < 360; i++) {         // three scales: grit, pebbles, a few stones
+      const k = r(), x = r() * S, y = r() * S, w = k < 0.6 ? 1 + r() * 1.5 : k < 0.94 ? 2.5 + r() * 3.5 : 6 + r() * 5, h = w * (0.55 + r() * 0.3);
       wrapDraw(S, x, y, w + 2, (X, Y) => {
         g.fillStyle = shade(base, -0.17) + "aa";
         g.beginPath(); g.ellipse(X + 0.8, Y + 1, w, h, 0, 0, Math.PI * 2); g.fill();
@@ -562,7 +562,7 @@ export function foliage(list: [number, number, number, number, number?][], color
     g.computeVertexNormals();
     return g;
   });
-  const core = mesh(mergeGeometries(geos)!, toon(shade(color, -0.1)), false);   // the shade inside the crown
+  const core = mesh(mergeGeometries(geos)!, toon(shade(color, -0.04)), false);   // the shade inside the crown (near the leaves' own tone: no dark holes)
   const g = new THREE.Group().add(core);
   g.add(sprays(list, color, seed));
   return g;
@@ -613,7 +613,7 @@ function sprays(list: [number, number, number, number, number?][], color: string
       const ax = t1.clone().multiplyScalar(cr).addScaledVector(t2, sr).multiplyScalar(size);
       const ay = t2.clone().multiplyScalar(cr).addScaledVector(t1, -sr).multiplyScalar(size);
       // a lighter top, a darker underside and a few lighter or darker leaves, as painted crowns are
-      const tone = 0.78 + 0.32 * (v * 0.5 + 0.5) + (r() - 0.5) * 0.16;
+      const tone = 0.86 + 0.24 * (v * 0.5 + 0.5) + (r() - 0.5) * 0.08;   // lit top to shaded underside, little noise (more reads as camouflage)
       tmp.copy(base).multiplyScalar(tone);
       const k = pos.length / 3;
       for (const [sx, sy, u, w] of [[-1, -1, 0, 0], [1, -1, 1, 0], [1, 1, 1, 1], [-1, 1, 0, 1]]) {
@@ -771,18 +771,29 @@ export function bush(p: { s?: number; seed?: number } = {}) {
 }
 
 /** A grass tuft and a couple of stones: small detail along road edges and yards. */
+/** A grass tuft: thin blades, dark at the root and bright at the tip (as anime-meadow's grass, MIT). */
+const bladeMat = new THREE.MeshToonMaterial({ color: "#ffffff", gradientMap: ramp, vertexColors: true, side: THREE.DoubleSide });
 export function tuft(p: { s?: number; seed?: number } = {}) {
   const s = p.s ?? 1, r = rng(p.seed ?? 9);
-  const g = new THREE.Group();
-  const geos: THREE.BufferGeometry[] = [];
-  for (let i = 0; i < 5; i++) {
-    const c = new THREE.ConeGeometry(0.05 * s, (0.3 + r() * 0.25) * s, 4);
-    c.rotateZ((r() - 0.5) * 0.7);
-    c.rotateX((r() - 0.5) * 0.5);
-    c.translate((r() - 0.5) * 0.25 * s, 0.15 * s, (r() - 0.5) * 0.25 * s);
-    geos.push(c);
+  const pos: number[] = [], col: number[] = [];
+  const root = new THREE.Color(r() < 0.5 ? "#4a8a2a" : "#3c7a2c"), tip = new THREE.Color(r() < 0.5 ? "#95ce4d" : "#c5ef65");
+  for (let i = 0; i < 11; i++) {
+    const h = (0.26 + r() * 0.32) * s, w = (0.03 + r() * 0.02) * s, a = r() * Math.PI;
+    const x = (r() - 0.5) * 0.3 * s, z = (r() - 0.5) * 0.3 * s;
+    const ca = Math.cos(a) * w, sa = Math.sin(a) * w, bend = (r() - 0.5) * 0.5 * h, side = (r() - 0.5) * 0.3 * h;
+    const tx = x - Math.sin(a) * bend + Math.cos(a) * side, tz = z + Math.cos(a) * bend + Math.sin(a) * side;
+    pos.push(x - ca, 0, z - sa, x + ca, 0, z + sa, tx, h, tz);
+    const t = tip.clone().lerp(root, r() * 0.35);
+    col.push(root.r, root.g, root.b, root.r, root.g, root.b, t.r, t.g, t.b);
   }
-  g.add(mesh(mergeGeometries(geos)!, toon(r() < 0.5 ? PAL.grassDark : PAL.leafDark), false));
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+  geo.computeVertexNormals();
+  const g = new THREE.Group();
+  const m = mesh(geo, bladeMat, false);
+  m.castShadow = false;
+  g.add(m);
   return g;
 }
 export function stone(p: { s?: number; seed?: number } = {}) {

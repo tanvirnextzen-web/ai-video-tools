@@ -31,6 +31,9 @@ Ideas from andrewtdiz/anime-meadow (MIT), written anew here:
 - yard dressing in the map's `scatter` (tufts, stones, leaf litter) and items (`flowers`, `litter`)
 - thin ink (2.2 px), haze from 24 to 420 m, and dark leaves at the frame's edges outdoors (`page.ts`)
 - painted cumulus clouds (`cli.ts` `clouds`): puffs on a flat shaded base with a lit top, plus a low bank
+- a warm sun and a cool teal sky light by day, so sides in shade turn cool instead of grey; a deep blue
+  sky at the top fading to pale at the horizon (`page.ts` `LIGHTS.day`, `cli.ts` `SKY`)
+- grass tufts of thin blades, dark at the root and bright at the tip; grit, pebbles and stones on dirt
 
 Every set records `source.code`, a hash of the map and the para code. `tools/staging/para.py` renders a
 set again when it no longer matches, so a change to the look reaches cached auto views by itself.
