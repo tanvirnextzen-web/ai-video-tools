@@ -11,6 +11,7 @@ story = {
   "mood": "auto",                         # morning day afternoon evening night, a timeline, or auto (seeded)
   "weather": "auto",                      # clear cloudy drizzle rain storm fog windy, a timeline, or auto
   "canvas": "9:16",                       # 9:16 (Facebook, default) or 16:9 (YouTube)
+  "twos": false,                          # optional: daily draws every other frame (TV cut-out look, half the CPU)
   "cast": ["karim", "arif", "puchu"],     # or {"karim": "counter", ...} to choose the marks
   "props": [{"id": "magnet", "kind": "magnet", "mark": "front-center"}],      # optional, as in episode.json
   "lines": [
@@ -39,7 +40,7 @@ from pathlib import Path
 from .sets import ASSETS, CARTOON, LIB
 
 STORY_KEYS = {"id", "title", "about", "place", "view", "mood", "weather", "canvas", "cast", "props", "lines",
-              "duration", "seed"}
+              "duration", "seed", "twos"}
 MOODS = ["morning", "day", "afternoon", "evening", "night"]
 MOOD_ODDS = [3, 4, 4, 3, 1]
 WEATHERS = ["clear", "cloudy", "windy", "drizzle", "rain", "fog"]

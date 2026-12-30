@@ -56,6 +56,8 @@ Needs Node.js, FFmpeg and Python 3. Everything runs on a CPU; no GPU needed.
    PYTHONUTF8=1 ../.venv/Scripts/python.exe -m staging daily ../stories/<id>.story.json            # 9:16 (Facebook)
    PYTHONUTF8=1 ../.venv/Scripts/python.exe -m staging daily ../stories/<id>.story.json --canvas both
    ```
+   Add `--twos` (or `"twos": true` in the story) to draw every other frame and show it twice, as TV
+   cut-out cartoons are animated: about half the render time on a slow CPU. Only if Tanvir chose it.
 3. **Read the result** in `cartoon/episodes/<id>/` (not in git):
    - `<id>-9x16.mp4`, the video
    - `<id>-9x16-qa.jpg`, the contact sheet

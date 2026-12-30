@@ -1,6 +1,6 @@
 """One command from a story to a checked video, on the CPU.
 
-    python -m staging daily ep.story.json [--canvas 9:16|16:9|both] [--fast] [--workers n]
+    python -m staging daily ep.story.json [--canvas 9:16|16:9|both] [--fast] [--workers n] [--twos]
 
 Steps (it stops at the first failure; nothing is posted anywhere):
   1. story -> episodes/<id>/<id>.staging.json + .episode.json (story.py)
@@ -8,6 +8,8 @@ Steps (it stops at the first failure; nothing is posted anywhere):
   3. toon check: 0 errors
   4. staging QA, every frame: nobody cut by the frame edge, no one over another (skipped with --fast)
   5. the video, muted (audio stays off until Tanvir says): <id>-<canvas>.mp4
+     --twos (or "twos": true in the story) draws every other frame and shows each twice, as TV cut-out
+     cartoons do: about half the render time; the video keeps its 24 fps and length
   6. video QA: size, fps, length, black/blown frames, pops, dwell; contact sheet <id>-<canvas>-qa.jpg
 Writes episodes/<id>/report.json with every step's result and the render time.
 """
@@ -36,11 +38,12 @@ def _run(cmd, cwd, log):
     return r.returncode, out, round(time.time() - t, 1)
 
 
-def daily(story, canvas=None, fast=False, workers=None, say=print):
+def daily(story, canvas=None, fast=False, workers=None, say=print, twos=None):
     from .episode import build_episode
     story = Path(story).resolve()
     s = json.loads(story.read_text(encoding="utf-8"))
     canvases = ["9:16", "16:9"] if canvas == "both" else [canvas or s.get("canvas", "9:16")]
+    twos = bool(s.get("twos", False) if twos is None else twos)
     report = {"story": str(story), "id": s["id"], "videos": [], "ok": False}
     ep_dir = None
     for cv in canvases:
@@ -124,9 +127,12 @@ def daily(story, canvas=None, fast=False, workers=None, say=print):
             cmd = [NPX, "tsx", str(CLI), "video", scene_p.name, "-o", mp4.name, "--mute"]
             if workers:
                 cmd += ["--workers", str(workers)]
+            if twos:
+                cmd += ["--hold", "2"]
             code, out, sec = _run(cmd, ep_dir, log)
             frames = round(scene["duration"] * scene.get("fps", 24))
-            v["steps"]["video"] = {"ok": code == 0 and mp4.exists(), "s": sec, "ms_per_frame": round(1000 * sec / max(frames, 1))}
+            v["steps"]["video"] = {"ok": code == 0 and mp4.exists(), "s": sec, "twos": twos,
+                                  "ms_per_frame": round(1000 * sec / max(frames, 1))}
             say(f"[{cv}] video: {mp4.name}, {frames} frames in {sec} s ({v['steps']['video']['ms_per_frame']} ms/frame)")
             if not v["steps"]["video"]["ok"]:
                 say(out[-1500:])

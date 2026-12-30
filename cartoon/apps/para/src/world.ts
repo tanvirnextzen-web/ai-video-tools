@@ -1,7 +1,8 @@
 /**
  * The para from its map (assets-library/para/<name>.para.json): ground with ponds cut out, roads and
  * yards as flat shapes, and every object from the kit. Each top-level item is one Group with
- * userData {id, ground, front}: the plate renderer decides per view which go to the foreground layer.
+ * userData {id, ground, front, small}: the plate renderer decides per view which go to the foreground layer
+ * (small: ground clutter, left out between the camera and the cast).
  */
 import * as THREE from "three";
 import * as K from "./kit";
@@ -60,6 +61,9 @@ function strip(points: XZ[], width: number): XZ[] {
   }
   return [...L, ...R.reverse()];
 }
+
+/** Ground clutter: a few cm to a hand high. */
+const SMALL = new Set(["tuft", "stone", "flowers", "litter"]);
 
 /** Which way an item's front faces (its default front is +z, south). */
 const FACE: Record<string, number> = { south: 0, west: 90, north: 180, east: -90 };
@@ -120,7 +124,7 @@ export function buildWorld(map: ParaMap) {
     }
     const o = place(fn(it), it.at, it.rot ?? FACE[it.face as string] ?? 0);
     if (typeof it.y === "number") o.position.y += it.y;
-    add(o, { id: it.id ?? `${it.type}${i}`, front: !!it.front });
+    add(o, { id: it.id ?? `${it.type}${i}`, front: !!it.front, small: SMALL.has(it.type) });
   }
   // wires between consecutive poles
   const poles = map.items.filter((it) => it.type === "pole");
@@ -145,7 +149,7 @@ export function buildWorld(map: ParaMap) {
       const z = s.area[1] + r() * (s.area[3] - s.area[1]);
       if ((s.avoid ?? []).some(([x0, z0, x1, z1]) => x > x0 && x < x1 && z > z0 && z < z1)) continue;
       const sc = s.s ? s.s[0] + r() * (s.s[1] - s.s[0]) : 1;
-      add(place(BUILD[s.kind]({ s: sc, seed: s.seed * 100 + placed }), [x, z], r() * 360), { id: `scatter${si}-${placed}` });
+      add(place(BUILD[s.kind]({ s: sc, seed: s.seed * 100 + placed }), [x, z], r() * 360), { id: `scatter${si}-${placed}`, small: true });
       placed++;
     }
   }

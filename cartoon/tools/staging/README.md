@@ -1,7 +1,7 @@
 # tools/staging: an episode as data
 
 **The daily way:** one short `cartoon/stories/<id>.story.json` and
-`python -m staging daily ../stories/<id>.story.json` (see [stories/README.md](../../stories/README.md)): it writes
+`python -m staging daily ../stories/<id>.story.json [--twos]` (see [stories/README.md](../../stories/README.md)): it writes
 the two files below, the scene, a checked muted video and a report. The rest of this page is what is underneath.
 
 An episode is two files and no code:

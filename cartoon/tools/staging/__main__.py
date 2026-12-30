@@ -38,6 +38,8 @@ def main(argv=None):
     dy.add_argument("--canvas", choices=["9:16", "16:9", "both"])
     dy.add_argument("--fast", action="store_true", help="skip the per-frame staging QA")
     dy.add_argument("--workers", type=int)
+    dy.add_argument("--twos", action="store_true", default=None,
+                    help="draw every other frame, each shown twice (about half the render time)")
     pa = sub.add_parser("para")
     pa.add_argument("what", nargs="?", choices=["spots", "look"], default="spots")
     pa.add_argument("spec", nargs="?", help="para:<spot>[/view], or a set file")
@@ -58,7 +60,7 @@ def main(argv=None):
         return 0
     if a.cmd == "daily":
         from .daily import daily
-        return 0 if daily(a.story, a.canvas, a.fast, a.workers)["ok"] else 1
+        return 0 if daily(a.story, a.canvas, a.fast, a.workers, twos=a.twos)["ok"] else 1
     if a.cmd == "para":
         from . import para
         if a.what == "look":

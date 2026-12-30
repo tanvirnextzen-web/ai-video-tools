@@ -6,6 +6,7 @@ A day's video is one short file here, `<id>.story.json`. Everything else is buil
 cd cartoon/tools
 python -m staging daily ../stories/<id>.story.json            # 9:16 for Facebook
 python -m staging daily ../stories/<id>.story.json --canvas 16:9   # YouTube; --canvas both for the two
+python -m staging daily ../stories/<id>.story.json --twos   # on twos: each picture held 2 frames, ~half the CPU
 ```
 
 The output goes to `cartoon/episodes/<id>/` (not in git): `<id>-9x16.mp4`, a QA contact sheet

@@ -153,6 +153,7 @@ function render(o: RenderOpts): Plate {
   const halfFov = W / 2 / f;
   for (const g of built!.objects) {
     let layer = 0;
+    g.visible = true;                             // the world is reused across views
     if (!g.userData.ground) {
       bb.setFromObject(g);
       const cx = Math.max(bb.min.x, Math.min(E.x, bb.max.x)), cz = Math.max(bb.min.z, Math.min(E.z, bb.max.z));
@@ -160,6 +161,8 @@ function render(o: RenderOpts): Plate {
       const around = E.x > bb.min.x && E.x < bb.max.x && E.z > bb.min.z && E.z < bb.max.z; // the camera is inside it (a room, a veranda)
       const ctr = bb.getCenter(new THREE.Vector3());
       const inView = Math.abs(wrap(Math.atan2(ctr.x - E.x, -(ctr.z - E.z)) - a0)) < halfFov + 0.35;
+      // ground clutter nearer than the cast would fill a close-up (a crop of this plate) with giant blades
+      if (g.userData.small && near < dmin + 0.5) { g.visible = false; continue; }
       if (inView && near < dmin - 0.4 && !around) layer = 1;
       else if (g.userData.front) layer = 2;
     }
