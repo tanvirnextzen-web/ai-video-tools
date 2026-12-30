@@ -13,6 +13,9 @@ The output goes to `cartoon/episodes/<id>/` (not in git): `<id>-9x16.mp4`, a QA 
 per-frame staging QA and the video QA pass; otherwise the run stops and says why. It is muted (audio
 stays off until Tanvir says). Nothing is posted.
 
+What to write (audience, characters, formula, idiom bank) is in [SERIES-BIBLE.md](SERIES-BIBLE.md);
+what has been made is in [EPISODES.md](EPISODES.md).
+
 ## The format
 
 ```json
@@ -58,8 +61,15 @@ A line is `actor: text` or `actor>listener: text`, then beats in brackets:
 | `[sit]` `[stand]` | sits on the ground (people: legs out; animals: on their haunches) and gets up. Not Karim, Ma, Mitu, Rahim |
 
 `walk`, `run`, `fall` and `sit` use the side rigs, which are candidates: Tanvir locks them before a
-video with these beats is shown to anyone. While someone walks, falls or sits they can talk and make
-faces, but not point, shock, tap or catch.
+video with these beats is shown to anyone. While someone walks, falls or sits they can talk, but
+not make faces, point, shock, tap or catch (the error says when they are back: move the beat to
+`@end` or add a `[wait]`). A `[fall]` during the faller's own walk or run waits until it arrives.
+
+Keep paths clear: someone who walks or runs past another person's spot overlaps them on screen,
+and the staging QA stops the video. Send a runner away from the group, or to the far side of the
+one it runs to. Someone who is not beside a faller speaks once the fall has landed (a `[wait 3]`): the
+camera shows the fall first. A 9:16 frame holds two or three people near each other well; for four or more
+spread over the set use `--canvas 16:9`.
 
 Options in a beat: `who=karim` (the doer; the speaker otherwise), `@0.5` (seconds into the line),
 `@end`, `@end+0.3`, `@-0.4`. The camera (wide, close-ups on the speaker, two-shots on who talks to whom),

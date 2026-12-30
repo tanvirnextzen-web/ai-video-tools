@@ -41,11 +41,15 @@ Needs Node.js, FFmpeg and Python 3. Everything runs on a CPU; no GPU needed.
 
 ## 3. The daily video (the normal job)
 
-1. **Write the story.** One short file: `cartoon/stories/<id>.story.json`. The format is in
+1. **Write the story.** First read [cartoon/stories/SERIES-BIBLE.md](cartoon/stories/SERIES-BIBLE.md)
+   (who watches, the characters, the 50 s formula, the idiom bank, what never to do, the daily
+   steps) and the last 10 rows of [cartoon/stories/EPISODES.md](cartoon/stories/EPISODES.md). Then write
+   one short file, `cartoon/stories/<id>.story.json`. The format is in
    [cartoon/stories/README.md](cartoon/stories/README.md).
-   - Use a new id every day (`ep004-...`). A new id gets new marks, a new camera and a new sky.
+   - Use a new id every day (`ep005-...`). A new id gets new marks, a new camera and a new sky.
    - The story is Bangla, comedy first; the idiom is taken literally (উল্টা বুঝ).
    - Keep it to 50–55 s for Facebook.
+   - After the video: write `episodes/<id>/post.md` and add the row to EPISODES.md (bible section 10).
 2. **Run it:**
    ```bash
    cd cartoon/tools
@@ -94,8 +98,13 @@ Limits (write around them):
   the camera cuts, so a walk across the set still takes only about 3 s on screen.
 - **Karim, Ma, Mitu and Rahim cannot `[sit]`** (a lungi or saree over the legs): the run stops with
   an error. They can walk, run and fall.
-- **Nobody else may act while walking, falling or sitting:** a `[point]`, `[shock]`, `[tap]` or
-  `[catch]` by someone who is away on their side rig is an error. Lines and faces are fine.
+- **Nobody may act while walking, falling or sitting:** a `[point]`, `[shock]`, `[tap]`, `[catch]`
+  or a face (`[smile]`, `[sad]` …) by someone who is away on their side rig is an error that names
+  the time they are back: move the beat to `@end` or add a `[wait]`. Their lines are fine.
+- **A `[fall]` during its walker's own walk or run waits** until it has arrived (automatic).
+- **A tall frame (9:16) holds fewer people:** with four or more spread over the set the camera
+  covers them in close-ups and small groups; keep a 9:16 scene to two or three people near each
+  other, or make it `--canvas 16:9`.
 - **A `[stand]` needs a `[sit]` before it.** A sit with no stand lasts to the end.
 
 ## 5. When new art is needed
