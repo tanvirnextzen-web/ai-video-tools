@@ -46,6 +46,8 @@ Only `id`, `place`, `cast` and `lines` are needed. The rest:
 | `canvas` | `9:16` or `16:9` | `9:16` |
 | `props` | `[{"id": "magnet", "kind": "magnet", "mark": "front-center"}]` (kinds in `assets-library/sets/props.json`) | none |
 | `seed` | a number, for another arrangement of the same id | from `id` |
+| `acting` | `false`: no automatic gestures (only the beats written) | `true` |
+| `twos` | `true`: drawn on twos, about half the render time (Tanvir chooses) | `false` |
 
 A line is `actor: text` or `actor>listener: text`, then beats in brackets:
 
@@ -60,6 +62,15 @@ A line is `actor: text` or `actor>listener: text`, then beats in brackets:
 | `[walk X]` `[run X]` | walk or run to X (a mark, or a cast id: it stops beside them). Long walks are cut short by the camera |
 | `[fall]` | falls over and gets up. `side=back` (default) or `front`, `from=X` (what knocked it), `hold=0.9` (s on the ground) |
 | `[sit]` `[stand]` | sits on the ground (people: legs out; animals: on their haunches) and gets up. Not Karim, Ma, Mitu, Rahim |
+| `[explain X]` | the open palm out towards X (default: the one spoken to), held through the line, beating on the stresses |
+| `[think]` `[chest]` `[shrug]` | a fist under the chin; a hand on the chest ("আমি"); both palms out low, shoulders up |
+| `[fist X]` `[no]` | a fist raised at X and shaken, angry brows; the head shakes |
+
+People act on their own: a line with no gesture of its own gets one from its text ("আমি" first: chest; a
+question: explain or shrug; "হুম / ভাবি / মনে হয়": think; a long line: explain), about a third stay
+still, and the one spoken to raises their brows as a "!" or "?" lands. A beat you write on a line always
+wins. `"acting": false` in the story turns this off. While someone gestures, their close-up opens to the
+waist so the hands are in. Animals have no arms: their beats are faces, looks, `tap`, walks.
 
 `walk`, `run`, `fall` and `sit` use the side rigs, which are candidates: Tanvir locks them before a
 video with these beats is shown to anyone. While someone walks, falls or sits they can talk, but

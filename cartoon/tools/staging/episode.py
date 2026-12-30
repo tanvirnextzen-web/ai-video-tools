@@ -39,6 +39,18 @@ overshoot as it lands, a settle; the body squashes before it and stretches into 
            the ground, legs out in front; an animal: back on its haunches) and stays down,
            talking as the side drawing, until its `stand`. Not for a long cloth (lungi, saree) yet
   stand    who: up again, and back to the front drawing
+  explain  who, to (place), duration: the open palm out towards them at chest height, held through the line,
+           the forearm beating on the stressed syllables (the talking gesture of TV cut-out cartoons)
+  think    who, duration: a fist under the chin, brows up, the head tilted
+  chest    who, duration: an open hand on the chest ("আমি", "আমার")
+  shrug    who, duration: both open hands out low, shoulders up, brows up, head tilted
+  fist     who, to (place), duration: a fist raised towards them, shaken; angry brows
+  no       who, duration: the head shakes (three quick tilts)
+Automatic acting (`"acting": false` in the episode turns it off): a person's line with no gesture of its own
+gets one picked from its text (seeded by the line, so a build is the same each time): "আমি / আমার" first ->
+chest, a question -> explain or shrug, "হুম / ভাবি / মনে হয়" -> think, a long line -> explain; about a third of the lines stay
+still, and the same gesture never twice running (a second explain is held higher). The one spoken to reacts at the line's end, at most
+times: brows up on "!" or "?", angry brows back at a fist. Explicit beats on a line always win.
 Automatic: listeners look at the speaker, everyone follows a flying prop, a pointer looks where it
 points; quads swish their tails and flick their ears on events; lips follow the voices.
 """
@@ -56,7 +68,7 @@ from bn_visemes import cues as bn_cues  # noqa: E402
 from rigkit import add_elbow_tracks, add_joint_tracks  # noqa: E402
 
 E, OUT, IN = "sineInOut", [0.33, 1, 0.68, 1], [0.5, 0, 0.75, 0]
-EPISODE_KEYS = {"staging", "mood", "weather", "voices", "duration", "shots", "props", "lines", "beats", "about"}
+EPISODE_KEYS = {"staging", "mood", "weather", "voices", "duration", "shots", "props", "lines", "beats", "about", "acting"}
 LINE_KEYS = {"id", "actor", "text", "at", "after", "gap", "duration", "to", "offscreen", "about"}
 PROP_KEYS = {"id", "kind", "mark", "dx", "dy", "x", "y", "rotation", "scale", "z", "shadow", "about"}
 BEAT_KEYS = {"do", "who", "prop", "at", "line", "end", "offset", "to", "over", "hand", "duration", "hold", "tug",
@@ -67,10 +79,15 @@ SIT = 0.5            # s: down into the sit (and up out of it)
 REST = {"rotation": 0.0, "squash": 0.0, "scaleX": 1.0}
 FACES = {"smile": {"mouth": ["smile", "smile3"]}, "happy": {"mouth": ["smile", "smile3"], "brows": ["raised"]},
          "surprised": {"brows": ["raised"], "mouth": ["o", "wide", "meow"]}, "angry": {"brows": ["angry"], "mouth": ["closed"]},
-         "sad": {"brows": ["sad"], "mouth": ["closed"]}}
-REACH = {"shock": 2.4, "point": 1.9, "catch": 1.6}      # how much wider than at rest a gesture makes the figure
+         "sad": {"brows": ["sad"], "mouth": ["closed"]},
+         "think": {"brows": ["raised"], "eyes": ["half"]}, "surprised_brows": {"brows": ["raised"]},
+         "angry_brows": {"brows": ["angry"]}}
+REACH = {"shock": 2.4, "point": 1.9, "catch": 1.6, "explain": 1.7, "shrug": 1.8, "fist": 1.6, "think": 1.2, "chest": 1.1}      # how much wider than at rest a gesture makes the figure
 IDLE = 1.2           # s: nothing to look at for this long, the head comes back to the front
-LOOK, LOOK_MAX = 2.6, 3.5     # degrees: a head turn towards someone (front-view heads: a tilt, never past 3.5)
+LOOK, LOOK_MAX = 2.6, 3.5
+GESTURES = ("explain", "think", "chest", "shrug", "fist", "no")
+ARMS = {"point", "shock", "catch", "explain", "think", "chest", "shrug", "fist"}   # beats that take an arm
+AWAY = {"walk", "run", "fall", "sit", "stand"}     # degrees: a head turn towards someone (front-view heads: a tilt, never past 3.5)
 
 
 def _sign(v):
@@ -239,6 +256,8 @@ class Episode:
         self.events = []                         # (t, x): something happens there (tails swish, ears flick)
         self.heaps = {}                          # place -> spoons landed on its heap
         self.arm_free = {}                       # arm channel -> (its hold's end, when it is home)
+        self.tilts = []                          # (actor, t0, t1, deg): a held head tilt over the looks
+        self.noes = []                           # (actor, t0, t1): a head shake: the looks leave it
 
     # ------------------------------------------------------------------ times and places
     def lines_timed(self):
@@ -308,6 +327,8 @@ class Episode:
     # ------------------------------------------------------------------ building
     def build(self):
         lines = self.lines_timed()
+        if self.ep.get("acting", True):
+            self.ep = dict(self.ep, beats=self.ep.get("beats", []) + self.auto_acting())
         d = self.ep.get("duration", self.staging.get("duration"))
         dur = self.t(d) if isinstance(d, dict) else float(d)
         self.duration = dur
@@ -393,18 +414,25 @@ class Episode:
             for _, t, up in sits:
                 self.actors[n].away.append((t + SWAP, (up + SIT + 0.05 + SWAP) if up is not None else self.duration + 1))
         for b in beats:
+            if b.get("_auto") and b["who"] not in self.actors:
+                continue
+            if b.get("_auto") and not self.actors[b["who"]].rig.human and b["do"] != "emote":
+                continue
             extra = {k for k in set(b) - BEAT_KEYS if not k.startswith("_")}
             if extra:
                 raise ValueError(f"beat {b.get('do')} at {b.get('at', b.get('line'))}: unknown field(s) {sorted(extra)}")
             fn = getattr(self, "do_" + b["do"], None)
             if fn is None:
-                raise ValueError(f"unknown beat {b['do']!r}: point, shock, catch, fly, tap, emote, look, walk, run, fall, sit, stand")
+                raise ValueError(f"unknown beat {b['do']!r}: point, shock, catch, fly, tap, emote, look, walk, run, fall, sit, stand, "
+                                 f"{', '.join(GESTURES)}")
             t = self.beat_time(b)
             for a in self.actors.values():
                 a.goto(t)
             who = b.get("who")
             if who in self.actors and b["do"] not in ("walk", "run", "fall", "look", "sit", "stand"):
                 busy = self.actors[who].busy(t - 0.15, t + b.get("duration", 1.0))
+                if busy and b.get("_auto"):
+                    continue                     # an automatic gesture gives way
                 if busy:
                     raise ValueError(f"{b['do']} at {t:.2f} s: {who} is walking or down then ({busy[0]:.2f}-{busy[1]:.2f} s): "
                                      f"put the beat after it")
@@ -416,6 +444,7 @@ class Episode:
                 self.script.append({"at": at, "actor": who, "action": "say", "text": ln["text"],
                                     "duration": d, "bubble": False, "cues": cues})
         self.auto_looks()
+        self.heads_over_looks()
         for a in self.actors.values():
             if not a.rig.human:
                 self.animal_life(a)
@@ -944,6 +973,210 @@ class Episode:
             # on to what pulls it (the slide whistle is its sound: no landing ding)
             self.do_fly({"prop": pid, "to": tug, "heap": b.get("heap", True), "silent": True, "spin": 0.7},
                         t_rel + 0.02, start=(px, py))
+
+
+    # ------------------------------------------------------------------ acting: gestures and reactions
+    def _body_pt(self, a, part):
+        """A world point on the body: the chin or the chest (from the head and body bones)."""
+        hb, bb = a.rig.bones["head"], a.rig.bones["body"]
+        if part == "chin":
+            n, top = hb["from"], hb["to"]
+            return a.world((n[0] + 0.14 * (top[0] - n[0]), n[1] + 0.14 * (top[1] - n[1])))
+        n, base = bb["to"], bb["from"]
+        return a.world((n[0] + 0.2 * (base[0] - n[0]), n[1] + 0.2 * (base[1] - n[1])))
+
+    def _span(self, b, t, default):
+        if "duration" in b:
+            return b["duration"]
+        ln = self.by_line.get(b.get("line")) if not b.get("end") else None
+        return max(0.8, ln["at"] + ln["duration"] - t - 0.1) if ln else default
+
+    def _toward(self, a, b, t):
+        """The x it gestures towards: `to`, else the one its line is said to, else the nearest other actor."""
+        to = b.get("to")
+        if to is None and b.get("line"):
+            to = self.by_line[b["line"]].get("to")
+        if to is not None:
+            return self.place(to, t)[0]
+        others = [o for o in self.actors.values() if o is not a]
+        return min(others, key=lambda o: abs(o.x - a.x)).x if others else a.x + 1
+
+    def _human(self, a, what):
+        if not a.rig.human:
+            raise ValueError(f"{what}: {a.id} has no arms")
+
+    def _beat_arm(self, a, ch, t0, t1, target, amp, every=0.55):
+        """Small beats of a held bone on the stressed syllables of the actor's lines in [t0, t1]."""
+        times = []
+        for ln in self.lines:
+            if ln["actor"] != a.id:
+                continue
+            for c in ln["cues"]:
+                tc = ln["at"] + c["start"]
+                if t0 < tc < t1 and c["value"] in ("C", "D", "E") and (not times or tc - times[-1] >= every):
+                    times.append(tc)
+        if not times:
+            return
+        keys = [[t0, target]]
+        for k, tc in enumerate(times):
+            sg = 1 if k % 2 == 0 else -0.7
+            keys += [[tc - 0.06, target], [tc + 0.06, round(target + sg * amp, 2), OUT], [tc + 0.24, target, E]]
+        keys.append([max(t1, keys[-1][0] + 0.01), target])
+        self.tr.put(ch, keys)
+
+    def do_explain(self, b, t):
+        a = self.actors[b["who"]]
+        self._human(a, "explain")
+        tx = self._toward(a, b, t)
+        side = b.get("hand") or self.side_towards(a, tx)
+        dur = self._span(b, t, 1.4)
+        out_ = 1 if tx > a.x else -1
+        # forward and a little down, the palm offered; or the forearm raised, the palm at shoulder height
+        goal = a.reach(side, (out_ * 0.9, -0.05), frac=0.78) if b.get("_high") else a.reach(side, (out_ * 1.0, 0.55), frac=0.8)
+        ru, rl = a.solve(side, goal)
+        self.arm(a, side, t - 0.12, t + 0.2, t + dur, ru, rl, hand="open")
+        self._beat_arm(a, a.ch(f"bones.armL_{side}.rotation"), t + 0.45, t + dur - 0.15, rl, 5.0)
+        self.weight(a, t - 0.05, -0.01, 0.01)
+        self.lean(a, t, t + dur, 0.8 * out_)
+
+    def do_think(self, b, t):
+        a = self.actors[b["who"]]
+        self._human(a, "think")
+        dur = self._span(b, t, 1.6)
+        side = b.get("hand") or "R"
+        cx, cy = self._body_pt(a, "chin")
+        goal = (cx + (-1 if side == "R" else 1) * 0.02 * a.p["height"], cy + 0.035 * a.p["height"])
+        ru, rl = a.solve(side, goal)
+        self.arm(a, side, t - 0.12, t + 0.28, t + dur, ru, rl, hand="fist", over=0.05)
+        self.face(a, t + 0.1, t + dur, "think")
+        self.lean(a, t, t + dur, -0.6 if side == "R" else 0.6)
+
+    def do_chest(self, b, t):
+        a = self.actors[b["who"]]
+        self._human(a, "chest")
+        dur = self._span(b, t, 1.0)
+        tx = self._toward(a, b, t)
+        side = b.get("hand") or ("R" if tx > a.x else "L")         # the far hand: it crosses to the chest
+        cx, cy = self._body_pt(a, "chest")
+        goal = (cx + (1 if side == "R" else -1) * 0.015 * a.p["height"], cy)
+        ru, rl = a.solve(side, goal)
+        self.arm(a, side, t - 0.1, t + 0.22, t + dur, ru, rl, hand="open", over=0.05)
+        self.weight(a, t - 0.04, -0.012, 0.012)
+        self.lean(a, t, t + dur, -0.5 * _sign(tx - a.x))
+
+    def do_shrug(self, b, t):
+        a = self.actors[b["who"]]
+        self._human(a, "shrug")
+        dur = self._span(b, t, 1.1)
+        for k, side in enumerate(("R", "L")):
+            out_ = -1 if side == "R" else 1
+            goal = a.reach(side, (out_ * 0.9, 1.0), frac=0.82)    # palms out low beside the hips
+            ru, rl = a.solve(side, goal)
+            lag = 0.06 * k
+            self.arm(a, side, t - 0.1 + lag, t + 0.2 + lag, t + dur, ru, rl, hand="open")
+        self.weight(a, t - 0.02, 0.02, -0.025)                      # the shoulders come up
+        self.face(a, t + 0.05, t + dur, "surprised_brows")
+        self.tilt(a, t, t + dur, 2.6)
+
+    def do_fist(self, b, t):
+        a = self.actors[b["who"]]
+        self._human(a, "fist")
+        tx = self._toward(a, b, t)
+        side = b.get("hand") or self.side_towards(a, tx)
+        dur = self._span(b, t, 1.2)
+        out_ = 1 if tx > a.x else -1
+        goal = a.reach(side, (out_ * 0.55, -0.35), frac=0.72)     # raised in front of the shoulder
+        ru, rl = a.solve(side, goal)
+        self.arm(a, side, t - 0.12, t + 0.18, t + dur, ru, rl, hand="fist")
+        ch = a.ch(f"bones.armL_{side}.rotation")
+        keys = [[t + 0.32, rl]]
+        for k in range(3):                                          # shaken three times
+            t0 = t + 0.32 + 0.2 * k
+            keys += [[t0 + 0.07, round(rl - 8, 2), OUT], [t0 + 0.17, round(rl + 3, 2), E]]
+        keys.append([max(t + dur, keys[-1][0] + 0.05), rl])
+        self.tr.put(ch, keys)
+        self.face(a, t, t + dur, "angry")
+        self.lean(a, t, t + dur, 1.2 * out_)
+
+    def do_no(self, b, t):
+        self.noes.append((b["who"], t))          # put over the looks once they are made (heads_over_looks)
+
+    def tilt(self, a, t0, t1, deg):
+        self.tilts.append((a.id, t0, t1, deg))
+
+    def heads_over_looks(self):
+        """The held tilts (think, shrug) and the head shakes, over the head turns the looks made."""
+        for who, t0, t1, deg in self.tilts:
+            ch = self.actors[who].ch("bones.head.rotation")
+            b0, b1 = self.tr.value(ch, t0, 0.0), self.tr.value(ch, t1 + 0.35, 0.0)
+            self.tr.put(ch, [[t0 - 0.05, b0], [t0 + 0.22, round(b0 + deg, 2), OUT], [t1, round(b0 + 0.85 * deg, 2)],
+                             [t1 + 0.35, b1, E]], rest=0)
+        for who, t in self.noes:
+            ch = self.actors[who].ch("bones.head.rotation")
+            base = self.tr.value(ch, t, 0.0)
+            keys = [[t - 0.05, base]]
+            for k, d in enumerate((3.2, -3.2, 2.6, -2.0)):
+                keys.append([t + 0.1 + 0.12 * k, round(base + d, 2), E])
+            keys.append([t + 0.65, self.tr.value(ch, t + 0.65, 0.0), E])
+            self.tr.put(ch, keys, rest=0)
+
+    def react(self, who, t, face):
+        """A listener's reaction at t: brows (and a face) for a beat."""
+        a = self.actors.get(who)
+        if a is None or a.busy(t - 0.1, t + 0.8):
+            return
+        self.face(a, t, t + 0.75, face)
+
+    def auto_acting(self):
+        """Gestures for the lines that have none of their own, picked from the text (see the docstring)."""
+        beats = self.ep.get("beats", [])
+        own = {(b.get("who"), b.get("line")) for b in beats if b.get("do") in ARMS | AWAY}
+        away = {}                                    # who -> line indexes after a walk/sit until the next stand
+        for b in beats:
+            if b.get("do") in AWAY and b.get("line") in self.by_line:
+                away.setdefault(b["who"], []).append((self.by_line[b["line"]]["at"], b["do"]))
+        out, last = [], {}
+        for ln in self.lines:
+            who, text = ln["actor"], ln["text"]
+            if (who, ln["id"]) in own or ln.get("offscreen") or ln["duration"] < 0.9:
+                continue
+            gone = [(t, d) for t, d in away.get(who, []) if t <= ln["at"] + ln["duration"]]
+            if gone and (gone[-1][1] == "sit" or ln["at"] - gone[-1][0] < (6.0 if gone[-1][1] == "fall" else 4.0)):
+                continue                             # walking, down or sitting then: the staging decides
+            rnd = random.Random(f"{self.out.stem}:{ln['id']}")
+            words = text.replace("!", " ").replace("?", " ").replace(",", " ").split()
+            pick = None
+            if any(w.startswith(("আমি", "আমার", "আমাকে")) for w in words[:2]):
+                pick = "chest"
+            elif text.rstrip().endswith("?"):
+                pick = "shrug" if rnd.random() < 0.35 else "explain"
+            elif "!" in text and any(b.get("do") == "emote" and b.get("face") == "angry" and b.get("line") == ln["id"] for b in beats):
+                pick = "fist"
+            elif any(k in text for k in ("হুম", "ভাব", "মনে হয়", "কী করি", "কি করি")):
+                pick = "think"
+            elif ln["duration"] >= 1.7:
+                pick = "explain"
+            high = False
+            if pick and last.get(who, (None,))[0] == pick:
+                if pick == "explain":                # the hand the other height this time (the far hand would
+                    high = not last[who][1]          # cross the body and read as a hand on the belly)
+                else:
+                    pick = None                      # never the same gesture twice running
+            if pick and rnd.random() < 0.3:
+                pick = None                          # a third of the lines stay still
+            last[who] = (pick, high)
+            if pick:
+                b = {"do": pick, "who": who, "line": ln["id"], "offset": 0.15, "_auto": True}
+                if high:
+                    b["_high"] = True
+                out.append(b)
+            to = ln.get("to")
+            if to and to != who and (pick == "fist" or rnd.random() < 0.6):   # the one spoken to reacts as it lands
+                face = "angry_brows" if pick == "fist" else ("surprised_brows" if "!" in text or text.rstrip().endswith("?") else None)
+                if face:
+                    out.append({"do": "emote", "who": to, "line": ln["id"], "end": True, "offset": -0.2,
+                                "face": face, "duration": 0.8, "_auto": True})
+        return out
 
     # ------------------------------------------------------------------ automatic: looks, animals' life
     def auto_looks(self):

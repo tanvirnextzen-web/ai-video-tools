@@ -27,6 +27,8 @@ A line is `actor[>listener]: text [beat] [beat]...`. The line's length comes fro
   fly <prop> <to> [over=<place>] · catch <prop> [tug=<place>] · wait <s> (a pause before this line)
   walk <place> · run <place> (to a mark, or up to someone) · fall [side=back|front] [from=<id>] [hold=<s>]
   sit [<place to face>] · stand
+  explain [<place>] · think · chest · shrug · fist [<place>] · no   (gestures; lines without one get one picked
+  from the text unless the story says "acting": false)
 The doer is the speaker unless `who=<id>`. `@0.5` is 0.5 s into the line, `@end`, `@end+0.3`, `@-0.4`.
 A place is a cast id, a prop id or a mark of the place.
 """
@@ -40,7 +42,7 @@ from pathlib import Path
 from .sets import ASSETS, CARTOON, LIB
 
 STORY_KEYS = {"id", "title", "about", "place", "view", "mood", "weather", "canvas", "cast", "props", "lines",
-              "duration", "seed", "twos"}
+              "duration", "seed", "twos", "acting"}
 MOODS = ["morning", "day", "afternoon", "evening", "night"]
 MOOD_ODDS = [3, 4, 4, 3, 1]
 WEATHERS = ["clear", "cloudy", "windy", "drizzle", "rain", "fog"]
@@ -146,8 +148,12 @@ def parse_line(i, s, cast):
                 raise ValueError(f"line {i + 1}: [fall side=back|front]")
             if kw.get("from") and kw["from"] not in cast:
                 raise ValueError(f"line {i + 1}: [fall from={kw['from']}]: not in the cast")
-        elif do not in ("tap", "shock", "stand"):
+        elif do in ("explain", "fist"):
+            if pos:
+                b["to"] = pos[0]
+        elif do not in ("tap", "shock", "stand", "think", "chest", "shrug", "no"):
             raise ValueError(f"line {i + 1}: unknown beat [{do}]: tap shock point look fly catch emote walk run fall sit stand wait "
+                             f"explain think chest shrug fist no "
                              f"or a face ({', '.join(sorted(FACES))})")
         if do != "fly":
             b["who"] = kw.pop("who", who)
@@ -275,6 +281,8 @@ def from_story(story_path, out_dir=None, attempt=0):
     episode = {"about": s.get("title", sid), "staging": f"{sid}.staging.json",
                "duration": s.get("duration", {"line": lines[-1]["id"], "end": True, "offset": END_HOLD}),
                "props": s.get("props", []), "lines": lines, "beats": beats}
+    if s.get("acting") is False:
+        episode["acting"] = False
     if (story_path.parent / "voice-timeline.json").exists():
         episode["voices"] = str((story_path.parent / "voice-timeline.json").resolve())
     return staging, episode, out_dir

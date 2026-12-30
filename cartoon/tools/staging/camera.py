@@ -9,7 +9,8 @@ Shot types (subjects are figure boxes: feet at the mark, the drawn height and wi
   full       the subjects head to toe, tight
   two/group  the subjects from the knees up (the bottom edge may cut the legs)
   medium     one subject (or more) from the hips up
-  close      a human's head and shoulders (the cast's heads are big: the top half); a quad's whole body
+  close      a human's head and shoulders (the cast's heads are big: the top half), down to the waist while
+             they gesture (a `reach` over the shot); a quad's whole body
 
 Each shot is one slow move (every shot moves a little: far things then move less than near ones):
   {"push": 0.05}  ends on the framing, starts 5 % wider       {"pull": 0.05}  the other way
@@ -70,7 +71,9 @@ def frame_box(kind, subjects):
         if all(s["kind"] == "quad" for s in subjects):       # small: the whole body, room round it
             pad = 0.1 * h
             return (full[0] - pad, tops - 0.28 * h, full[2] + pad, full[3] + 0.17 * h), 0.4
-        bottom = max(s["y"] - (0.5 * s["height"] if s["kind"] == "human" else -0.06 * s["height"]) for s in subjects)
+        # head and shoulders; down to the waist while someone gestures, so the hands are in (as TV singles are)
+        bottom = max(s["y"] - ((0.3 if s.get("gesture") else 0.5) * s["height"] if s["kind"] == "human" else -0.06 * s["height"])
+                     for s in subjects)
         pad = 0.05 * h
         return (full[0] - pad, tops - 0.12 * h, full[2] + pad, bottom), 0.3
     raise ValueError(f"unknown shot type {kind!r}; types: {TYPES}")
@@ -230,7 +233,7 @@ def plan(shots, placed, canvas, bounds, duration, strict=True, marks=None, fps=N
         placed = placed_at(placed_all, moves, t0, t1)
         for n, r0, r1, wide in reach:
             if n in placed and r0 < t1 and r1 > t0:
-                placed[n] = dict(placed[n], width=max(placed[n]["width"], placed_all[n]["width"] * wide))
+                placed[n] = dict(placed[n], width=max(placed[n]["width"], placed_all[n]["width"] * wide), gesture=True)
         on = s.get("on") or list(placed)
         missing = [n for n in on if n not in placed]
         if missing:
