@@ -262,6 +262,7 @@ export const SpringPhysicsSchema = z.strictObject({
   gravity: Vec2Schema.optional(),
   inertia: Unit.optional(),
   mix: Unit.optional(),
+  limit: z.number().positive().max(180).optional().describe("Soft limit (degrees) of each bone's swing off its animated angle: small swings unchanged, a hard jolt eases towards it. Default: none"),
 });
 
 export const JigglePhysicsSchema = z.strictObject({

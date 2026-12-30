@@ -221,6 +221,25 @@ describe.skipIf(!hasFfmpeg)("renderVideo", () => {
     expect(Buffer.compare(readFileSync(join(out, "00002.png")), still)).toBe(0);
   }, 60000);
 
+  it("animates on twos: every other frame drawn, each held for two frames, the count kept", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "toon-twos-"));
+    const file = tinyScene(dir);
+    const out = join(dir, "frames");
+    const r = await renderVideo(file, { out, width: 160, from: 0.5, workers: 2, hold: 2 });
+    expect(r).toMatchObject({ format: "png", frames: 5 });
+    expect(readdirSync(out).sort()).toEqual(["00000.png", "00001.png", "00002.png", "00003.png", "00004.png"]);
+    const png = (i: number) => readFileSync(join(out, `0000${i}.png`));
+    expect(Buffer.compare(png(0), png(1))).toBe(0);
+    expect(Buffer.compare(png(2), png(3))).toBe(0);
+    const ev = await loadEvaluable(file);
+    const still = new Rasterizer({ width: 160, height: 120 }).png(frameToSVG(ev.frameAtTime(0.7)));
+    expect(Buffer.compare(png(2), still)).toBe(0); // the held picture is the one of its first frame
+    const mp4 = join(dir, "twos.mp4");
+    await renderVideo(file, { out: mp4, workers: 2, hold: 2, mute: true });
+    const probe = execFileSync("ffprobe", ["-v", "error", "-count_frames", "-show_entries", "stream=nb_read_frames", "-of", "csv=p=0", mp4], { encoding: "utf8" });
+    expect(probe.trim()).toBe("10");
+  }, 60000);
+
   it("fails clearly on a missing audio file before rendering", async () => {
     const dir = mkdtempSync(join(tmpdir(), "toon-bad-"));
     const file = tinyScene(dir, { audio: { x: "missing.wav" }, script: [{ at: 0, action: "sound", audio: "x" }] });

@@ -100,14 +100,18 @@ def _human_tracks(w, roll, hold, run=False):
 # Secondary motion (engine springs, packages/core/src/physics.ts: stiffness 0-1 is 0.5-5 Hz, quadratic;
 # damping 0-1 is a damping ratio of 0.04-1). Tuned from anime-pilot's hair and coat springs (MIT):
 # about 2-2.7 Hz with a damping ratio near 0.5, so a part settles in about two swings.
-CLOTH_SPRING = {"stiffness": 0.55, "damping": 0.48, "gravity": 1000}
-TAIL_SPRING = {"stiffness": 0.6, "damping": 0.42}
+# `limit`: a soft cap (degrees) on the swing, as anime-pilot caps hair at 15 degrees: a sprint's stop or a
+# fall eases the part towards it instead of whipping it round.
+CLOTH_SPRING = {"stiffness": 0.55, "damping": 0.48, "gravity": 1000, "limit": 20}
+TAIL_SPRING = {"stiffness": 0.6, "damping": 0.42, "limit": 35}
 
 
 def run_params(w):
     """A run from a rig's walk: longer, higher, quicker steps with a flight (both feet off the ground)."""
-    # (steps 1.35 times the walk's: a longer one is out of a short leg's reach without a deep crouch)
-    return dict(w, T=round(w["T"] * 0.5, 3), STEP=w["STEP"] * 1.35, LIFT=w["LIFT"] * 1.7, STANCE=0.38,
+    # (steps 1.35 times the walk's: a longer one is out of a short leg's reach without a deep crouch.)
+    # Each foot is down 30% of a 0.55 s cycle, so the body flies 40% of it: a run reads by its flight
+    # (anime-pilot's jog: 23% of 0.68 s; ours was 38% of 0.46 s, a shuffle). About the same speed.
+    return dict(w, T=round(w["T"] * 0.6, 3), STEP=w["STEP"] * 1.35, LIFT=w["LIFT"] * 1.7, STANCE=0.3,
                 SWING=w["SWING"] * 1.5)
 
 
@@ -133,7 +137,7 @@ def finish_human(doc, walk=None, visemes=None, roll=True, hold=False):
     cloth = [b["id"] for b in doc["skeleton"] if b["id"].startswith("cloth_")]
     if cloth:
         doc["physics"] = [{"type": "spring", "bones": [c], "stiffness": CLOTH_SPRING["stiffness"], "damping": CLOTH_SPRING["damping"],
-                           "inertia": 1, "gravity": [0, CLOTH_SPRING["gravity"]]} for c in cloth]
+                           "inertia": 1, "gravity": [0, CLOTH_SPRING["gravity"]], "limit": CLOTH_SPRING["limit"]} for c in cloth]
     doc["behaviors"] = [
         {"type": "blink", "id": "blink", "part": "eyes", "open": "open", "closed": "closed", "interval": [1.8, 2.8], "duration": 0.14},
         {"type": "breathe", "id": "breathe", "bone": "body", "amount": 0.012, "period": 3.0},

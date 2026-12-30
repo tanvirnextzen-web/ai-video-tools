@@ -122,7 +122,10 @@ export function bakePhysics(rig: Rig, opts: BakeOptions): PhysicsBake {
           const desired = apply(Ainv, parts![j].p);
           const p = rig.bones[b].parent;
           const flip = p >= 0 && world[p][0] * world[p][3] - world[p][1] * world[p][2] < 0 ? -1 : 1;
-          const delta = wrapAngle(angleOf(sub(desired, from)) - angleOf(sub(next, from))) * flip;
+          const raw = wrapAngle(angleOf(sub(desired, from)) - angleOf(sub(next, from))) * flip;
+          // A soft limit (degrees): small swings pass unchanged, a hard jolt (a sprint's stop, a fall)
+          // eases towards ±limit instead of whipping the part round.
+          const delta = def.limit > 0 ? def.limit * Math.tanh(raw / def.limit) : raw;
           s.brot[b] += delta;
           computeWorld(rig, s, world);
           deltas.push(delta);

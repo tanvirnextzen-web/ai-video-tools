@@ -43,6 +43,11 @@ export interface RenderVideoOptions {
   mute?: boolean;
   /** Extra font files or folders (searched before the system fonts). */
   fonts?: string[];
+  /**
+   * Draw a new picture every `hold` frames and hold it (2: "on twos", as TV cartoons are animated):
+   * the video keeps its frame rate, about 1/hold of the frames are rendered. Default 1 (every frame).
+   */
+  hold?: number;
   onProgress?: (done: number, total: number) => void;
   onWarning?: (message: string) => void;
 }
@@ -111,6 +116,9 @@ export async function renderVideo(file: string, opts: RenderVideoOptions): Promi
   const to = Math.min(doc.duration, opts.to ?? doc.duration);
   if (!(to > from)) throw new Error(`nothing to render: from ${from} s to ${to} s`);
   const count = Math.max(1, Math.ceil((to - from) * fps - 1e-6));
+  const hold = Math.max(1, Math.round(opts.hold ?? 1));
+  // Pictures drawn: picture j is frame j × hold, written `hold` times (fewer at the very end).
+  const drawn = Math.ceil(count / hold);
   const aspect = doc.height / doc.width;
   let width = opts.width ?? (opts.height ? opts.height / aspect : doc.width);
   let height = opts.height ?? (opts.width ? opts.width * aspect : doc.height);
@@ -135,7 +143,7 @@ export async function renderVideo(file: string, opts: RenderVideoOptions): Promi
     if (png) mkdirSync(out, { recursive: true });
     const ff = png ? undefined : startFfmpeg(ffmpegArgs({ format, width, height, fps, out, wav, crf: opts.crf, transparent: opts.transparent }));
 
-    const n = Math.max(1, Math.min(opts.workers ?? Math.min(8, availableParallelism() - 1), count));
+    const n = Math.max(1, Math.min(opts.workers ?? Math.min(8, availableParallelism() - 1), drawn));
     const workerData: WorkerData = { file: resolve(file), width, height, transparent: !!opts.transparent, png, fonts: opts.fonts ?? [] };
     const spec = workerSpec();
     const workers = Array.from({ length: n }, () => new Worker(spec.url, { workerData, execArgv: spec.execArgv }));
@@ -157,9 +165,9 @@ export async function renderVideo(file: string, opts: RenderVideoOptions): Promi
           fail(e);
         };
         const dispatch = () => {
-          while (idle.length && next < count && next < written + window) {
+          while (idle.length && next < drawn && next < written + window) {
             const w = idle.pop()!;
-            w.postMessage({ index: next, time: from + next / fps } satisfies WorkerRequest);
+            w.postMessage({ index: next, time: from + (next * hold) / fps } satisfies WorkerRequest);
             next++;
           }
         };
@@ -171,7 +179,10 @@ export async function renderVideo(file: string, opts: RenderVideoOptions): Promi
             while (ready.has(written)) {
               const buf = ready.get(written)!;
               ready.delete(written);
-              if (ff && !ff.stdin.write(buf)) await Promise.race([new Promise((r) => ff.stdin.once("drain", r)), ff.dead]);
+              const copies = Math.min(hold, count - written * hold);
+              for (let c = 0; c < copies; c++) {
+                if (ff && !ff.stdin.write(buf)) await Promise.race([new Promise((r) => ff.stdin.once("drain", r)), ff.dead]);
+              }
               written++;
               dispatch();
             }
@@ -181,7 +192,7 @@ export async function renderVideo(file: string, opts: RenderVideoOptions): Promi
             flushing = false;
           }
           if (ready.has(written)) void flush();
-          if (written === count) done();
+          if (written === drawn) done();
         };
         ff?.dead.catch((e: unknown) => fail1(e as Error));
         for (const w of workers) {
@@ -196,9 +207,9 @@ export async function renderVideo(file: string, opts: RenderVideoOptions): Promi
             if (m.type === "frame") {
               const buf = Buffer.from(m.data);
               finished++;
-              opts.onProgress?.(finished, count);
+              opts.onProgress?.(finished, drawn);
               if (png) {
-                writeFileSync(join(out, `${String(m.index).padStart(5, "0")}.png`), buf);
+                for (let c = 0; c < Math.min(hold, count - m.index * hold); c++) writeFileSync(join(out, `${String(m.index * hold + c).padStart(5, "0")}.png`), buf);
                 ready.set(m.index, Buffer.alloc(0));
               } else ready.set(m.index, buf);
               void flush();

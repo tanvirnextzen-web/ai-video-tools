@@ -27,6 +27,6 @@ npx tsx ../../../packages/cli/src/bin.ts check walktest.scene.json
 - `toon check` 0 errors; video QA passed (10.5 s).
 
 ## Known limits (for the lock review)
-- The gamchha swings as two stiff pieces on springs (from the shoulder and from the neck): it lags a start or a stop and settles in about two swings. It does not bend along its length. The body placement is pinned in `build_rig.py` (the 6 GB search's result).
+- The gamchha swings as two stiff pieces on springs (from the shoulder and from the neck): it lags a start or a stop and settles in about two swings. It does not bend along its length, and it swings at most about 20° (the spring's soft `limit`), so a run or a fall does not throw it round. The body placement is pinned in `build_rig.py` (the 6 GB search's result).
 - The lungi doesn't swing as he walks.
 - The sheet's feet are cut off at the bottom, so the sandals are Gemini's at a measured scale.

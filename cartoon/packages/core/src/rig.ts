@@ -155,6 +155,8 @@ export type RigPhysics =
       gravity: Vec2;
       inertia: number;
       mix: number;
+      /** Soft limit of each bone's swing off its animated angle (degrees); 0: none. */
+      limit: number;
     }
   | { type: "jiggle"; bone: number; stiffness: number; damping: number; translate: number; squash: number; mix: number };
 
@@ -647,6 +649,7 @@ export function compileRig(doc: ToonDoc, options: CompileRigOptions = {}): Rig {
         gravity: def.gravity ?? [0, 0],
         inertia: def.inertia ?? 1,
         mix: def.mix ?? 1,
+        limit: def.limit ?? 0,
       };
     }
     return {

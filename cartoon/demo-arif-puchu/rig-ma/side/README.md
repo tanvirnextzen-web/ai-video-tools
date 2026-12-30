@@ -27,6 +27,6 @@ npx tsx ../../../packages/cli/src/bin.ts check walktest.scene.json
 - `toon check` 0 errors; video QA passed (10.5 s).
 
 ## Known limits (for the lock review)
-- The pallu swings from the shoulder on a spring (it trails a start or a stop). The saree's hem does not move (Gemini's walking saree poses, `07` row 1, are not used yet).
+- The pallu swings from the shoulder on a spring (it trails a start or a stop), at most about 20° (the spring's soft `limit`). The saree's hem does not move (Gemini's walking saree poses, `07` row 1, are not used yet).
 - Her near arm hangs a little behind the sheet's (the sheet's arm bends forward a little).
 - The "wide" eye is Gemini's white round eye: check it on `build/face.png` before the lock.

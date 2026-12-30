@@ -311,6 +311,23 @@ describe("physics", () => {
       });
     expect(run()).toEqual(run());
   });
+
+  it("keeps a spring's swing inside its limit, softly, on a violent shake", () => {
+    const shake = (limit?: number) => {
+      const rig = compileRig({ ...stick, physics: [{ type: "spring", bones: ["tail1", "tail2"], stiffness: 0.3, damping: 0.05, ...(limit ? { limit } : {}) }] });
+      const bake = bakePhysics(rig, {
+        duration: 1.5,
+        poseAt: (t) => evaluatePose(rig, { time: t }),
+        placementAt: (t) => fromTRS(Math.sin(t * 40) * 300, Math.cos(t * 31) * 200, 0),
+      });
+      return Math.max(...bake.samples.flatMap((s) => s.values[0].map(Math.abs)));
+    };
+    const free = shake();
+    const held = shake(20);
+    expect(free).toBeGreaterThan(20); // the shake swings the tail past 20° without a limit
+    expect(held).toBeLessThan(20); // tanh: approaches the limit, never reaches it
+    expect(held).toBeGreaterThan(5); // still swings
+  });
 });
 
 describe("lipsync", () => {

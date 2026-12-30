@@ -450,7 +450,7 @@ Secondary motion, simulated at a fixed rate (default 120 Hz) and baked — fully
 
 | `type` | Fields | Use |
 |---|---|---|
-| `spring` | `bones` (chain), `stiffness` (0..1, 0.5), `damping` (0..1, 0.3), `gravity` (`[x,y]` px/s², `[0,0]`), `inertia` (0..1, 1), `mix` (0..1, 1) | Tails, ears, hair, antennae |
+| `spring` | `bones` (chain), `stiffness` (0..1, 0.5), `damping` (0..1, 0.3), `gravity` (`[x,y]` px/s², `[0,0]`), `inertia` (0..1, 1), `mix` (0..1, 1), `limit` (degrees, none: a soft cap on the swing per bone, approached through tanh and never passed) | Tails, ears, hair, antennae, cloth (a `limit` of 15–35° keeps a run or a fall from throwing them round) |
 | `jiggle` | `bone`, `stiffness`, `damping`, `translate` (0..1, 0.5), `squash` (0..1, 0.3), `mix` | Bellies, cheeks — follow-through with volume-preserving squash & stretch |
 
 Each bone's `mass` scales the response: heavier bones lag more and settle slower.

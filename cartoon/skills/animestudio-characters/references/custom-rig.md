@@ -79,7 +79,7 @@ target is the rest tip plus `ik.<id>.x/y`. Leg chains also tell `fall` where the
 
 ## `physics`
 
-- `spring` on chains: tails, ears, hair, antennae (`stiffness` 0..1, `damping` 0..1, `gravity`).
+- `spring` on chains: tails, ears, hair, antennae (`stiffness` 0..1, `damping` 0..1, `gravity`, `limit` in degrees: a soft cap on the swing).
 - `jiggle` on one bone: bellies, cheeks (`translate`, `squash`).
 Baked, deterministic; restarts at rest when the actor flips.
 

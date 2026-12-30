@@ -684,7 +684,7 @@ into ffmpeg (which must be installed) with the audio mix. The format comes from 
 4444 with alpha), `.gif` (palette per render, no audio), or a path with no extension → a folder
 of PNG frames `00000.png`… plus `audio.wav`. Options: `--from`/`--to` (s), `--fps` (any rate:
 frames are sampled in time), `--width`/`--height` (one keeps the aspect; even sizes for mp4/webm),
-`--workers` (default: cores − 1, at most 8), `--transparent` (drops the scene's `background`;
+`--workers` (default: cores − 1, at most 8), `--hold n` (draw every n-th frame and show it n times, the whole picture "on twos" with 2: the frame rate and length stay, about 1/n of the render time), `--transparent` (drops the scene's `background`;
 layers stay), `--mute`, `--fonts <file|dir>` (repeatable; searched before system fonts). Text is
 drawn with the fonts a frame names, found once with fontconfig (`fc-list`); without fontconfig
 every system font is loaded per frame (slow, warned). A missing audio file fails before any frame
