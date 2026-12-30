@@ -770,7 +770,6 @@ export function bush(p: { s?: number; seed?: number } = {}) {
   return g;
 }
 
-/** A grass tuft and a couple of stones: small detail along road edges and yards. */
 /** A grass tuft: thin blades, dark at the root and bright at the tip (as anime-meadow's grass, MIT). */
 const bladeMat = new THREE.MeshToonMaterial({ color: "#ffffff", gradientMap: ramp, vertexColors: true, side: THREE.DoubleSide });
 export function tuft(p: { s?: number; seed?: number } = {}) {
@@ -778,8 +777,9 @@ export function tuft(p: { s?: number; seed?: number } = {}) {
   const pos: number[] = [], col: number[] = [];
   const root = new THREE.Color(r() < 0.5 ? "#4a8a2a" : "#3c7a2c"), tip = new THREE.Color(r() < 0.5 ? "#95ce4d" : "#c5ef65");
   for (let i = 0; i < 11; i++) {
-    const h = (0.26 + r() * 0.32) * s, w = (0.03 + r() * 0.02) * s, a = r() * Math.PI;
-    const x = (r() - 0.5) * 0.3 * s, z = (r() - 0.5) * 0.3 * s;
+    // yard grass: 13-30 cm (a kid is about 1.1 m); taller read as giant blades in a close-up
+    const h = (0.13 + r() * 0.17) * s, w = (0.022 + r() * 0.014) * s, a = r() * Math.PI;
+    const x = (r() - 0.5) * 0.24 * s, z = (r() - 0.5) * 0.24 * s;
     const ca = Math.cos(a) * w, sa = Math.sin(a) * w, bend = (r() - 0.5) * 0.5 * h, side = (r() - 0.5) * 0.3 * h;
     const tx = x - Math.sin(a) * bend + Math.cos(a) * side, tz = z + Math.cos(a) * bend + Math.sin(a) * side;
     pos.push(x - ca, 0, z - sa, x + ca, 0, z + sa, tx, h, tz);
