@@ -38,7 +38,7 @@ const BUILD: Record<string, (p: any) => THREE.Object3D> = {
   house: K.house, stall: K.stall, counter: K.counter, bench: K.bench, cot: K.cot, tree: K.tree, palm: K.palm,
   banana: K.banana, shimul: K.shimul, bamboo: K.bamboo, bush: K.bush, haystack: K.haystack, tubewell: K.tubewell,
   clothesline: K.clothesline, boat: K.boat, lily: K.lily, drum: K.drum, sacks: K.sacks, coop: K.coop, van: K.van,
-  pole: K.pole, ghat: K.ghat, tuft: K.tuft, stone: K.stone,
+  pole: K.pole, ghat: K.ghat, tuft: K.tuft, stone: K.stone, flowers: K.flowers, litter: K.litter,
   fence: (p) => K.fenceRun(p.len ?? 4, p.kind ?? "bamboo"),
   paddy: (p) => K.paddy(p.w ?? 30, p.d ?? 20),
   mosque: P.mosque, school: P.school, flagpole: P.flagpole, shop: P.shop, umbrella: P.umbrella, goal: P.goal,
@@ -152,19 +152,23 @@ export function buildWorld(map: ParaMap) {
   if (map.treeline) {
     // the horizon: a ring of tree crowns, no ink, so it reads as distance
     const t = map.treeline, r = K.rng(t.seed);
-    const geo = new THREE.IcosahedronGeometry(1, 1);
-    const inst = new THREE.InstancedMesh(geo, K.toon(K.PAL.leafDark), t.count);
+    // one leafy crown (a dark core and its leaf sprays, as near trees), instanced round the ring: two
+    // draw calls for the whole horizon; lighter tops and the haze make it read as distance
+    const crown = K.foliage([[0, 0, 0, 1, 0.85]], K.PAL.leafDark, 70, 0.16);
+    const parts = crown.children.filter((c): c is THREE.Mesh => (c as THREE.Mesh).isMesh);
+    const insts = parts.map((p) => new THREE.InstancedMesh(p.geometry, p.material, t.count));
     const m = new THREE.Matrix4();
     for (let i = 0; i < t.count; i++) {
       const a = (i / t.count) * Math.PI * 2 + r() * 0.01;
       const rad = t.radius[0] + r() * (t.radius[1] - t.radius[0]);
       const s = 5 + r() * 6;
       m.compose(new THREE.Vector3(Math.cos(a) * rad, s * 0.7 + r() * 3, Math.sin(a) * rad),
-        new THREE.Quaternion(), new THREE.Vector3(s * (1 + r()), s * (0.8 + r() * 0.5), s));
-      inst.setMatrixAt(i, m);
+        new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), r() * 6.28), new THREE.Vector3(s * (1 + r()), s * (0.8 + r() * 0.5), s));
+      for (const inst of insts) inst.setMatrixAt(i, m);
     }
-    inst.receiveShadow = false;
-    add(inst, { id: "treeline", ground: true });
+    const ring = new THREE.Group();
+    for (const inst of insts) { inst.receiveShadow = false; inst.castShadow = false; ring.add(inst); }
+    add(ring, { id: "treeline", ground: true });
   }
   return { scene, objects };
 }

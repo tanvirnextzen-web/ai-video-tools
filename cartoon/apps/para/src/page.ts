@@ -11,7 +11,7 @@
  * anyone stands: drawn over everyone).
  */
 import * as THREE from "three";
-import { ink, nightGlow, PAL } from "./kit";
+import { foliage, ink, nightGlow, PAL, rng } from "./kit";
 import { buildWorld, type Mark, type ParaMap, type View } from "./world";
 
 export const LIGHTS = {
@@ -21,6 +21,9 @@ export const LIGHTS = {
   night: { az: 205, el: 42, sun: "#9fb2ff", sunI: 0.5, sky: "#3a4a86", ground: "#1d1a24", hemiI: 0.7, fog: "#1c2445", shadow: true, glow: true },
 } as const;
 export type LightName = keyof typeof LIGHTS;
+/** Aerial perspective, as in painted backgrounds: the far trees go pale and blue (metres; it was 55-330,
+ * which left the treeline as dark as a near tree). Ink fades sooner, so distance reads without lines. */
+const HAZE = [24, 420] as const;
 
 type Plate = {
   world: string; height: number; horizon: number; f: number; eye: number; a0: number;
@@ -95,10 +98,10 @@ function light(name: LightName, focus: THREE.Vector3) {
   hemi.color.set(L.sky);
   hemi.groundColor.set(L.ground);
   hemi.intensity = L.hemiI;
-  built!.scene.fog = new THREE.Fog(L.fog, 55, 330);
+  built!.scene.fog = new THREE.Fog(L.fog, HAZE[0], HAZE[1]);
   ink.uniforms.fogColor.value.set(L.fog);
-  ink.uniforms.fogNear.value = 55;
-  ink.uniforms.fogFar.value = 330;
+  ink.uniforms.fogNear.value = HAZE[0] * 0.6;
+  ink.uniforms.fogFar.value = HAZE[1] * 0.6;
   ink.uniforms.color.value.set(L.glow ? "#120c08" : PAL.ink);
   for (const m of nightGlow) {
     m.emissive.set(L.glow ? m.userData.glow : "#000000");
@@ -108,7 +111,7 @@ function light(name: LightName, focus: THREE.Vector3) {
   renderer.shadowMap.needsUpdate = true;
 }
 
-export type RenderOpts = { view: View; marks: Record<string, Mark>; lights: LightName[]; floor?: number; width?: number; height?: number; res?: number; strip?: number };
+export type RenderOpts = { view: View; marks: Record<string, Mark>; lights: LightName[]; floor?: number; frame?: boolean; width?: number; height?: number; res?: number; strip?: number };
 
 function render(o: RenderOpts): Plate {
   const t0 = performance.now();
@@ -169,6 +172,30 @@ function render(o: RenderOpts): Plate {
     bb.setFromObject(g);
     const cx = Math.max(bb.min.x, Math.min(E.x, bb.max.x)), cz = Math.max(bb.min.z, Math.min(E.z, bb.max.z));
     if (Math.hypot(cx - E.x, cz - E.z) < marks[n].r && front.includes(m.behind)) marks[n].z = 6;
+  }
+
+  // --- a painted background's foreground: dark leaves near the camera just outside the cast, so a wide
+  // shot is framed by them at its edges (closer shots never reach them); outdoor spots only
+  const frame = new THREE.Group();
+  if (o.frame) {
+    const r = rng(Math.round(Math.abs(v.from[0] * 131 + v.from[1] * 17 + v.look[0] * 7)) + 1);
+    const angs = Object.values(o.marks).filter((m) => m.stand !== false && !m.h)
+      .map((m) => wrap(Math.atan2(m.at[0] - E.x, -(m.at[1] - E.z)) - a0)).filter((a) => Math.abs(a) < halfFov);
+    if (angs.length) {
+      for (const [side, edge] of [[-1, Math.min(...angs)], [1, Math.max(...angs)]] as [number, number][]) {
+        if (r() < 0.2) continue;                                   // not always both sides
+        const a = a0 + edge + side * (0.36 + r() * 0.1), d = Math.max(1.8, Math.min(dmin - 0.8, 2.7 + r() * 0.8));
+        const s = 0.55 + r() * 0.25, list: [number, number, number, number, number][] = [];
+        for (let i = 0; i < 4; i++) list.push([(r() - 0.5) * 1.2 * s, (0.25 + r() * 0.5) * s, (r() - 0.5) * 0.8 * s, (0.4 + r() * 0.25) * s, 0.85]);
+        const bush = foliage(list, "#2f6b2a", 40 + Math.round(r() * 9), 0.18);
+        bush.position.set(E.x + Math.sin(a) * d, o.floor ?? 0, E.z - Math.cos(a) * d);
+        frame.add(bush);
+      }
+      frame.userData.id = "frame";
+      frame.traverse((m) => m.layers.set(1));
+      built!.scene.add(frame);
+      if (frame.children.length) fg.push("frame");
+    }
   }
 
   // --- render: each strip on a small WebGL canvas (software GL has little memory), stitched on a 2D canvas
@@ -247,6 +274,7 @@ function render(o: RenderOpts): Plate {
     const su = W / 2 + f * wrap(L.az * D2R - a0), sv = cy - f * Math.tan(L.el * D2R);
     sunAt[ln] = su > 40 && su < W - 40 && sv > 40 ? [Math.round(su), Math.round(sv)] : null;
   }
+  built!.scene.remove(frame);
   return { world: `${W}x${H}`, height: H, horizon: +cy.toFixed(2), f: +f.toFixed(3), eye, a0, marks, layers, sun: sunAt, fg, front, ms: Math.round(performance.now() - t0) };
 }
 

@@ -43,8 +43,19 @@ def _run(args):
     return None
 
 
+def code_hash():
+    """apps/para/src/cli.ts codeHash: the map and the para code, so a change to the look re-renders old sets."""
+    import hashlib
+    src = Path(__file__).resolve().parents[2] / "apps" / "para" / "src"
+    read = lambda f: open(f, encoding="utf-8", newline="").read()
+    text = read(PARA / "shimulpara.para.json") + ",".join(read(src / f) for f in ("kit.ts", "places.ts", "world.ts", "page.ts", "cli.ts"))
+    return hashlib.sha1(text.encode("utf-8")).hexdigest()[:12]
+
+
 def _plates_ok(path):
     st = json.loads(Path(path).read_text(encoding="utf-8"))
+    if st.get("source", {}).get("code") != code_hash():
+        return False
     return all((ASSETS / l["image"]).exists() for l in st["layers"] if "image" in l)
 
 

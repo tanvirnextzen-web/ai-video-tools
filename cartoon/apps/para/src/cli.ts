@@ -85,6 +85,10 @@ async function open(map: ParaMap, gpu: boolean) {
   if (process.env.PARA_VERBOSE) await page.evaluate(() => ((window as any).VERBOSE = true));
 }
 
+/** The map plus the para code: a set whose source.code differs was drawn by an older look (para.py re-renders it). */
+export const codeHash = (map: string) =>
+  createHash("sha1").update(map).update(["kit.ts", "places.ts", "world.ts", "page.ts", "cli.ts"].map((f) => readFileSync(join(HERE, f), "utf8")).join()).digest("hex").slice(0, 12);
+
 const sourceHash = (map: string, view: View, lights: readonly string[], res: number) =>
   createHash("sha1").update(map).update(["kit.ts", "places.ts", "world.ts", "page.ts", "cli.ts"].map((f) => readFileSync(join(HERE, f), "utf8")).join()).update(JSON.stringify({ view, lights, res })).digest("hex").slice(0, 12);
 
@@ -102,15 +106,33 @@ const svgBands = (W: number, H: number, top: string, low: string, horizon: numbe
   return s;
 };
 
+/** Painted cumulus (as the reference channels' skies): each cloud a row of puffs on a flat base, a
+ * bluish shade under it and a lit top; a pale bank of low clouds along the horizon. Plain shapes, no
+ * filters, so a frame stays cheap to draw on a CPU. */
 function clouds(W: number, horizon: number, seed: number, fill: string, shade: string, n: number, big = 1) {
   const r = rng(seed);
+  const puffs = (x: number, y: number, w: number, k0: number, dy: number, col: string, kr = 1) => {
+    let s = "";
+    for (let k = 0; k < 7; k++) {
+      const t = k / 6, arch = Math.sin(Math.PI * t);
+      const cx = x + (t - 0.5) * w * 1.7 + (((k * 37 + k0) % 9) - 4) * w * 0.012;
+      const cy = y - arch * w * 0.3 + dy;
+      s += `<circle cx='${cx.toFixed(0)}' cy='${cy.toFixed(0)}' r='${(w * (0.17 + 0.15 * arch) * kr).toFixed(0)}' fill='${col}'/>`;
+    }
+    return s;
+  };
   let s = "";
+  // the low bank: long, pale, half hidden by the treeline
+  for (let x = -200; x < W + 200; x += 160 + r() * 140) {
+    const w = (120 + r() * 120) * big;
+    s += `<g opacity='0.75'>${puffs(x, horizon * (0.9 + r() * 0.06), w * 0.8, Math.round(r() * 50), 0, shade, 0.9)}</g>`;
+  }
   for (let i = 0; i < n; i++) {
-    const x = -150 + r() * (W + 300), y = horizon * (0.12 + r() * 0.55), w = (90 + r() * 120) * big;
-    s += `<g><ellipse cx='${(x + w * 0.1).toFixed(0)}' cy='${(y + w * 0.16).toFixed(0)}' rx='${(w * 1.05).toFixed(0)}' ry='${(w * 0.22).toFixed(0)}' fill='${shade}'/>`;
-    for (let k = 0; k < 4; k++)
-      s += `<ellipse cx='${(x + (k - 1.5) * w * 0.45).toFixed(0)}' cy='${(y - (k % 2) * w * 0.12).toFixed(0)}' rx='${(w * (0.42 + (k % 2) * 0.12)).toFixed(0)}' ry='${(w * (0.26 + (k % 2) * 0.08)).toFixed(0)}' fill='${fill}'/>`;
-    s += "</g>";
+    const x = -150 + r() * (W + 300), y = horizon * (0.18 + r() * 0.5), w = (90 + r() * 130) * big, k0 = Math.round(r() * 50);
+    s += `<g>${puffs(x + w * 0.05, y, w, k0, w * 0.09, shade)}`;
+    s += `<ellipse cx='${x.toFixed(0)}' cy='${(y + w * 0.16).toFixed(0)}' rx='${(w * 0.95).toFixed(0)}' ry='${(w * 0.13).toFixed(0)}' fill='${shade}'/>`;
+    s += puffs(x, y, w, k0, 0, fill);
+    s += `<g opacity='0.55'>${puffs(x - w * 0.06, y, w * 0.8, k0 + 3, -w * 0.07, "#ffffff", 0.6)}</g></g>`;
   }
   return s;
 }
@@ -138,7 +160,7 @@ async function renderSet(map: ParaMap, mapText: string, spotId: string, viewId: 
     }
   }
   if (!page) await open(map, o.gpu);
-  const p: Plate = await page!.evaluate((a) => (window as any).PARA.render(a), { view, marks: spot.marks, lights: o.lights, res: o.res, floor: spot.floor ?? 0 } as any);
+  const p: Plate = await page!.evaluate((a) => (window as any).PARA.render(a), { view, marks: spot.marks, lights: o.lights, res: o.res, floor: spot.floor ?? 0, frame: !spot.indoor } as any);
   mkdirSync(plateDir, { recursive: true });
   const [W, H] = p.world.split("x").map(Number);
   const layers: any[] = [];
@@ -152,7 +174,7 @@ async function renderSet(map: ParaMap, mapText: string, spotId: string, viewId: 
     if (!s || !o.lights.includes(l)) continue;
     layers.push({ id: `sun-${l}`, z: -99.5, parallax: 1.0, art: `<circle cx='${s[0]}' cy='${s[1]}' r='${l === "day" ? 46 : 58}' fill='${l === "day" ? "#ffe066" : "#ff9a52"}'/>`, ...(l === "day" ? { hide: ["evening", "night", ...GREY] } : show(l)) });
   }
-  layers.push({ id: "clouds", z: -99, parallax: 1.0, art: clouds(W, p.horizon, 5, "#ffffff", "#e3eef6", Math.round(W / 420)), hide: ["night", ...GREY] });
+  layers.push({ id: "clouds", z: -99, parallax: 1.0, art: clouds(W, p.horizon, 5, "#f8fbff", "#c9dcec", Math.round(W / 300)), hide: ["night", ...GREY] });
   if (o.lights.includes("grey"))
     layers.push({ id: "clouds-grey", z: -98.9, parallax: 1.0, art: clouds(W, p.horizon, 9, "#aab3bd", "#949ea9", Math.round(W / 260), 1.6), ...show("grey") });
   const passZ: Record<string, number> = { world: -50, front: 7, fg: 40 };
@@ -189,7 +211,7 @@ async function renderSet(map: ParaMap, mapText: string, spotId: string, viewId: 
     marks,
     layers,
     life,
-    source: { map: `${map.name}.para.json`, spot: spotId, view: viewId, camera: view, hash, res: o.res, lights: o.lights, fg: p.fg, front: p.front, renderMs: p.ms },
+    source: { map: `${map.name}.para.json`, spot: spotId, view: viewId, camera: view, hash, code: codeHash(mapText), res: o.res, lights: o.lights, fg: p.fg, front: p.front, renderMs: p.ms },
   };
   mkdirSync(dirname(setPath), { recursive: true });
   writeFileSync(setPath, JSON.stringify(set, null, 1) + "\n");

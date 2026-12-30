@@ -92,6 +92,115 @@ export function stripes(kind: "tin" | "thatch" | "mat" | "brick" | "rows" | "rip
   t.anisotropy = 4;
   return t;
 }
+// ---------------------------------------------------------------- painted textures
+// The reference channels paint their backgrounds: leaves in clusters, a ground with patches, pebbles and
+// tufts, no flat colour anywhere. These canvas textures give the low-poly para that painted surface
+// (drawn once per colour, a few ms each on the CPU).
+const shade = (hex: string, dl: number, ds = 0) => {
+  const c = new THREE.Color(hex), hsl = { h: 0, s: 0, l: 0 };
+  c.getHSL(hsl);
+  return "#" + new THREE.Color().setHSL(hsl.h, Math.min(1, Math.max(0, hsl.s + ds)), Math.min(1, Math.max(0, hsl.l + dl))).getHexString();
+};
+/** Draws `fn` at (x, y) and at its wrapped copies, so a tile repeats without seams. */
+function wrapDraw(size: number, x: number, y: number, r: number, fn: (x: number, y: number) => void) {
+  for (const dx of [-size, 0, size]) for (const dy of [-size, 0, size]) {
+    const X = x + dx, Y = y + dy;
+    if (X + r > 0 && X - r < size && Y + r > 0 && Y - r < size) fn(X, Y);
+  }
+}
+function canvasTex(c: HTMLCanvasElement) {
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4;
+  return t;
+}
+const paintCache = new Map<string, THREE.Texture>();
+/** Foliage: hundreds of small leaves in four tones of `base`, darker gaps between the clusters. */
+export function leafTex(base: string, seed = 7) {
+  const key = `leaf|${base}|${seed}`;
+  let t = paintCache.get(key);
+  if (t) return t;
+  const S = 256, c = document.createElement("canvas");
+  c.width = c.height = S;
+  const g = c.getContext("2d")!, r = rng(seed);
+  g.fillStyle = shade(base, -0.16, 0.02);
+  g.fillRect(0, 0, S, S);
+  const tones = [shade(base, -0.09), base, shade(base, 0.07, -0.03), shade(base, 0.15, -0.06)];
+  for (let i = 0; i < 1500; i++) {
+    const x = r() * S, y = r() * S, w = 5 + r() * 7, h = 2.5 + r() * 3.5, a = r() * Math.PI;
+    // lighter leaves gather in clusters (the sunlit tops of clumps)
+    const clump = (Math.sin(x * 0.045 + seed) + Math.cos(y * 0.05 - seed)) * 0.5 + 0.5;
+    g.fillStyle = tones[Math.min(3, Math.floor(r() * 2 + clump * 2.2))];
+    wrapDraw(S, x, y, w, (X, Y) => { g.beginPath(); g.ellipse(X, Y, w, h, a, 0, Math.PI * 2); g.fill(); });
+  }
+  t = canvasTex(c);
+  paintCache.set(key, t);
+  return t;
+}
+/** Ground: soft patches lighter and darker than `base`, speckle, and (dirt) pebbles or (grass) blades. */
+export function groundTex(base: string, seed = 11) {
+  const key = `ground|${base}|${seed}`;
+  let t = paintCache.get(key);
+  if (t) return t;
+  const S = 512, c = document.createElement("canvas");
+  c.width = c.height = S;
+  const g = c.getContext("2d")!, r = rng(seed);
+  const col = new THREE.Color(base), grass = col.g > col.r * 1.08;
+  g.fillStyle = base;
+  g.fillRect(0, 0, S, S);
+  for (let i = 0; i < 110; i++) {
+    const x = r() * S, y = r() * S, rad = 30 + r() * 90, dl = (r() - 0.5) * (grass ? 0.2 : 0.16);
+    wrapDraw(S, x, y, rad, (X, Y) => {
+      const gr = g.createRadialGradient(X, Y, 0, X, Y, rad);
+      gr.addColorStop(0, shade(base, dl) + "aa");
+      gr.addColorStop(1, shade(base, dl) + "00");
+      g.fillStyle = gr;
+      g.fillRect(X - rad, Y - rad, rad * 2, rad * 2);
+    });
+  }
+  for (let i = 0; i < 2600; i++) {
+    g.fillStyle = shade(base, (r() - 0.5) * 0.22) + "cc";
+    g.fillRect(r() * S, r() * S, 1 + r() * 2, 1 + r() * 2);
+  }
+  if (grass) {
+    g.lineWidth = 1.4;
+    for (let i = 0; i < 1300; i++) {
+      const x = r() * S, y = r() * S, h = 4 + r() * 7, lean = (r() - 0.5) * 4;
+      g.strokeStyle = shade(base, r() < 0.55 ? -0.1 - r() * 0.06 : 0.07 + r() * 0.05);
+      wrapDraw(S, x, y, 12, (X, Y) => { g.beginPath(); g.moveTo(X, Y); g.lineTo(X + lean, Y - h); g.stroke(); });
+    }
+  } else {
+    for (let i = 0; i < 260; i++) {
+      const x = r() * S, y = r() * S, w = 1.5 + r() * 4.5, h = w * (0.55 + r() * 0.3);
+      wrapDraw(S, x, y, w + 2, (X, Y) => {
+        g.fillStyle = shade(base, -0.17) + "aa";
+        g.beginPath(); g.ellipse(X + 0.8, Y + 1, w, h, 0, 0, Math.PI * 2); g.fill();
+        g.fillStyle = shade(base, 0.06 - r() * 0.12, -0.15);
+        g.beginPath(); g.ellipse(X, Y, w, h, 0, 0, Math.PI * 2); g.fill();
+      });
+    }
+    g.strokeStyle = shade(base, -0.1) + "88";
+    g.lineWidth = 1;
+    for (let i = 0; i < 26; i++) {           // fine cracks and scuffs
+      let x = r() * S, y = r() * S;
+      g.beginPath(); g.moveTo(x, y);
+      for (let k = 0; k < 4; k++) { x += (r() - 0.5) * 22; y += (r() - 0.5) * 22; g.lineTo(x, y); }
+      g.stroke();
+    }
+  }
+  t = canvasTex(c);
+  paintCache.set(key, t);
+  return t;
+}
+/** A toon material painted with the ground texture of `base` (one tile every `tile` metres). */
+export function groundMat(base: string, tile = 7, offset = 0) {
+  const t = groundTex(base).clone();
+  t.needsUpdate = true;
+  t.repeat.set(1 / tile, 1 / tile);
+  return toon("#ffffff", { map: t, key: `ground|${base}|${tile}`, offset });
+}
+
 const texCache = new Map<string, THREE.Texture>();
 export function striped(kind: Parameters<typeof stripes>[0], base: string, line: string, rx = 1, ry = 1) {
   const key = `${kind}|${base}|${line}|${rx}|${ry}`;
@@ -109,7 +218,7 @@ export function striped(kind: Parameters<typeof stripes>[0], base: string, line:
  * line is ~`px` pixels wide whatever the distance (thinner far away, never thicker up close). */
 export const ink = new THREE.ShaderMaterial({
   uniforms: {
-    px: { value: 3.0 },
+    px: { value: 2.2 },
     res: { value: new THREE.Vector2(160, 1080) },
     color: { value: new THREE.Color(PAL.ink) },
     fogColor: { value: new THREE.Color("#ffffff") },
@@ -210,7 +319,8 @@ export function flat(pts: [number, number][], color: string | THREE.Material, li
   for (const h of holes) s.holes.push(new THREE.Path(h.map(([x, z]) => new THREE.Vector2(x, -z))));
   const g = new THREE.ShapeGeometry(s, 4);
   g.rotateX(-Math.PI / 2);
-  const mat = typeof color === "string" ? toon(color, { offset: Math.round(lift * 100) }) : color;
+  // a painted ground (patches, pebbles, blades) in metres: ShapeGeometry's uv is the shape's own x, y
+  const mat = typeof color === "string" ? groundMat(color, 7, Math.round(lift * 100)) : color;
   const m = new THREE.Mesh(g, mat);
   m.position.y = lift;
   m.receiveShadow = true;
@@ -428,6 +538,106 @@ export function blobs(list: [number, number, number, number, number?][], color: 
   return mesh(mergeGeometries(geos)!, toon(color), line);
 }
 
+/** Leaf crowns: lumpy blobs (each vertex pushed in or out by a noise of its position, so shared
+ * vertices move alike and nothing cracks) painted with leafTex, the leaves the same size on every
+ * blob; no ink, the way painted backgrounds draw trees. [x, y, z, r, squash] each. */
+export function foliage(list: [number, number, number, number, number?][], color: string, seed = 7, lump = 0.2) {
+  const geos = list.map(([x, y, z, r, sq], i) => {
+    // smooth (shared vertices), a little smaller than the leaves on it: the dark inside between sprays
+    let g: THREE.BufferGeometry = new THREE.IcosahedronGeometry(r * 0.86, 3);
+    g.deleteAttribute("uv");
+    g.deleteAttribute("normal");
+    g = mergeVertices(g, 1e-4);
+    const pos = g.getAttribute("position") as THREE.BufferAttribute;
+    const ph = seed * 1.7 + i * 2.3;
+    for (let k = 0; k < pos.count; k++) {
+      const px = pos.getX(k) / r, py = pos.getY(k) / r, pz = pos.getZ(k) / r;
+      const n = Math.sin(px * 4.1 + ph) * Math.sin(py * 3.7 - ph) * Math.sin(pz * 4.3 + ph * 0.5)
+        + 0.5 * Math.sin(px * 9.3 - py * 7.1 + pz * 8.7 + ph);
+      const f = 1 + lump * n;
+      pos.setXYZ(k, pos.getX(k) * f, pos.getY(k) * f, pos.getZ(k) * f);
+    }
+    g.scale(1, sq ?? 1, 1);
+    g.translate(x, y, z);
+    g.computeVertexNormals();
+    return g;
+  });
+  const core = mesh(mergeGeometries(geos)!, toon(shade(color, -0.1)), false);   // the shade inside the crown
+  const g = new THREE.Group().add(core);
+  g.add(sprays(list, color, seed));
+  return g;
+}
+
+/** One spray of leaves on a transparent card: 7-9 leaves fanned from a stem (white, tinted per card). */
+function sprayTex() {
+  const key = "spray";
+  let t = paintCache.get(key);
+  if (t) return t;
+  const S = 128, c = document.createElement("canvas");
+  c.width = c.height = S;
+  const g = c.getContext("2d")!, r = rng(5);
+  g.fillStyle = "#000";
+  g.fillRect(0, 0, S, S);
+  for (let i = 0; i < 9; i++) {
+    const a = -Math.PI / 2 + (i - 4) * 0.36 + (r() - 0.5) * 0.2, len = 30 + r() * 22;
+    const x = S / 2 + Math.cos(a) * len * 0.55, y = S * 0.62 + Math.sin(a) * len * 0.55;
+    g.fillStyle = "#fff";
+    g.beginPath(); g.ellipse(x, y, len * 0.5, len * 0.2, a, 0, Math.PI * 2); g.fill();
+  }
+  t = canvasTex(c);
+  t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
+  paintCache.set(key, t);
+  return t;
+}
+const sprayMat = new THREE.MeshToonMaterial({ color: "#ffffff", gradientMap: ramp, vertexColors: true, alphaTest: 0.5, side: THREE.DoubleSide });
+// a leaf that passes the alpha test is solid: the plate must not come out see-through where a card's edge is
+sprayMat.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace("#include <dithering_fragment>", "#include <dithering_fragment>\n  gl_FragColor.a = 1.0;"); };
+/** The crown's surface as leaf sprays (after anime-meadow's trees, MIT): cards scattered on each blob by
+ * the golden angle, lit with the blob's own normal so the crown shades as one soft mass, darker inside
+ * and toward the bottom, brighter on top; their ragged edges give a painted crown its outline. */
+function sprays(list: [number, number, number, number, number?][], color: string, seed: number) {
+  const r = rng(seed * 31 + 7), pos: number[] = [], nor: number[] = [], uv: number[] = [], col: number[] = [], idx: number[] = [];
+  const base = new THREE.Color(color), tmp = new THREE.Color();
+  const up = new THREE.Vector3(0, 1, 0), n = new THREE.Vector3(), t1 = new THREE.Vector3(), t2 = new THREE.Vector3();
+  for (const [x, y, z, rad, sq] of list) {
+    const many = Math.round(150 * rad * rad + 24);
+    const turn = r() * 6.283;
+    for (let i = 0; i < many; i++) {
+      const v = 1 - (2 * (i + 0.5)) / many, a = turn + i * 2.39996 + (r() - 0.5) * 0.5, h = Math.sqrt(1 - v * v);
+      n.set(Math.cos(a) * h, v, Math.sin(a) * h);
+      const R = rad * (0.9 + r() * 0.2), size = (0.34 + r() * 0.24) * Math.max(0.6, rad * 0.45);
+      const c = new THREE.Vector3(x + n.x * R, y + n.y * R * (sq ?? 1), z + n.z * R);
+      t1.crossVectors(Math.abs(n.y) > 0.95 ? new THREE.Vector3(1, 0, 0) : up, n).normalize();
+      t2.crossVectors(n, t1).normalize();
+      const roll = r() * 6.283, cr = Math.cos(roll), sr = Math.sin(roll);
+      const ax = t1.clone().multiplyScalar(cr).addScaledVector(t2, sr).multiplyScalar(size);
+      const ay = t2.clone().multiplyScalar(cr).addScaledVector(t1, -sr).multiplyScalar(size);
+      // a lighter top, a darker underside and a few lighter or darker leaves, as painted crowns are
+      const tone = 0.78 + 0.32 * (v * 0.5 + 0.5) + (r() - 0.5) * 0.16;
+      tmp.copy(base).multiplyScalar(tone);
+      const k = pos.length / 3;
+      for (const [sx, sy, u, w] of [[-1, -1, 0, 0], [1, -1, 1, 0], [1, 1, 1, 1], [-1, 1, 0, 1]]) {
+        pos.push(c.x + ax.x * sx + ay.x * sy, c.y + ax.y * sx + ay.y * sy, c.z + ax.z * sx + ay.z * sy);
+        nor.push(n.x, n.y, n.z);
+        uv.push(u, w);
+        col.push(tmp.r, tmp.g, tmp.b);
+      }
+      idx.push(k, k + 1, k + 2, k, k + 2, k + 3);
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3));
+  geo.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+  geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+  geo.setIndex(idx);
+  if (!sprayMat.alphaMap) sprayMat.alphaMap = sprayTex();
+  const m = new THREE.Mesh(geo, sprayMat);
+  m.castShadow = true;
+  m.receiveShadow = true;
+  return m;
+}
+
 // ---------------------------------------------------------------- vegetation
 export function tree(p: { s?: number; seed?: number; dark?: boolean } = {}) {
   const s = p.s ?? 1, r = rng(p.seed ?? 1);
@@ -441,8 +651,8 @@ export function tree(p: { s?: number; seed?: number; dark?: boolean } = {}) {
     (i % 2 || p.dark ? a2 : a1).push([Math.cos(a) * rr, th + (0.5 + r() * 1.3) * s, Math.sin(a) * rr, (1.1 + r() * 0.6) * s, 0.85]);
   }
   a1.push([0, th + 1.9 * s, 0, 1.4 * s, 0.85]);
-  g.add(blobs(a1, PAL.leaf));
-  if (a2.length) g.add(blobs(a2, PAL.leafDark));
+  g.add(foliage(a1, PAL.leaf, p.seed ?? 1));
+  if (a2.length) g.add(foliage(a2, PAL.leafDark, (p.seed ?? 1) + 1));
   return g;
 }
 
@@ -528,7 +738,7 @@ export function shimul(p: { s?: number; seed?: number } = {}) {
   }
   g.add(blobs(red, PAL.shimul, 1));
   g.add(blobs(dark, PAL.shimulDark, 1));
-  if (green.length) g.add(blobs(green, PAL.leafLight, 1));
+  if (green.length) g.add(foliage(green, PAL.leafLight, (p.seed ?? 4) + 6, 0.12));
   return g;
 }
 
@@ -545,15 +755,18 @@ export function bamboo(p: { s?: number; seed?: number } = {}) {
       (k % 2 ? leaf : leaf2).push([x + (top.x - x) * t + (r() - 0.5) * 0.9, h * t + (r() - 0.5) * 0.5, z + (top.z - z) * t + (r() - 0.5) * 0.9, (0.75 + r() * 0.35) * s, 1.25]);
     }
   }
-  g.add(blobs(leaf, PAL.leafLight, 1));
-  g.add(blobs(leaf2, PAL.leaf, 1));
+  g.add(foliage(leaf, PAL.leafLight, (p.seed ?? 5) + 2, 0.14));
+  g.add(foliage(leaf2, PAL.leaf, (p.seed ?? 5) + 3, 0.14));
   return g;
 }
 
 export function bush(p: { s?: number; seed?: number } = {}) {
   const s = p.s ?? 1, r = rng(p.seed ?? 6);
   const g = new THREE.Group();
-  for (let i = 0; i < 3; i++) g.add(blob((0.45 + r() * 0.3) * s, i % 2 ? PAL.leafDark : PAL.leaf, [(r() - 0.5) * 0.9 * s, 0.35 * s, (r() - 0.5) * 0.6 * s], 0.8));
+  const a: [number, number, number, number, number][] = [], b: typeof a = [];
+  for (let i = 0; i < 3; i++) (i % 2 ? b : a).push([(r() - 0.5) * 0.9 * s, 0.35 * s, (r() - 0.5) * 0.6 * s, (0.45 + r() * 0.3) * s, 0.8]);
+  g.add(foliage(a, PAL.leaf, (p.seed ?? 6) + 4, 0.16));
+  g.add(foliage(b, PAL.leafDark, (p.seed ?? 6) + 5, 0.16));
   return g;
 }
 
@@ -648,6 +861,39 @@ export function lily(p: { seed?: number } = {}) {
     g.add(m);
   }
   g.add(blob(0.08, PAL.wallPink, [0.2, 0.08, 0.1], 0.6, false, 0));
+  return g;
+}
+
+/** A flowering plant (marigold, hibiscus): a small leafy clump dotted with flowers. */
+export function flowers(p: { s?: number; seed?: number; color?: string } = {}) {
+  const s = p.s ?? 1, r = rng(p.seed ?? 12);
+  const g = new THREE.Group();
+  const leaf: [number, number, number, number, number][] = [];
+  for (let i = 0; i < 3; i++) leaf.push([(r() - 0.5) * 0.4 * s, (0.22 + r() * 0.12) * s, (r() - 0.5) * 0.3 * s, (0.2 + r() * 0.1) * s, 0.8]);
+  g.add(foliage(leaf, PAL.leaf, (p.seed ?? 12) + 9, 0.12));
+  const cols = [p.color ?? (r() < 0.5 ? "#f2a024" : "#e2432f"), "#f7c531"];
+  const dots: [number, number, number, number, number][][] = [[], []];
+  for (let i = 0; i < 9; i++) {
+    const a = r() * 6.28, h = r();
+    dots[i % 3 ? 0 : 1].push([Math.cos(a) * 0.28 * s * (0.5 + h * 0.5), (0.3 + h * 0.18) * s, Math.sin(a) * 0.22 * s, 0.055 * s, 1]);
+  }
+  for (const [k, d] of dots.entries()) if (d.length) g.add(blobs(d, cols[k], 0, false));
+  return g;
+}
+/** Dry leaves dropped on the ground under the trees: a few flat flakes in browns and yellows. */
+export function litter(p: { s?: number; seed?: number } = {}) {
+  const s = p.s ?? 1, r = rng(p.seed ?? 13);
+  const g = new THREE.Group();
+  for (let i = 0; i < 7; i++) {
+    const e = new THREE.CircleGeometry(0.06 * s, 6);
+    e.scale(1, 0.5, 1);
+    e.rotateX(-Math.PI / 2);
+    e.rotateY(r() * 6.28);
+    const m = new THREE.Mesh(e, toon(["#b98a3e", "#d2a545", "#9c6b33", "#c9b25a"][i % 4]));
+    m.position.set((r() - 0.5) * 0.9 * s, 0.035, (r() - 0.5) * 0.9 * s);
+    m.receiveShadow = true;
+    g.add(m);
+  }
   return g;
 }
 

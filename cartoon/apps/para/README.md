@@ -18,6 +18,23 @@ A **spot** is a place in the map with its marks (where the cast stands, in metre
 The set picks its plate from the scene's mood and weather (`grey` for cloudy, rain, storm, fog), so
 day/night and weather work as on every other set; the sky, sun, moon, clouds and stars stay vector.
 
+## The painted look
+
+Made to read like the painted backgrounds of Bangla TV cartoons (measured against the Ssoftoons
+reference: dense detail, few flat areas, no outline on the background so the outlined cast stands out).
+Ideas from andrewtdiz/anime-meadow (MIT), written anew here:
+
+- tree and bush crowns (`kit.ts` `foliage`): a soft noisy core plus leaf-spray cards set round it by the
+  golden angle, each card lit by the crown's normal (lit top, dark underside), cut out by an opaque leaf mask
+- the treeline: the same crown, instanced round the horizon
+- the ground (`groundTex`): canvas-painted patches, specks, grass blades or pebbles and cracks, tiled 7 m
+- yard dressing in the map's `scatter` (tufts, stones, leaf litter) and items (`flowers`, `litter`)
+- thin ink (2.2 px), haze from 24 to 420 m, and dark leaves at the frame's edges outdoors (`page.ts`)
+- painted cumulus clouds (`cli.ts` `clouds`): puffs on a flat shaded base with a lit top, plus a low bank
+
+Every set records `source.code`, a hash of the map and the para code. `tools/staging/para.py` renders a
+set again when it no longer matches, so a change to the look reaches cached auto views by itself.
+
 ## Places (spots)
 
 | spot | what | views |
@@ -73,7 +90,8 @@ writes a JPG of a set with its marks to `.scratch/para/`.
 Rendering runs in Remotion's headless Chrome with SwiftShader (software WebGL), so no GPU is needed
 (`--gpu` uses one if there is one). A panorama is built from 24 narrow strips so each WebGL draw stays small.
 
-- one named view, 4 lights, at `--res 1.5` (default): about 14 s on this PC; at `--res 1`: about 5 s
+- one named view, 4 lights, at `--res 1.5` (default): about 2 min on this PC with the painted look
+  (about 30 s a light; it was 14 s for all four before the leaf cards)
 - this happens once per view; episodes reuse the plates
 - in a scene the build crops each plate to what the camera ever sees: a 1280x720 frame took 394 ms
   (the hand-drawn vector set: about 270 ms)

@@ -27,3 +27,6 @@ cartoon/demo-arif-puchu/staging-demo/*.scene.json
 cartoon/assets-library/para/cache/
 # episodes are built from cartoon/stories/*.story.json by `python -m staging daily` (scenes, videos, QA, logs)
 cartoon/episodes/
+
+# daily: the per-canvas story copy it writes while running
+cartoon/stories/.*.json
