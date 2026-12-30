@@ -276,7 +276,9 @@ def build(cfg, D):
             m = binary_dilation(red, iterations=3) & m
         o = S.copy()
         o[..., 3] = (o[..., 3] * m).astype(np.uint8)
-        overlays.append((ov["name"], Piece(_resize(o, RES), 0, 0), ov.get("under", False)))   # under: behind the body (Ma's pallu)
+        # under: behind the body (Ma's pallu); swing: (pivot, tip) of its own bone `cloth_<name>` hung from
+        # the body, which side_walk.finish_human puts on a spring (it lags the walk and swings back)
+        overlays.append((ov["name"], Piece(_resize(o, RES), 0, 0), ov.get("under", False), ov.get("swing")))
 
     # --- arms
     am = cfg["arms"]
@@ -465,6 +467,9 @@ def build(cfg, D):
     neck = cfg["neck"]
     bone("body", hipc, neck)
     bone("head", neck, (neck[0], 10), "body")
+    for n_, _pc, _u, sw in overlays:
+        if sw:
+            bone(f"cloth_{n_}", sw[0], sw[1], "body")
     for s in "NF":
         a = arms[s]
         bone(f"armU_{s}", a["shoulder"], a["elbow"], "body")
@@ -495,13 +500,13 @@ def build(cfg, D):
     arm_layers("F")
     leg_layers("F")
     leg_layers("N")
-    for n_, pc_, under in overlays:
+    for n_, pc_, under, sw in overlays:
         if under:
-            part(n_, "body", pc_)
+            part(n_, f"cloth_{n_}" if sw else "body", pc_)
     part("body", "body", body)
-    for n_, pc_, under in overlays:
+    for n_, pc_, under, sw in overlays:
         if not under:
-            part(n_, "body", pc_)
+            part(n_, f"cloth_{n_}" if sw else "body", pc_)
     part("head", "head", head)
     if face["eyes"]:
         switch("eyes", "open", "head")

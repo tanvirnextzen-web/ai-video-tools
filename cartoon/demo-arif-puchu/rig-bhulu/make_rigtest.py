@@ -26,6 +26,9 @@ doc["behaviors"] = [
 # the floppy ears: a spring each, hung from the head (they lag its moves and swing back; no gravity:
 # they hang at an angle on the sheet, and the rest pose is the sheet's)
 doc["physics"] = [{"type": "spring", "bones": [f"ear_{s}"], "stiffness": 0.45, "damping": 0.3} for s in "LR"]
+# and the tail (after anime-pilot's tail spring, MIT): it trails the body and swings back. Only
+# tail1: the joint patch (`tailj`) follows tail2's animated angle, which a spring on tail2 would not keep
+doc["physics"].append({"type": "spring", "bones": ["tail1"], "stiffness": 0.6, "damping": 0.42})
 # the face's middle (between the eyes and the mouth): camera framing and the speaker-in-shot check
 doc["anchors"] = {**doc.get("anchors", {}), "head": {"bone": "head", "at": [-13, -415]}}
 p.write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")

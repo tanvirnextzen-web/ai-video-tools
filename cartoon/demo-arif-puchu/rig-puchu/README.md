@@ -28,6 +28,8 @@ tongue; visemes X rest, A closed, B slight, C meow, D wide, E slight, F closed, 
 H meow), `eyes` (open, half, closed: blink behaviour), `tailj` (off, p004 … p040, m004 … m040:
 the tail's joint drawn bent by that many degrees either way, set from tail2's sampled angle by
 `rigkit.add_joint_tracks`).
+Physics: springs on tail1 (the whole tail trails the body and swings back; not on tail2, whose
+joint patch follows its animated angle only) and on each ear (a flick after a head move).
 Draw order: tail2, tail1, tail joint, Gemini body, chin fill, the sheet body, fill behind the
 legs, legs with their chest covers, ear-root fill, ears, head, mouth, eyelids.
 

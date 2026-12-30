@@ -16,7 +16,7 @@ npx tsx ../../../packages/cli/src/bin.ts check walktest.scene.json
 | Piece | Source |
 |---|---|
 | head (hair, face, moustache) | the locked sheet's own pixels, cut |
-| gamchha (back drape and front end) | the locked sheet's own pixels: its red checks cut out of the sheet (`overlays`) |
+| gamchha (back drape and front end) | the locked sheet's own pixels: its red checks cut out of the sheet (`overlays`), as two pieces on bones `cloth_gamchha_back` and `cloth_gamchha_front` |
 | body (shirt and lungi) | Gemini `11-right-body`, registered (scale 0.42) |
 | arms, hands | Gemini `12-right-arms`, stood upright (`rotate: "auto"`) |
 | legs: shin + sandal | Gemini `07-side-legs` row 2, mirrored: cloth legs under the lungi |
@@ -27,6 +27,6 @@ npx tsx ../../../packages/cli/src/bin.ts check walktest.scene.json
 - `toon check` 0 errors; video QA passed (10.5 s).
 
 ## Known limits (for the lock review)
-- The gamchha is drawn on the body: it doesn't swing (Gemini's gamchha pieces `12` row 3 are not used yet).
+- The gamchha swings as two stiff pieces on springs (from the shoulder and from the neck): it lags a start or a stop and settles in about two swings. It does not bend along its length. The body placement is pinned in `build_rig.py` (the 6 GB search's result).
 - The lungi doesn't swing as he walks.
 - The sheet's feet are cut off at the bottom, so the sandals are Gemini's at a measured scale.

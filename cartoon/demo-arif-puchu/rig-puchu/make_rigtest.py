@@ -23,6 +23,11 @@ doc["behaviors"] = [
     {"type": "breathe", "id": "breathe", "bone": "body", "amount": 0.02, "period": 2.6},
     {"type": "sway", "id": "sway", "bone": "body", "angle": 0.4, "period": 4.4},
 ]
+# secondary motion (engine springs; values after anime-pilot's tail and hair, MIT): the tail trails
+# the body (a hop, a turn of the head, a breath) and swings back; the ears flick after a head move.
+# The tail swings whole from tail1: the joint patch (`tailj`) follows tail2's animated angle only
+doc["physics"] = [{"type": "spring", "bones": ["tail1"], "stiffness": 0.6, "damping": 0.42},
+                  *({"type": "spring", "bones": [f"ear_{s}"], "stiffness": 0.75, "damping": 0.5} for s in "LR")]
 # the face's middle (between the eyes and the mouth): camera framing and the speaker-in-shot check
 doc["anchors"] = {**doc.get("anchors", {}), "head": {"bone": "head", "at": [-32.5, -375]}}
 p.write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")

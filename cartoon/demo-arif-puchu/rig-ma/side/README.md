@@ -16,7 +16,7 @@ npx tsx ../../../packages/cli/src/bin.ts check walktest.scene.json
 | Piece | Source |
 |---|---|
 | head (hair, bun, face, earring) | the locked sheet's own pixels, cut |
-| pallu down her back | the locked sheet's own pixels, behind the body (`overlays`, `under`) |
+| pallu down her back | the locked sheet's own pixels, behind the body (`overlays`, `under`), on bone `cloth_pallu` |
 | body (blouse and saree to its hem) | Gemini `05-side-body`, registered (scale 0.40) |
 | arms (with the bangles), hands | Gemini `06-side-arms`, stood upright (`rotate: "auto"`) |
 | legs: shin + sandal | Gemini `07-side-legs` row 2: cloth legs under the saree |
@@ -27,6 +27,6 @@ npx tsx ../../../packages/cli/src/bin.ts check walktest.scene.json
 - `toon check` 0 errors; video QA passed (10.5 s).
 
 ## Known limits (for the lock review)
-- The saree and the pallu don't swing (Gemini's walking saree poses, `07` row 1, and the pallu pieces, `06` row 3, are not used yet).
+- The pallu swings from the shoulder on a spring (it trails a start or a stop). The saree's hem does not move (Gemini's walking saree poses, `07` row 1, are not used yet).
 - Her near arm hangs a little behind the sheet's (the sheet's arm bends forward a little).
 - The "wide" eye is Gemini's white round eye: check it on `build/face.png` before the lock.

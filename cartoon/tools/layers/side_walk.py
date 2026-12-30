@@ -97,6 +97,13 @@ def _human_tracks(w, roll, hold, run=False):
     return tracks
 
 
+# Secondary motion (engine springs, packages/core/src/physics.ts: stiffness 0-1 is 0.5-5 Hz, quadratic;
+# damping 0-1 is a damping ratio of 0.04-1). Tuned from anime-pilot's hair and coat springs (MIT):
+# about 2-2.7 Hz with a damping ratio near 0.5, so a part settles in about two swings.
+CLOTH_SPRING = {"stiffness": 0.55, "damping": 0.48, "gravity": 1000}
+TAIL_SPRING = {"stiffness": 0.6, "damping": 0.42}
+
+
 def run_params(w):
     """A run from a rig's walk: longer, higher, quicker steps with a flight (both feet off the ground)."""
     # (steps 1.35 times the walk's: a longer one is out of a short leg's reach without a deep crouch)
@@ -121,6 +128,12 @@ def finish_human(doc, walk=None, visemes=None, roll=True, hold=False):
                     "run": {"duration": r["T"], "loop": True, "stride": r["STEP"] / r["STANCE"],
                             "tracks": _human_tracks(r, roll, hold, run=True)}}
     doc["controls"] = {"mouth": {"type": "viseme", "part": "mouth", "map": visemes or VISEMES}}
+    # cloth on its own bone (side_rig overlays with `swing`: a gamchha, a pallu) hangs on a spring that
+    # lags the walk and swings back; values after anime-pilot's coat (MIT): about 2 Hz, damping 0.5
+    cloth = [b["id"] for b in doc["skeleton"] if b["id"].startswith("cloth_")]
+    if cloth:
+        doc["physics"] = [{"type": "spring", "bones": [c], "stiffness": CLOTH_SPRING["stiffness"], "damping": CLOTH_SPRING["damping"],
+                           "inertia": 1, "gravity": [0, CLOTH_SPRING["gravity"]]} for c in cloth]
     doc["behaviors"] = [
         {"type": "blink", "id": "blink", "part": "eyes", "open": "open", "closed": "closed", "interval": [1.8, 2.8], "duration": 0.14},
         {"type": "breathe", "id": "breathe", "bone": "body", "amount": 0.012, "period": 3.0},
@@ -303,6 +316,9 @@ def finish_quad(doc, walk=None, visemes=None, tail_sway=6.0):
                     "run": {"duration": r["T"], "loop": True, "stride": r["STEP"] / r["STANCE"],
                             "tracks": _quad_tracks(r, tail_sway, run=True)}}
     doc["controls"] = {"mouth": {"type": "viseme", "part": "mouth", "map": visemes or CAT_VISEMES}}
+    # the tail on a spring: it trails the body's moves (a start, a stop, a hop) and swings back
+    if any(b["id"] == "tail" for b in doc["skeleton"]):
+        doc["physics"] = [{"type": "spring", "bones": ["tail"], **TAIL_SPRING}]
     parts = {p["id"] for p in doc["parts"]}
     beh = []
     if "eyes" in parts:      # a rig without eye pieces cannot blink

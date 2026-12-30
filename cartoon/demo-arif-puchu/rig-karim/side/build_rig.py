@@ -20,16 +20,21 @@ CFG = {
     "sheet": CART / "assets-library/characters/karim-chacha-right.png",
     "layers": CART / "assets-library/candidates/karim-layers",
     "slice": D / "build/slice",
-    "body": {"file": "11-right-body", "part": "r1c1", "mirror": False, "search": (0, 150, 278, 739), "scales": (0.2, 0.7)},
+    "body": {"file": "11-right-body", "part": "r1c1", "mirror": False, "search": (0, 150, 278, 739), "scales": (0.2, 0.7),
+             # the search's result (NCC 0.649), kept so a rebuild needs no 6 GB search; drop it to search again
+             "place": {"scale": 0.42294906153320405, "x": 48, "y": 150}},
     # the head: hair, face and moustache down to the jaw; the neck is Gemini's
     "head_cut": [(0, 0), (278, 0), (278, 186), (240, 205), (215, 222), (195, 226), (178, 218), (160, 200),
                  (140, 190), (100, 186), (0, 186)],
     "neck": (165, 205),
     "top": 8,
     # the gamchha over the shoulders (the locked sheet's own pixels): the back drape and the front end
-    "overlays": [{"name": "gamchha", "keep": "red",
-                  "poly": [(10, 180), (175, 180), (175, 215), (215, 225), (272, 235), (272, 440), (195, 440),
-                           (195, 300), (120, 215), (95, 215), (95, 445), (10, 445)]}],
+    # (two pieces, each swinging from where it lies over the shoulder: the back drape and the front end)
+    "overlays": [{"name": "gamchha_back", "keep": "red", "swing": ((90, 205), (45, 435)),
+                  "poly": [(10, 180), (130, 180), (130, 230), (95, 230), (95, 445), (10, 445)]},
+                 {"name": "gamchha_front", "keep": "red", "swing": ((212, 240), (262, 430)),
+                  "poly": [(140, 180), (175, 180), (175, 215), (215, 225), (272, 235), (272, 440), (195, 440),
+                           (195, 300), (140, 230)]}],
     "arms": {"file": "12-right-arms", "mirror": False, "rotate": "auto",
              "reg": {"part": "r1c1", "search": (45, 270, 185, 470), "scales": (0.2, 0.45)},
              "upper": "r1c1", "fore": "r1c2",

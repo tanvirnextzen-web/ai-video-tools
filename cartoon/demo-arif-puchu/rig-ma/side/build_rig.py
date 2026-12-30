@@ -27,7 +27,7 @@ CFG = {
                  (60, 197), (0, 197)],
     "neck": (150, 206),
     # the pallu hanging down her back (the locked sheet's own pixels), behind the body
-    "overlays": [{"name": "pallu", "under": True,
+    "overlays": [{"name": "pallu", "under": True, "swing": ((75, 222), (40, 600)),
                   "poly": [(4, 212), (95, 212), (88, 300), (80, 420), (78, 520), (82, 612), (4, 612)]}],
     "top": 8,
     "arms": {"file": "06-side-arms", "mirror": False, "rotate": "auto",

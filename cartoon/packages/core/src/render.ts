@@ -292,6 +292,10 @@ export function readableNodes(nodes: RenderNode[], mirrored = false): RenderNode
 }
 
 export function nodeToString(node: RenderNode): string {
+  // Fully transparent: nothing to draw, so nothing to write (a hidden actor's art would otherwise be
+  // parsed and its images decoded on every frame: the side rig waiting for its walk, say). Anything a
+  // node defines is local to it (its own <defs>, clip paths in its markup), so no other node loses a reference.
+  if (node.opacity !== undefined && node.opacity <= 0) return "";
   const common = {
     transform: "transform" in node && node.transform && !isIdentity(node.transform) ? matToString(node.transform) : undefined,
     opacity: node.opacity,

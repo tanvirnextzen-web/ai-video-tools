@@ -27,6 +27,7 @@ npx tsx ../../../packages/cli/src/bin.ts check walktest.scene.json
 - **Switches:** `eyes` (open, half, closed, wide), `mouth` (rest, closed, meow, tongue).
 - **Visemes:** X rest, A/F/G closed, B–E meow, H tongue.
 - **Behaviours:** blink, breathe, tail sway.
+- **Physics:** the tail on a spring (`side_walk.TAIL_SPRING`): it trails a start, a stop and a hop and swings back.
 
 ## Walk test (`make_walktest.py`)
 - **Walk clip:** a 0.8 s cycle, 52 px step, stance 0.62, legs in walk order (hind near, front near, hind far, front far); the body bobs, the head and tail counter-move.
