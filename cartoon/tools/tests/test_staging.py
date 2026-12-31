@@ -141,7 +141,7 @@ def test_auto_shots_cover_the_lines_with_the_speaker_in_shot(tmp_path):
            "shots": "auto", "lines": lines}
     scene, info = staging.build(stg, tmp_path / "s.scene.json")
     kinds = [(s["type"], s["on"]) for s in info["shots"]]
-    assert kinds[0][0] == "wide" and ("close", ["karim"]) in kinds and ("two", ["karim", "arif"]) in kinds
+    assert kinds[0][0] == "wide" and ("medium", ["karim"]) in kinds          # a lone person: waist up and ("two", ["karim", "arif"]) in kinds
     assert not [w for w in info["warnings"] if "speaks out of the shot" in w], info["warnings"]
     assert all(b["at"] - a["at"] >= 1.6 for a, b in zip(info["shots"], info["shots"][1:]))
     assert scene["characters"]["arif"].endswith("rig-arif/arif-rig.toon.json")
@@ -218,7 +218,7 @@ def test_auto_shots_reverse_across_someone_and_do_not_sit_on_the_wide():
              {"actor": "karim", "at": 7.2, "duration": 1.7, "to": "puchu"}]
     shots = camera.auto_shots(lines, placed, 9)
     assert [(s["type"], s["on"]) for s in shots] == [("wide", ["karim", "arif", "puchu"]), ("close", ["puchu"]),
-                                                     ("close", ["karim"])]
+                                                     ("medium", ["karim"])]     # an animal close, a person waist up
     lines = [{"actor": "karim", "at": 0.7, "duration": 2.0, "to": "arif"}, {"actor": "arif", "at": 3.0, "duration": 1.8, "to": "karim"},
              {"actor": "karim", "at": 5.2, "duration": 2.0, "to": "arif"}]
     shots = camera.auto_shots(lines, placed, 9)

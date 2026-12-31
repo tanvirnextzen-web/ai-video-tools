@@ -133,7 +133,7 @@ def resolve_moves(stage_set, cast, placed, walks, z_range, fps=24):
             # at its size there (beside them, at their depth), not where it sets off
             there = figure_at(stage_set, c, b["x"], b["y"] + 2, a)
             reach = max(0.5 * there["width"], si["front"] * there["height"] / si["height"])
-            gap = 0.5 * b["width"] + reach + 0.06 * b["height"]
+            gap = 0.5 * b["width"] + reach + 0.3 * b["height"]       # (room to turn, fall and gesture)
             x1, y1 = b["x"] + (gap if a["x"] > b["x"] else -gap), b["y"] + 2
         else:
             x1, y1, _ = stage_set.mark(to)

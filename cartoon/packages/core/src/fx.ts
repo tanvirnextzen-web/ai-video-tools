@@ -24,6 +24,7 @@ export const FX_TYPES = [
   "gloom",
   "notes",
   "stars",
+  "flowers",
   "lightbulb",
   "birds",
   // Anime effects.
@@ -87,6 +88,7 @@ export const FX_DURATIONS: Record<FxType, number> = {
   gloom: 1.8,
   notes: 2.0,
   stars: 1.6,
+  flowers: 2.4,
   lightbulb: 1.2,
   birds: 3.2,
   focusLines: 1.2,
@@ -529,6 +531,28 @@ export function fxMarkup(type: FxType, u: number, t: number, style: FxStyle): st
               return `${f(x + Math.cos(b) * r)} ${f(y + Math.sin(b) * r)}`;
             }).join(" L");
             return `<path d="M${five} Z" fill="${fill}" stroke="${c}" stroke-width="2.5" stroke-linejoin="round" opacity="${f(0.6 + 0.4 * Math.sin(a))}"/>`;
+          })
+          .join(""),
+        `transform="scale(${f(pop)})" opacity="${f(alpha)}"`,
+      );
+    }
+    case "flowers": {
+      // Little yellow flowers circling above the head (a Bangla cartoon's dizzy: চোখে সর্ষে ফুল দেখা,
+      // "seeing mustard flowers"): four-petalled mustard blooms, each turning as it goes round.
+      const fill = style.fill ?? "#FFD21F";
+      return g(
+        [0, 1, 2, 3]
+          .map((i) => {
+            const a = t * 3.2 + (i * Math.PI) / 2;
+            const x = Math.cos(a) * 40;
+            const y = -72 + Math.sin(a) * 10;
+            const spin = (t * 140 + i * 45) % 360;
+            const sz = 0.85 + 0.25 * Math.sin(a);               // nearer (lower) ones a little bigger
+            const petals = [0, 90, 180, 270]
+              .map((deg) => `<ellipse cx="0" cy="-6.5" rx="4.6" ry="6.8" transform="rotate(${deg})" fill="${fill}" stroke="${c}" stroke-width="2"/>`)
+              .join("");
+            const eye = `<circle r="3.4" fill="#F08A1C" stroke="${c}" stroke-width="1.6"/>`;
+            return `<g transform="translate(${f(x)} ${f(y)}) rotate(${f(spin)}) scale(${f(sz)})" opacity="${f(0.65 + 0.35 * Math.sin(a))}">${petals}${eye}</g>`;
           })
           .join(""),
         `transform="scale(${f(pop)})" opacity="${f(alpha)}"`,

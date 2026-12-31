@@ -47,7 +47,7 @@ def frames(video):
     return np.frombuffer(raw, np.uint8).reshape(-1, SH, SW).astype(np.float32) / 255
 
 
-def check(video, size=(1280, 720), fps=24, duration=None, cuts=(), dwell=4.0):
+def check(video, size=(1280, 720), fps=24, duration=None, cuts=(), dwell=4.0, end_fade=0.0):
     fails, warns = [], []
     p = probe(video)
     if (p["width"], p["height"]) != tuple(size):
@@ -65,7 +65,9 @@ def check(video, size=(1280, 720), fps=24, duration=None, cuts=(), dwell=4.0):
     cutf = [round(c * fps) for c in cuts]
     near_cut = lambda f: any(abs(f - c) <= 1 for c in cutf)
     t = lambda f: f"{f / fps:.2f}s"
-    for f in np.where(mean < 0.04)[0][:3]:
+    # an episode that closes on an iris / fade ends dark: black is fine in its last end_fade s
+    tail = n - round(end_fade * fps) if end_fade else n
+    for f in [f for f in np.where(mean < 0.04)[0] if f < tail][:3]:
         fails.append(f"frame {f} ({t(f)}) is black")
     for f in np.where(mean > 0.96)[0][:3]:
         fails.append(f"frame {f} ({t(f)}) is white")
@@ -136,11 +138,12 @@ def main(argv=None):
     ap.add_argument("--duration", type=float)
     ap.add_argument("--cuts", type=float, nargs="*", default=[])
     ap.add_argument("--dwell", type=float, default=4.0)
+    ap.add_argument("--end-fade", type=float, default=0.0, help="s at the end that may go black (an iris / fade out)")
     ap.add_argument("--sheet")
     ap.add_argument("--json")
     a = ap.parse_args(argv)
     size = tuple(int(x) for x in a.size.lower().split("x"))
-    fails, warns, stats = check(a.video, size, a.fps, a.duration, a.cuts, a.dwell)
+    fails, warns, stats = check(a.video, size, a.fps, a.duration, a.cuts, a.dwell, a.end_fade)
     sheet = a.sheet or str(Path(a.video).with_suffix("")) + "-qa.jpg"
     contact(a.video, sheet, stats["frames"], a.fps, a.cuts)
     print(f"{a.video}: {stats['width']}x{stats['height']} {stats['fps']:g}fps {stats['duration']:.2f}s "

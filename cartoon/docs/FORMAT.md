@@ -979,6 +979,7 @@ actor they move to the other side but stay readable. Each pops in, animates and 
 | `gloom` | Wavy lines hanging over the head | Exhaustion, sadness | 1.8 s |
 | `notes` | Music notes drifting up | Singing, humming | 2.0 s |
 | `stars` | Stars circling above the head | Dizziness, being starstruck | 1.6 s |
+| `flowers` | Yellow mustard flowers circling above the head | Dizziness the Bangla way (চোখে সর্ষে ফুল দেখা) | 2.4 s |
 | `lightbulb` | Glowing bulb popping up | An idea | 1.2 s |
 | `birds` | Little birds flying across (left → right), wings flapping | A sunny day, birdsong | 3.2 s |
 | `speech` | A comic balloon with `text` (wrapped into balanced lines, `\n` forces a break; the balloon is sized from the letters, a shout's spikes clear the text) above the head, its tail pointing down at the speaker and its body leaning the way the actor faces; `style`: `say` (default: a rounded balloon, a curved tail), `think` (a cloud trailing puffs), `shout` (a spiky burst, a zigzag tail, bigger bolder text). Pops in, fades out over its last 0.25 s. At a scene point (`x`/`y`) it is a voice from off screen. A `say` with `bubble` draws one for its line | Pantomime dialogue, a thought, a yell | 2 s |

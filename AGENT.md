@@ -49,6 +49,10 @@ Needs Node.js, FFmpeg and Python 3. Everything runs on a CPU; no GPU needed.
    - Use a new id every day (`ep005-...`). A new id gets new marks, a new camera and a new sky.
    - The story is Bangla, comedy first; the idiom is taken literally (উল্টা বুঝ).
    - Keep it to 50–55 s for Facebook.
+   - **Show the joke, do not only say it**: the idiom's literal picture on screen (`[fx flowers]` over a
+     fallen head, a run to the place and a `[peek]` under it, a `[fx question]` on the misunderstanding).
+     A `[fall]` brings the others' reactions, dust and a camera jolt by itself; the video ends on an
+     iris by itself. Details: stories README, "Show the joke".
    - After the video: write `episodes/<id>/post.md` and add the row to EPISODES.md (bible section 10).
 2. **Run it:**
    ```bash

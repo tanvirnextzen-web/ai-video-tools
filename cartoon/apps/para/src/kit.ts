@@ -832,17 +832,64 @@ export function tubewell() {
   return g;
 }
 
+/** Village cloth on a canvas: a gamchha's checks, a lungi's stripes, a saree's border, a kantha's dots. */
+export function clothTex(kind: "check" | "stripe" | "border" | "dots", base: string, line: string, edge = "#f4e6c4") {
+  const key = `cloth|${kind}|${base}|${line}|${edge}`;
+  let t = paintCache.get(key);
+  if (t) return t;
+  const S = 64, c = document.createElement("canvas");
+  c.width = c.height = S;
+  const g = c.getContext("2d")!;
+  g.fillStyle = base;
+  g.fillRect(0, 0, S, S);
+  g.fillStyle = line;
+  if (kind === "check") {
+    for (let k = 0; k < S; k += 16) { g.globalAlpha = 0.75; g.fillRect(k, 0, 5, S); g.fillRect(0, k, S, 5); }
+    g.globalAlpha = 1;
+    for (let k = 0; k < S; k += 16) for (let j = 0; j < S; j += 16) g.fillRect(k, j, 5, 5);
+  } else if (kind === "stripe") {
+    for (let y = 0; y < S; y += 12) { g.fillRect(0, y, S, 4); g.globalAlpha = 0.5; g.fillRect(0, y + 6, S, 1.5); g.globalAlpha = 1; }
+  } else if (kind === "border") {
+    g.fillRect(0, S - 14, S, 14);
+    g.fillStyle = edge;
+    for (let x = 2; x < S; x += 8) g.fillRect(x, S - 10, 4, 4);
+    g.fillStyle = line;
+    g.globalAlpha = 0.45;
+    for (let y = 6; y < S - 18; y += 14) for (let x = (y / 14) % 2 ? 4 : 11; x < S; x += 14) g.fillRect(x, y, 3, 3);
+    g.globalAlpha = 1;
+  } else {
+    for (let y = 4; y < S; y += 9) for (let x = (y / 9) % 2 ? 2 : 6; x < S; x += 8) g.fillRect(x, y, 2, 2);
+  }
+  t = canvasTex(c);
+  t.magFilter = THREE.NearestFilter;
+  paintCache.set(key, t);
+  return t;
+}
+
+/** A line of washing between two bamboo poles: a gamchha, a lungi, a saree end, a kantha, each with its
+ * own pattern, hung at its own height and a little turned (washing never hangs flat in a row). */
 export function clothesline(p: { len?: number } = {}) {
   const len = p.len ?? 5;
   const g = new THREE.Group();
   for (const x of [-len / 2, len / 2]) g.add(cyl(0.04, 0.05, 1.9, PAL.bambooDark, [x, 0, 0], 6));
   g.add(stick(V(-len / 2, 1.82, 0), V(len / 2, 1.82, 0), 0.012, PAL.ink, false, 4));
-  const cols = [PAL.cloth1, PAL.cloth3, PAL.cloth2, PAL.cloth4];
-  for (let i = 0; i < 4; i++) {
-    const w = 0.7 + (i % 2) * 0.3;
-    const m = box(w, 0.9 - (i % 2) * 0.25, 0.02, cols[i], [-len / 2 + 0.8 + i * (len - 1.4) / 3.2, 0.92 + (i % 2) * 0.25, 0], false);
+  const cloths: [number, number, THREE.Texture, number, number][] = [   // width, length, pattern, repeat x, y
+    [0.62, 1.05, clothTex("check", PAL.cloth1, "#f6efe0"), 2, 3],                 // a red gamchha
+    [0.95, 0.72, clothTex("stripe", PAL.cloth2, "#1f3f73"), 1.5, 1.2],            // a blue lungi
+    [0.85, 1.1, clothTex("border", PAL.cloth4, "#c8452f"), 1.2, 1],               // a green saree end, red border
+    [0.7, 0.6, clothTex("dots", PAL.cloth3, "#b8462e"), 2, 1.6],                  // a yellow kantha
+  ];
+  let x = -len / 2 + 0.55;
+  cloths.forEach(([w, h, tex, rx, ry], i) => {
+    const map = tex.clone();
+    map.needsUpdate = true;
+    map.repeat.set(rx, ry);
+    const m = box(w, h, 0.02, toon("#ffffff", { map, key: `line${i}` }), [x + w / 2, 1.82 - h, 0], false);
+    m.rotation.y = (i % 2 ? 0.12 : -0.08);
+    m.rotation.z = (i % 2 ? 0.02 : -0.015);
     g.add(m);
-  }
+    x += w + 0.22;
+  });
   return g;
 }
 

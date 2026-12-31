@@ -43,7 +43,7 @@ def _at(keys, t):
 
 
 def _said(scene, who, n=0):
-    return [a for a in scene["script"] if a.get("action") == "say" and a["actor"] == who][n]
+    return [a for a in scene["script"] if a.get("action") == "say" and a["actor"] == who and a["text"] != "…"][n]
 
 
 def _arm_up(tr, who, t):

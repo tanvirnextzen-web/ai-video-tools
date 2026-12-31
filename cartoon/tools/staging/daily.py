@@ -140,9 +140,13 @@ def daily(story, canvas=None, fast=False, workers=None, say=print, twos=None):
 
             w, h = SIZES[cv]
             cuts = [x["at"] for x in info["shots"][1:]]
+            # the closing iris / fade: its dark last frames are the sign-off, not a fault
+            fade = max((scene["duration"] - x["at"] for x in scene.get("script", [])
+                        if x.get("action") == "transition" and x.get("mode", "out") == "out"
+                        and x["at"] + x.get("duration", 0.5) >= scene["duration"] - 0.25), default=0.0)
             code, out, sec = _run([sys.executable, str(QA / "video_qa.py"), str(mp4), "--size", f"{w}x{h}",
                                    "--fps", str(scene.get("fps", 24)), "--duration", str(scene["duration"]),
-                                   "--cuts", *map(str, cuts), "--sheet", str(sheet)], ep_dir, log)
+                                   "--cuts", *map(str, cuts), "--end-fade", f"{fade:.3f}", "--sheet", str(sheet)], ep_dir, log)
             v["steps"]["video_qa"] = {"ok": code == 0, "s": sec, "out": out.splitlines()[-8:]}
             say(f"[{cv}] video QA: {'PASS' if code == 0 else 'FAIL'}; sheet {sheet.name}")
             if code:

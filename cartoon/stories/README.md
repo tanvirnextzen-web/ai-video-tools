@@ -48,6 +48,7 @@ Only `id`, `place`, `cast` and `lines` are needed. The rest:
 | `seed` | a number, for another arrangement of the same id | from `id` |
 | `acting` | `false`: no automatic gestures (only the beats written) | `true` |
 | `twos` | `true`: drawn on twos, about half the render time (Tanvir chooses) | `false` |
+| `ending` | `"cut"`: no iris at the end (the default closes an iris on the last speaker, the cartoon sign-off) | `"iris"` |
 
 A line is `actor: text` or `actor>listener: text`, then beats in brackets:
 
@@ -65,6 +66,8 @@ A line is `actor: text` or `actor>listener: text`, then beats in brackets:
 | `[explain X]` | the open palm out towards X (default: the one spoken to), held through the line, beating on the stresses |
 | `[think]` `[chest]` `[shrug]` | a fist under the chin; a hand on the chest ("আমি"); both palms out low, shoulders up |
 | `[fist X]` `[no]` | a fist raised at X and shaken, angry brows; the head shakes |
+| `[peek X]` | bends down by X to look under / behind it (the side drawing), `hold=1.4` (s), then back up |
+| `[fx type]` | a cartoon effect on them: `flowers` (yellow flowers circling the head: চোখে সর্ষে ফুল), `stars`, `surprise`, `exclaim`, `question`, `sweat`, `sparkle`, `hearts`, `anger`, `gloom`, `zzz`, `lightbulb`, `notes`, `dust`, `impact`, `speedLines`, `focusLines`; `duration=2` |
 
 People act on their own: a line with no gesture of its own gets one from its text ("আমি" first: chest; a
 question: explain or shrug; "হুম / ভাবি / মনে হয়": think; a long line: explain), about a third stay
@@ -72,9 +75,17 @@ still, and the one spoken to raises their brows as a "!" or "?" lands. A beat yo
 wins. `"acting": false` in the story turns this off. While someone gestures, their close-up opens to the
 waist so the hands are in. Animals have no arms: their beats are faces, looks, `tap`, walks.
 
-`walk`, `run`, `fall` and `sit` use the side rigs, which are candidates: Tanvir locks them before a
+**Show the joke, do not only say it.** The idiom's literal picture must be on screen: the flowers over a
+fallen head (`[fx flowers]`), Puchu really running to the cot and looking under it (`[run cot]`, then
+`[peek cot]`), a `[fx question]` as he misunderstands. Put the place the action goes to in the cast's
+view (a mark the camera sees: the front view of the uthan has no gate, race to the `tubewell`).
+A `[fall]` makes the others react by itself (hands up, brows up, a "!" stroke), with a dust puff and a
+jolt of the camera. A lone speaker is shown from the waist up, on the third away from the one spoken
+to; a line with a face beat (`[surprised]`, `[sad]`, `[happy]`, `[angry]`, `[shock]`) gets a close-up.
+
+`walk`, `run`, `fall`, `sit` and `peek` use the side rigs, which are candidates: Tanvir locks them before a
 video with these beats is shown to anyone. While someone walks, falls or sits they can talk, but
-not make faces, point, shock, tap or catch (the error says when they are back: move the beat to
+not make faces, point, shock, tap or catch (an `[fx]` is fine: it goes on the side drawing). The error says when they are back: move the beat to
 `@end` or add a `[wait]`). A `[fall]` during the faller's own walk or run waits until it arrives.
 
 Keep paths clear: someone who walks or runs past another person's spot overlaps them on screen,

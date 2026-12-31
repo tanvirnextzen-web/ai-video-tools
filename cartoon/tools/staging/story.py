@@ -26,7 +26,9 @@ A line is `actor[>listener]: text [beat] [beat]...`. The line's length comes fro
   tap · shock · smile happy surprised angry sad (a face) · emote <face> · point <place> · look <place>
   fly <prop> <to> [over=<place>] · catch <prop> [tug=<place>] · wait <s> (a pause before this line)
   walk <place> · run <place> (to a mark, or up to someone) · fall [side=back|front] [from=<id>] [hold=<s>]
-  sit [<place to face>] · stand
+  sit [<place to face>] · stand · peek <place> [hold=<s>] (bend down to look under / behind it)
+  fx <type> [duration=<s>] (stars flowers surprise exclaim question sweat sparkle hearts anger gloom zzz lightbulb
+  notes dust impact speedLines focusLines: flowers circling a fallen head is চোখে সর্ষে ফুল)
   explain [<place>] · think · chest · shrug · fist [<place>] · no   (gestures; lines without one get one picked
   from the text unless the story says "acting": false)
 The doer is the speaker unless `who=<id>`. `@0.5` is 0.5 s into the line, `@end`, `@end+0.3`, `@-0.4`.
@@ -42,7 +44,7 @@ from pathlib import Path
 from .sets import ASSETS, CARTOON, LIB
 
 STORY_KEYS = {"id", "title", "about", "place", "view", "mood", "weather", "canvas", "cast", "props", "lines",
-              "duration", "seed", "twos", "acting"}
+              "duration", "seed", "twos", "acting", "ending"}
 MOODS = ["morning", "day", "afternoon", "evening", "night"]
 MOOD_ODDS = [3, 4, 4, 3, 1]
 WEATHERS = ["clear", "cloudy", "windy", "drizzle", "rain", "fog"]
@@ -151,8 +153,16 @@ def parse_line(i, s, cast):
         elif do in ("explain", "fist"):
             if pos:
                 b["to"] = pos[0]
+        elif do == "peek":
+            if not pos and "to" not in kw:
+                raise ValueError(f"line {i + 1}: [peek <place>] needs a place to look under / behind")
+            b["to"] = kw.pop("to", pos[0] if pos else None)
+        elif do == "fx":
+            if not pos:
+                raise ValueError(f"line {i + 1}: [fx <type>] (stars, flowers, surprise, exclaim, question, sweat, sparkle, hearts, ...)")
+            b["type"] = pos[0]
         elif do not in ("tap", "shock", "stand", "think", "chest", "shrug", "no"):
-            raise ValueError(f"line {i + 1}: unknown beat [{do}]: tap shock point look fly catch emote walk run fall sit stand wait "
+            raise ValueError(f"line {i + 1}: unknown beat [{do}]: tap shock point look fly catch emote walk run fall sit stand peek fx wait "
                              f"explain think chest shrug fist no "
                              f"or a face ({', '.join(sorted(FACES))})")
         if do != "fly":
@@ -283,6 +293,8 @@ def from_story(story_path, out_dir=None, attempt=0):
                "props": s.get("props", []), "lines": lines, "beats": beats}
     if s.get("acting") is False:
         episode["acting"] = False
+    if s.get("ending") is not None:
+        episode["ending"] = s["ending"]
     if (story_path.parent / "voice-timeline.json").exists():
         episode["voices"] = str((story_path.parent / "voice-timeline.json").resolve())
     return staging, episode, out_dir

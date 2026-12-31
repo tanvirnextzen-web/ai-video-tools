@@ -46,6 +46,12 @@ overshoot as it lands, a settle; the body squashes before it and stretches into 
   shrug    who, duration: both open hands out low, shoulders up, brows up, head tilted
   fist     who, to (place), duration: a fist raised towards them, shaken; angry brows
   no       who, duration: the head shakes (three quick tilts)
+  peek     who, to (place), hold (s): bends down by it to look under / behind it (the side drawing), and back up
+  fx       who, type (stars, flowers, surprise, exclaim, question, sweat, sparkle, hearts, anger, gloom, zzz,
+           lightbulb, notes, dust, impact, speedLines, focusLines), duration, scale: a cartoon effect on them (on the
+           side drawing while it is down or walking: flowers circling a fallen head)
+A fall also has the others react (hands up, brows up, a "!" stroke), a dust puff and a jolt of the camera.
+The episode ends on an iris closing on the last one to speak, a cartoon's sign-off ("ending": "cut" for none).
 Automatic acting (`"acting": false` in the episode turns it off): a person's line with no gesture of its own
 gets one picked from its text (seeded by the line, so a build is the same each time): "আমি / আমার" first ->
 chest, a question -> explain or shrug, "হুম / ভাবি / মনে হয়" -> think, a long line -> explain; about a third of the lines stay
@@ -68,13 +74,17 @@ from bn_visemes import cues as bn_cues  # noqa: E402
 from rigkit import add_elbow_tracks, add_joint_tracks  # noqa: E402
 
 E, OUT, IN = "sineInOut", [0.33, 1, 0.68, 1], [0.5, 0, 0.75, 0]
-EPISODE_KEYS = {"staging", "mood", "weather", "voices", "duration", "shots", "props", "lines", "beats", "about", "acting"}
+EPISODE_KEYS = {"staging", "mood", "weather", "voices", "duration", "shots", "props", "lines", "beats", "about", "acting",
+                "ending"}
 LINE_KEYS = {"id", "actor", "text", "at", "after", "gap", "duration", "to", "offscreen", "about"}
 PROP_KEYS = {"id", "kind", "mark", "dx", "dy", "x", "y", "rotation", "scale", "z", "shadow", "about"}
 BEAT_KEYS = {"do", "who", "prop", "at", "line", "end", "offset", "to", "over", "hand", "duration", "hold", "tug",
-             "spin", "land", "heap", "face", "silent", "side", "from", "about"}
+             "spin", "land", "heap", "face", "silent", "side", "from", "about", "type", "scale"}
 SWAP = 0.09          # s: the hand-over between the front and the side drawing
 FALL = {"hit": 0.45, "down": 1.2, "up": 1.2}   # s: the fall to the ground, lying (default), getting up
+PEEK = {"down": 0.35, "hold": 1.4, "up": 0.35}  # s: bending down to look under / behind something, held, back up
+FX = ("surprise", "exclaim", "question", "sweat", "sparkle", "dust", "hearts", "zzz", "anger", "impact", "gloom",
+      "notes", "stars", "flowers", "lightbulb", "speedLines", "focusLines")   # the fx a story's [fx] beat may call
 SIT = 0.5            # s: down into the sit (and up out of it)
 REST = {"rotation": 0.0, "squash": 0.0, "scaleX": 1.0}
 FACES = {"smile": {"mouth": ["smile", "smile3"]}, "happy": {"mouth": ["smile", "smile3"], "brows": ["raised"]},
@@ -87,7 +97,8 @@ IDLE = 1.2           # s: nothing to look at for this long, the head comes back 
 LOOK, LOOK_MAX = 2.6, 3.5
 GESTURES = ("explain", "think", "chest", "shrug", "fist", "no")
 ARMS = {"point", "shock", "catch", "explain", "think", "chest", "shrug", "fist"}   # beats that take an arm
-AWAY = {"walk", "run", "fall", "sit", "stand"}     # degrees: a head turn towards someone (front-view heads: a tilt, never past 3.5)
+WAITS = ("fall", "peek", "sit")                         # side-rig beats that wait for their walker to arrive
+AWAY = {"walk", "run", "fall", "sit", "stand", "peek"}     # degrees: a head turn towards someone (front-view heads: a tilt, never past 3.5)
 
 
 def _sign(v):
@@ -124,6 +135,10 @@ class Rig:
         self.switch = {p["id"]: list(p["variants"]) for p in d["parts"] if "variants" in p}
         self.anchors = d.get("anchors", {})
         self.human = "armU_R" in self.bones
+        vm = ((d.get("controls") or {}).get("mouth") or {}).get("map") or {}
+        self.viseme = {}                         # mouth variant -> a viseme letter that shows it
+        for letter, v in vm.items():
+            self.viseme.setdefault(v, letter)
 
     def has(self, part, variant):
         return variant in self.switch.get(part, [])
@@ -340,13 +355,15 @@ class Episode:
         for k in ("mood", "weather"):            # a sky timeline's times may name a line too
             if isinstance(self.staging.get(k), list):
                 self.staging[k] = [dict(c, at=self.t(c.get("at", 0))) for c in self.staging[k]]
+        big = {b.get("line") for b in self.ep.get("beats", []) if not b.get("_auto") and
+               (b.get("do") == "shock" or (b.get("do") == "emote" and b.get("face") in ("surprised", "sad", "angry", "happy")))}
         slots = [{"actor": l["actor"], "at": l["at"], "duration": l["duration"], "to": l.get("to"),
-                  "offscreen": l.get("offscreen", False)} for l in lines]
-        for _ in range(3):                       # a fall while its walker is still on the way waits for it
+                  "offscreen": l.get("offscreen", False), "big": l["id"] in big} for l in lines]
+        for _ in range(3):                       # a fall / peek / sit while its walker is still on the way waits for it
             base, info, walks = self._staged(dur, slots)
             late = False
             for b in self.ep.get("beats", []):
-                if b.get("do") != "fall":
+                if b.get("do") not in WAITS:
                     continue
                 t = self.beat_time(b)
                 starts = {m["walk"]: m["t0"] for m in info["moves"] if m["who"] == b["who"] and m["first"]}
@@ -356,6 +373,11 @@ class Episode:
                     late = True
             if not late:
                 break
+        for f in self.ep.get("beats", []):          # what is keyed to a put-off fall (flowers over the head) waits with it
+            if f.get("do") in WAITS and f.get("_late"):
+                for b in self.ep.get("beats", []):
+                    if b is not f and b.get("who") == f["who"] and b.get("line") == f.get("line") and b.get("do") not in WAITS:
+                        b["_late"] = f["_late"]
         self.base, self.info, self.set = base, info, info["set"]
         return self._rest_of_build(base, info, lines, dur)
 
@@ -371,8 +393,11 @@ class Episode:
                 if "to" not in b:
                     raise ValueError(f"{b['do']}: give it a place to go (to)")
                 walks.append({"who": b["who"], "at": self.beat_time(b), "to": b["to"], "clip": b["do"]})
-            if b.get("do") == "sit":
+            if b.get("do") in ("sit", "peek"):
                 falls.add(b["who"])               # (its side rig in the scene)
+                if b["do"] == "peek":             # bent over, the side drawing is long: the shot holds it whole
+                    t0 = self.beat_time(b)
+                    reach.append((b["who"], t0 - 0.1, t0 + self.peek_length(b) + 0.2, 2.4))
             if b.get("do") == "fall":
                 t0 = self.beat_time(b)
                 falls.add(b["who"])               # lying, the body is about as long as it stood tall
@@ -403,6 +428,9 @@ class Episode:
             if b.get("do") == "fall":
                 t = self.beat_time(b)
                 self.actors[b["who"]].away.append((t + SWAP, t + self.fall_length(b)))
+            if b.get("do") == "peek":
+                t = self.beat_time(b)
+                self.actors[b["who"]].away.append((t + SWAP, t + self.peek_length(b)))
             if b.get("do") == "sit":
                 self.sits.setdefault(b["who"], []).append([b, self.beat_time(b), None])
             if b.get("do") == "stand":
@@ -423,13 +451,13 @@ class Episode:
                 raise ValueError(f"beat {b.get('do')} at {b.get('at', b.get('line'))}: unknown field(s) {sorted(extra)}")
             fn = getattr(self, "do_" + b["do"], None)
             if fn is None:
-                raise ValueError(f"unknown beat {b['do']!r}: point, shock, catch, fly, tap, emote, look, walk, run, fall, sit, stand, "
+                raise ValueError(f"unknown beat {b['do']!r}: point, shock, catch, fly, tap, emote, look, walk, run, fall, sit, stand, peek, fx, "
                                  f"{', '.join(GESTURES)}")
             t = self.beat_time(b)
             for a in self.actors.values():
                 a.goto(t)
             who = b.get("who")
-            if who in self.actors and b["do"] not in ("walk", "run", "fall", "look", "sit", "stand"):
+            if who in self.actors and b["do"] not in ("walk", "run", "fall", "look", "sit", "stand", "peek", "fx"):
                 busy = self.actors[who].busy(t - 0.15, t + b.get("duration", 1.0))
                 if busy and b.get("_auto"):
                     continue                     # an automatic gesture gives way
@@ -445,6 +473,7 @@ class Episode:
                                     "duration": d, "bubble": False, "cues": cues})
         self.auto_looks()
         self.heads_over_looks()
+        self.ending()
         for a in self.actors.values():
             if not a.rig.human:
                 self.animal_life(a)
@@ -535,6 +564,13 @@ class Episode:
                 continue
             if part == "mouth" and any(l["actor"] == a.id and l["at"] < t1 and l["at"] + l["duration"] > t0 for l in self.lines):
                 continue                              # the voice owns the mouth
+            if part == "mouth" and v in a.rig.viseme and self.in_shot(a.id, t0, t1):
+                # the mouth is the lip-sync control's (it holds its last cue, the rest, after a line): a mouth
+                # shape off a line goes in as a silent cue held over the face, else it never shows
+                d = round(t1 - t0, 3)
+                self.script.append({"at": round(t0, 4), "actor": a.id, "action": "say", "text": "…", "duration": d,
+                                    "bubble": False, "cues": [{"start": 0.0, "end": d, "value": a.rig.viseme[v]}]})
+                continue
             rest = "rest"
             self.tr.put(a.ch(f"parts.{part}.variant"), [[t0, v], [t1, rest]], rest=rest)
 
@@ -648,13 +684,16 @@ class Episode:
                 self.face_side(n, m["t0"], to["x"])
                 self.hand_over(F, a.rig, S, srig, m["t0"])
             else:                                # the cut: it jumps on to the last of the way, out of sight for
-                for k in ("x", "y"):                 # the cut's first frame (the feet do not skate the jump)
-                    self.script.append({"at": m["t0"], "actor": f"{n}_side", "action": "set", "channel": k,
+                # the cut's first frame (the feet do not skate the jump); a hair after the leg before ends, or
+                # that leg's last key (at the same time) is where the next walkTo would set off from
+                for k in ("x", "y"):
+                    self.script.append({"at": round(m["t0"] + 0.002, 4), "actor": f"{n}_side", "action": "set", "channel": k,
                                         "value": round(fr[k], 2), "duration": 0})
                 self.tr.put(f"{S}.opacity", [[m["t0"] - 0.01, 1, "hold"], [m["t0"] - 0.004, 0, "hold"], [m["t0"] + 0.03, 1]], rest=1)
             self.shadow_leg(n, m)
-            walk = {"at": m["w0"], "actor": f"{n}_side", "action": "walkTo", "x": round(to["x"], 2),
-                    "y": round(to["y"], 2), "clip": m["clip"], "duration": m["dur"]}
+            j0 = 0.0 if m["first"] else 0.002
+            walk = {"at": round(m["w0"] + j0, 4), "actor": f"{n}_side", "action": "walkTo", "x": round(to["x"], 2),
+                    "y": round(to["y"], 2), "clip": m["clip"], "duration": round(m["dur"] - j0, 4)}
             if m["ease"]:
                 walk["ease"] = m["ease"]
             if not m["first"]:
@@ -740,6 +779,138 @@ class Episode:
         self.hand_over(S, srig, F, a.rig, tb)
         self.sfx.append(["thud.wav", round(t_hit + FALL["hit"], 4), 0.5, 0.7])
         self.events.append((t_hit + FALL["hit"], x))
+        land = round(t_hit + FALL["hit"], 4)
+        self.flail(n, t_hit, land, t_up)
+        # the floor's answer: a dust puff where it lands, the camera jolted
+        self.script.append({"at": land, "action": "fx", "type": "dust", "actor": f"{n}_side", "anchor": "origin",
+                            "scale": self.fx_scale(n, side=True, k=0.0036)})
+        self.script.append({"at": round(land - 0.02, 4), "action": "shake", "duration": 0.32, "amount": 7, "frequency": 16})
+        # everyone else sees it: hands up and brows up (a person), a jump (an animal), a "!" stroke
+        for o in self.actors.values():
+            if o.id == n or o.busy(t_hit - 0.1, land + 1.1):
+                continue
+            rt = round(t_hit + 0.15 + 0.06 * (abs(o.x - x) > 0.5 * a.p["height"]), 4)
+            self.do_shock({"who": o.id, "duration": 0.95}, rt)
+            self.script.append({"at": rt, "action": "fx", "type": "surprise", "actor": o.id,
+                                "scale": self.fx_scale(o.id, k=0.0038)})
+
+    def flail(self, n, t_hit, land, t_up):
+        """A fall's limbs on the side drawing (the engine lays the body down whole): the arms fly out in front
+        and the feet kick up as it goes over, the feet slap down on the bounce, the arms stick up at the sky as
+        it lies (a cartoon's knocked-flat pose; an arm folded back would lie over the face); all home before it
+        gets up. Keyed in the rig's own angles (an arm: 0 hanging, -90 straight out in front)."""
+        r = self.sides[n]
+        S = f"actors.{n}_side"
+        if "armU_N" not in r.bones or "thigh_N" not in r.bones:
+            return
+        B = r.bones
+        leg = math.dist(B["thigh_N"]["from"], B["thigh_N"]["to"]) + math.dist(B["shin_N"]["from"], B["shin_N"]["to"])
+        home = round(t_up - 0.12, 4)
+        m1, m2 = round(t_hit + 0.12, 4), round(land + 0.1, 4)
+        for side, lag in (("N", 0.0), ("F", 0.05)):
+            up = -95 if side == "N" else -72
+            self.tr.put(f"{S}.bones.armU_{side}.rotation",
+                        [[t_hit, 0], [m1 + lag, -70, OUT], [land + lag, up - 12, E], [m2 + lag, up + 10, OUT],
+                         [land + 0.35, up - 4, E], [home, up], [t_up + 0.2, 0, E]], rest=0)
+            self.tr.put(f"{S}.bones.armL_{side}.rotation",
+                        [[t_hit, 0], [m1 + lag + 0.04, -20, OUT], [land + lag, 6, E], [m2 + lag + 0.04, -14, OUT],
+                         [land + 0.4, -6, E], [home, -8], [t_up + 0.2, 0, E]], rest=0)
+        for side, k in (("N", 1.0), ("F", 0.75)):        # the feet up off the floor as it goes, down on the bounce
+            self.tr.put(f"{S}.ik.leg{side}.x", [[t_hit, 0], [land, round(0.35 * k * leg, 2), E], [m2 + 0.06, round(0.18 * leg, 2), OUT],
+                                                 [home, round(0.12 * leg, 2)], [t_up + 0.15, 0, E]], rest=0)
+            self.tr.put(f"{S}.ik.leg{side}.y", [[t_hit, 0], [land - 0.05, round(-0.55 * k * leg, 2), OUT], [m2 + 0.04, round(-0.08 * leg, 2), IN],
+                                                 [land + 0.3, round(-0.14 * leg, 2), E], [home, 0], [t_up + 0.15, 0]], rest=0)
+        if r.has("eyes", "closed"):                     # knocked silly: eyes shut, then half open
+            self.tr.put(f"{S}.parts.eyes.variant", [[land, "closed"], [land + 0.7, "half" if r.has("eyes", "half") else "open"],
+                                                     [t_up, "open"]], rest="open")
+
+    def in_shot(self, n, t0, t1):
+        """Whether n is one of the subjects of every shot over t0-t1 (a face off the frame is not drawn in)."""
+        shots = self.info.get("shots") or []
+        for i, sh in enumerate(shots):
+            nxt = shots[i + 1]["at"] if i + 1 < len(shots) else 1e9
+            if sh["at"] < t1 and nxt > t0 and n not in (sh.get("on") or []):
+                return False
+        return bool(shots)
+
+    def fx_scale(self, n, side=False, k=0.0045):
+        """An fx's scale on actor n: fx are drawn in rig px and scale with the actor, ours are big rigs shown
+        small, so the scale is set from the figure's height on screen (k: its share of the height)."""
+        a = self.actors[n]
+        s = a.s
+        if side and n in self.sides:
+            s = a.p["height"] / (-self.sides[n].anchors["top"]["at"][1])
+        return round(k * a.p["height"] / max(s, 1e-3), 2)
+
+    def do_fx(self, b, t):
+        n = b["who"]
+        kind = b.get("type")
+        if kind not in FX:
+            raise ValueError(f"fx: type {kind!r}: use one of {', '.join(FX)}")
+        a = self.actors.get(n)
+        if a is None:
+            raise ValueError(f"fx: {n} is not in the cast")
+        dur = b.get("duration")
+        actor = f"{n}_side" if (a.busy(t, t + (dur or 1.0)) and n in self.sides) else n
+        act = {"at": round(t, 4), "action": "fx", "type": kind}
+        if kind not in ("speedLines", "focusLines"):
+            act["actor"] = actor
+            act["scale"] = b.get("scale", self.fx_scale(n, side=actor != n))
+        if dur:
+            act["duration"] = dur
+        self.script.append(act)
+
+    def peek_length(self, b):
+        return SWAP + 0.03 + PEEK["down"] + b.get("hold", PEEK["hold"]) + PEEK["up"] + 0.05 + SWAP
+
+    def do_peek(self, b, t):
+        """Bends down by `to` to look under / behind it, on the side drawing: a person bends at the waist, an
+        animal drops its chest and head low (the tail goes up), held, then back up to the front drawing."""
+        n = b["who"]
+        if n not in self.sides:
+            raise ValueError(f"peek: {n} has no side rig")
+        a, srig = self.actors[n], self.sides[n]
+        F, S = f"actors.{n}", f"actors.{n}_side"
+        tx = self.place(b["to"], t)[0] if b.get("to") else a.x + 1
+        sc = round(a.p["height"] / (-srig.anchors["top"]["at"][1]), 4)
+        self.tr.put(f"{S}.z", [[t, a.p["z"]]], rest=a.p["z"])
+        self.tr.put(f"{S}.scale", [[t, sc]], rest=sc)
+        self.side_x[n] = a.x - 1 if tx > a.x else a.x + 1
+        self.face_side(n, t, tx)
+        self.side_x[n] = a.x
+        self.hand_over(F, a.rig, S, srig, t)
+        B = srig.bones
+        if "thigh_N" in B:                               # a person: bent at the waist, the head down further
+            pose = {"bones.body.rotation": 38, "bones.head.rotation": 14, "bones.armU_N.rotation": -30,
+                    "bones.armU_F.rotation": -22, "bones.body.y": 6}
+        else:                                            # an animal: chest and head down, rear and tail up
+            L = math.dist(B["body"]["from"], B["body"]["to"])
+            pose = {"bones.body.rotation": 16, "bones.head.rotation": 22, "bones.body.y": round(0.06 * L, 2)}
+            if "tail" in B:
+                pose["bones.tail.rotation"] = -18
+        t0 = t + SWAP + 0.03
+        hold = b.get("hold", PEEK["hold"])
+        t1 = t0 + PEEK["down"] + hold
+        for ch, v in pose.items():
+            self.tr.put(f"{S}.{ch}", [[t0, 0], [t0 + PEEK["down"], round(v * 1.08, 2), OUT], [t0 + PEEK["down"] + 0.15, round(v, 2), E],
+                                      [t1, round(v, 2)], [t1 + PEEK["up"] * 0.75, round(-0.06 * v, 2), OUT], [t1 + PEEK["up"], 0, E]], rest=0)
+        self.hand_over(S, srig, F, a.rig, t1 + PEEK["up"] + 0.05)
+        self.events.append((t0 + PEEK["down"], a.x))
+
+    def ending(self):
+        """A cartoon's sign-off: the iris closes on the last one to speak over the episode's last 0.85 s. It
+        would shut a frame after the end, so the last frame holds a small circle on the face, never black
+        (video QA fails black frames)."""
+        if self.ep.get("ending", "iris") != "iris" or not self.lines:
+            return
+        last = max(self.lines, key=lambda l: l["at"])["actor"]
+        if last not in self.actors:
+            return
+        t = round(max(self.duration - 0.85 + 0.06, 0), 4)
+        a = self.actors[last]
+        target = f"{last}_side" if (a.busy(t, self.duration) and last in self.sides) else last
+        self.script.append({"at": t, "action": "transition", "type": "iris", "mode": "out", "duration": 0.85,
+                            "target": target})
 
     def sit_pose(self, n):
         """The side rig's squat: {channel: value} (rig px / degrees), from its legs' lengths."""
@@ -1136,10 +1307,13 @@ class Episode:
             if b.get("do") in AWAY and b.get("line") in self.by_line:
                 away.setdefault(b["who"], []).append((self.by_line[b["line"]]["at"], b["do"]))
         out, last = [], {}
+        falls = [self.beat_time(b) for b in beats if b.get("do") == "fall"]
         for ln in self.lines:
             who, text = ln["actor"], ln["text"]
             if (who, ln["id"]) in own or ln.get("offscreen") or ln["duration"] < 0.9:
                 continue
+            if any(f0 - 0.3 < ln["at"] + ln["duration"] and ln["at"] < f0 + 2.6 for f0 in falls):
+                continue                             # someone falls: the others react instead (do_fall)
             gone = [(t, d) for t, d in away.get(who, []) if t <= ln["at"] + ln["duration"]]
             if gone and (gone[-1][1] == "sit" or ln["at"] - gone[-1][0] < (6.0 if gone[-1][1] == "fall" else 4.0)):
                 continue                             # walking, down or sitting then: the staging decides

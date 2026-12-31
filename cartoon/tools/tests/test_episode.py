@@ -85,7 +85,7 @@ def pilot(request):
 
 def test_lines_follow_each_other_at_the_voices_lengths(pilot):
     e, scene = pilot
-    says = [a for a in scene["script"] if a["action"] == "say"]
+    says = [a for a in scene["script"] if a["action"] == "say" and a["text"] != "…"]   # (not the silent mouth cues)
     vt = {l["text"]: l for l in json.loads((PILOT / "voice-timeline.json").read_text(encoding="utf-8"))["lines"]}
     for a, b in zip(says, says[1:]):
         assert a["duration"] == vt[a["text"]]["dur"]

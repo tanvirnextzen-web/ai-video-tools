@@ -36,15 +36,20 @@ def _foot(u, w):
 
 
 def _bob(u, w, run):
-    """The body's rise (px, up) at cycle phase u: lowest at mid-stance in a run, twice a cycle."""
+    """The body's rise (px, up) at cycle phase u, twice a cycle: lowest at mid-stance in a run (the knee
+    takes the weight), top in the flight; in a walk lowest at the contacts, top at the passing positions.
+    Keyed as bones.body.y = CROUCH - rise: the engine's bone y offset points DOWN (screen y). It was keyed
+    -CROUCH + rise, so the crouch that keeps the planted feet in reach lifted the body instead and the
+    feet hung over the floor (a runner floated over its shadow)."""
     if run:
-        return 9.0 * math.cos(4 * math.pi * (u - w["STANCE"] / 2))
-    return 5.0 * math.cos(4 * math.pi * u)
+        return -9.0 * math.cos(4 * math.pi * (u - w["STANCE"] / 2))
+    return -5.0 * math.cos(4 * math.pi * u)
 
 
 def _crouch_human(doc, w, run=False):
     """How far the body must sink (px) so each planted foot stays in its leg's reach (the engine's IK
-    does not stretch a leg: out of reach, the foot falls short and skates). A bone's y offset points up."""
+    does not stretch a leg: out of reach, the foot falls short and skates). The hip's y here is screen y
+    (down), less the body's rise."""
     sk = {b["id"]: b for b in doc["skeleton"]}
     need = 0.0
     for leg, ph in (("N", 0.0), ("F", 0.5)):
@@ -80,12 +85,12 @@ def _human_tracks(w, roll, hold, run=False):
     SW = w["SWING"]   # the near arm swings back while the near foot is forward (negative = forward)
     if run:           # lowest at mid-stance (the knee takes the weight), up in the flight; a forward lean
         mid = w["STANCE"] / 2
-        tracks["bones.body.y"] = keys(lambda u: -w.get("CROUCH", 0.0) + _bob(u, w, True))
+        tracks["bones.body.y"] = keys(lambda u: w.get("CROUCH", 0.0) - _bob(u, w, True))
         tracks["bones.body.rotation"] = keys(lambda u: 9.0 + 1.5 * math.cos(4 * math.pi * (u - mid)))
         tracks["bones.head.rotation"] = keys(lambda u: -6.0 - 1.0 * math.cos(4 * math.pi * (u - mid - 0.05)))
         bend = -70.0  # the forearms bent up, pumping
     else:
-        tracks["bones.body.y"] = keys(lambda u: -w.get("CROUCH", 0.0) + _bob(u, w, False))
+        tracks["bones.body.y"] = keys(lambda u: w.get("CROUCH", 0.0) - _bob(u, w, False))
         tracks["bones.body.rotation"] = keys(lambda u: 3.0 + 0.8 * math.cos(4 * math.pi * u))
         tracks["bones.head.rotation"] = keys(lambda u: -2.0 - 0.8 * math.cos(4 * math.pi * u))
         bend = -10.0
@@ -248,11 +253,11 @@ def _quad_tracks(w, tail_sway, run=False):
         tracks["bones.body.rotation"] = keys(lambda u: -5.0 * math.sin(2 * math.pi * u))
         tracks["bones.head.rotation"] = keys(lambda u: 3.0 * math.sin(2 * math.pi * (u - 0.1)))
     elif run:             # a gallop: the back reaches and gathers once a cycle, the body rises in the flight
-        tracks["bones.body.y"] = keys(lambda u: -w.get("CROUCH", 0.0) + 6.0 * math.cos(2 * math.pi * u))
+        tracks["bones.body.y"] = keys(lambda u: w.get("CROUCH", 0.0) + 6.0 * math.cos(2 * math.pi * u))
         tracks["bones.body.rotation"] = keys(lambda u: 5.0 * math.sin(2 * math.pi * u))
         tracks["bones.head.rotation"] = keys(lambda u: -3.5 * math.sin(2 * math.pi * (u - 0.1)))
     else:                 # hips and shoulders as two bouncing balls a quarter cycle apart: the spine rocks
-        tracks["bones.body.y"] = keys(lambda u: -w.get("CROUCH", 0.0) + 2.5 * math.cos(4 * math.pi * u))
+        tracks["bones.body.y"] = keys(lambda u: w.get("CROUCH", 0.0) + 2.5 * math.cos(4 * math.pi * u))
         tracks["bones.body.rotation"] = keys(lambda u: 1.6 * math.sin(4 * math.pi * u))
         tracks["bones.head.rotation"] = keys(lambda u: -1.8 * math.sin(4 * math.pi * (u - 0.08)))
     if run:               # the tail streams out behind
@@ -293,7 +298,7 @@ def _crouch(doc, w, run=False):
             px, py = _paw(u + ph, w["LIFT"][leg[0]], w)
             if py < 0:                       # in the air: no reach needed
                 continue
-            by = bob * math.cos(2 * math.pi * freq * u)
+            by = -bob * math.cos(2 * math.pi * freq * u)     # the rise (up): the clip keys body.y = CROUCH + bob*cos (down)
             a = math.radians(pitch * math.sin(2 * math.pi * freq * u))
             dx, dy = hip[0] - piv[0], hip[1] - piv[1]
             for sg in (1, -1):
@@ -310,7 +315,7 @@ def _crouch(doc, w, run=False):
 def finish_quad(doc, walk=None, visemes=None, tail_sway=6.0):
     w = dict(QUAD, **(walk or {}))
     r = quad_run_params(w)
-    # (CROUCH is keyed as -bones.body.y: a bone's y offset points up, so the body sinks by it)
+    # (CROUCH is keyed as +bones.body.y: the engine's bone y offset points down, so the body sinks by it)
     if not w.get("HOP"):                     # (a hop's paws leave the ground together: no stance to keep)
         w["CROUCH"] = _crouch(doc, w)
         r["CROUCH"] = _crouch(doc, r, run=True)

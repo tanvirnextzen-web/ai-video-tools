@@ -27,10 +27,11 @@ import math
 E = "sineInOut"
 TYPES = ("establish", "wide", "full", "two", "group", "medium", "close")
 MOVE_KEYS = {"push", "pull", "truck"}
-SHOT_KEYS = {"at", "type", "on", "move", "blur", "place", "panTo", "about", "speaker", "walk", "cut", "walker", "fall"}
+SHOT_KEYS = {"at", "type", "on", "move", "blur", "place", "prefer", "panTo", "about", "speaker", "walk", "cut", "walker", "fall"}
 # two people further apart than this (in heights) get a close-up each, not a two-shot: a TV two-shot
 # keeps its pair near enough that the frame stays on their faces (wider, both come out small)
 FAR_TWO = 2.2
+FAR_TWO_ANIMAL = 1.3     # with an animal (small) in it: farther apart, the animal is a speck in the two-shot
 DEFAULT_MOVE = {"establish": {"push": 0.03}, "wide": {"truck": 0.035, "push": 0.05}, "full": {"push": 0.04},
                 "two": {"truck": -0.018, "push": 0.045}, "group": {"truck": 0.02, "push": 0.04},
                 "medium": {"push": 0.05}, "close": {"push": 0.06}}
@@ -244,7 +245,7 @@ def plan(shots, placed, canvas, bounds, duration, strict=True, marks=None, fps=N
             errors.append(f"shot {i}: unknown move(s) {sorted(set(move) - MOVE_KEYS)}")
             continue
         subj = [placed[n] for n in on]
-        places = [s["place"]] if "place" in s else ["center", "left", "right"]
+        places = [s["place"]] if "place" in s else (s.get("prefer") or ["center", "left", "right"])
         tights = (1.0, 1.3, 1.6) if kind in ("close", "medium") and "place" not in s else (1.0,)
         tried = []
         for tight in tights:
@@ -344,7 +345,12 @@ def auto_shots(lines, placed, duration, opening=2.5, min_len=1.6, hold=4.5, move
     just before the hand-over to just after the walker is back in front. holds: [(who, t0, t1)]: a fall, held
     in one wide shot on the one who falls and whoever stands by (lying, the body is on the floor line).
     aspect: the frame's width / height. A tall frame holds fewer people side by side: those far apart get
-    a close-up each instead of a two-shot, and a wide keeps to the ones near the speaker."""
+    a close-up each instead of a two-shot, and a wide keeps to the ones near the speaker.
+    A lone speaker's shot is a medium (hips up: the hands and the acting in it, as the reference's
+    dialogue is waist-up); a close-up only on a line marked `big` (a shock, a sad or happy punch line) or for
+    an animal; the speaker sits on the third away from the one spoken to (room to look into), and the
+    same speaker is never framed the same way three times running (the third is the other size, or a
+    two-shot with the listener)."""
     everyone = list(placed)
     placed_all = placed
     tall = aspect < 1
@@ -400,6 +406,33 @@ def auto_shots(lines, placed, duration, opening=2.5, min_len=1.6, hold=4.5, move
     merged.sort(key=lambda w: w[0])
     in_walk = lambda t: any(a - min_len < t < b for a, b, _, _ in merged)
     shots = [{"at": 0.0, "type": "wide", "on": everyone}]
+    seen = {}                                # speaker -> the framings of its own shots so far
+
+    def far_pair(a, b, pl):
+        """Too far apart for one two-shot (each then gets its own shot)."""
+        animal = any(pl[n].get("kind", "human") != "human" for n in (a, b))
+        k = FAR_TWO_ANIMAL if animal else FAR_TWO
+        return abs(pl[a]["x"] - pl[b]["x"]) > (k * near_k) * max(pl[a]["height"], pl[b]["height"])
+
+    def single(who, to, big, pl):
+        """A lone speaker's shot: its size, the third it sits on, never the same three times running."""
+        human = pl[who].get("kind", "human") == "human"
+        kind = "close" if (big or not human) else "medium"
+        pref = None
+        if to and to in pl and to != who:
+            pref = ["left", "center", "right"] if pl[to]["x"] > pl[who]["x"] else ["right", "center", "left"]
+        last2 = seen.get(who, [])[-2:]
+        if len(last2) == 2 and last2[0] == last2[1] == (kind, (pref or ["center"])[0]):
+            if to and to in pl and to != who and not far_pair(who, to, pl):
+                return {"type": "two", "on": sorted({who, to}, key=lambda n: pl[n]["x"])}
+            if human:
+                kind = "close" if kind == "medium" else "medium"
+            else:
+                pref = ["left", "right"] if (pref or ["center"])[0] != "left" else ["right", "left"]
+        want = {"type": kind, "on": [who]}
+        if pref:
+            want["prefer"] = pref
+        return want
     for ln in sorted(lines, key=lambda l: l["at"]):
         who, to = ln["actor"], ln.get("to")
         placed = placed_at(placed_all, moves, ln["at"], ln["at"] + ln["duration"])
@@ -410,25 +443,28 @@ def auto_shots(lines, placed, duration, opening=2.5, min_len=1.6, hold=4.5, move
         if done:                             # a walk's wide came in since: the line cuts from that
             cur = {"at": done[-1], "type": "wide", "on": gathered(placed, who)}
         broad = cur["type"] in ("wide", "group", "establish", "full")
-        if who in cur["on"] and (cur["type"] in ("close", "medium") or (to and to in cur["on"])):
+        opening_crowd = len(shots) == 1 and len(set(cur["on"]) - {who, to}) > 0     # the opening wide holds others too
+        if who in cur["on"] and (cur["type"] in ("close", "medium") or (to and to in cur["on"])) and not opening_crowd:
             if not broad or ln["at"] - cur["at"] < hold or to == "all" or ln["duration"] < min_len:
                 continue
-        far = to and to in placed and abs(placed[who]["x"] - placed[to]["x"]) > (FAR_TWO * near_k) * max(placed[who]["height"], placed[to]["height"])
+        far = to and to in placed and far_pair(who, to, placed)
         if to == "all":
             want = {"type": "wide", "on": gathered(placed, who)}
         elif to and to in placed and not far and not any(min(placed[who]["x"], placed[to]["x"]) < p["x"] < max(placed[who]["x"], placed[to]["x"])
                                                          for n, p in placed.items() if n not in (who, to)):
             want = {"type": "two", "on": sorted({who, to}, key=lambda n: placed[n]["x"])}
-        elif to and to in placed:              # someone stands between them: shot / reverse shot, one face each
-            want = {"type": "close", "on": [who]}
-        else:
-            want = {"type": "close", "on": [who]}
+        else:                                  # alone, or someone between them: shot / reverse shot
+            want = single(who, to, ln.get("big"), placed)
         if want["type"] == cur["type"] and want["on"] == cur["on"]:
             continue
         at = round(max(ln["at"] - 0.15, 0.0), 3)
+        if len(shots) == 1 and at < opening <= ln["at"] + ln["duration"] - min_len:
+            at = opening                     # a line under the opening wide gets its own shot once the place is seen
         if at < (opening if len(shots) == 1 else cur["at"] + min_len) or duration - at < min_len:
             continue
         shots.append(dict(want, at=at, speaker=who))
+        if len(want["on"]) == 1:
+            seen.setdefault(who, []).append((want["type"], want.get("prefer", ["center"])[0]))
     for a, b, cuts, who_ in merged:          # the walks' wides, the line shots inside them out
         shots = [s for s in shots if not (a - min_len < s["at"] < b) or s["at"] == 0.0 or s.get("walk")]
         if cuts is None:                     # a fall: the one who falls, full figure, with whoever is beside

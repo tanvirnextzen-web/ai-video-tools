@@ -117,7 +117,7 @@ def test_a_long_walk_cut_keeps_its_speed_across_the_cut(walked):
     legs = [m for m in info["moves"] if m["who"] == "arif" and m["clip"] == "walk"]
     if len(legs) < 2:
         pytest.skip("this walk is not cut short")
-    walks = [a for a in scene["script"] if a["actor"] == "arif_side" and a["action"] == "walkTo"]
+    walks = [a for a in scene["script"] if a.get("actor") == "arif_side" and a["action"] == "walkTo"]
     assert walks[0].get("rampOut") == 0 and "rampIn" not in walks[0]
     assert walks[-1].get("rampIn") == 0 and "rampOut" not in walks[-1]
 
@@ -136,5 +136,5 @@ def test_a_fall_waits_for_its_walker(tmp_path):
                                     "arif: আরে আরে! [fall @0.1]",
                                     "puchu: হি হি! [wait 2.4]"])
     walk_end = max(m["t1"] for m in info["moves"] if m["who"] == "arif")
-    fall = next(a for a in scene["script"] if a["actor"] == "arif_side" and a["action"] == "fall")
+    fall = next(a for a in scene["script"] if a.get("actor") == "arif_side" and a["action"] == "fall")
     assert fall["at"] > walk_end
