@@ -231,6 +231,10 @@ def build(staging, out_path, duration=None, lines=None, strict=True, reach=(), w
             for k, sh in enumerate(shots):
                 half = [w.split(": ", 1)[1].split(" is half")[0] for w in warns
                         if w.startswith(f"shot {k} at ") and "is half in the frame" in w]
+                if half and sh["type"] == "insert":     # an insert with someone at its edge: it goes
+                    del shots[k]
+                    fix = True
+                    break
                 if half:
                     on = sorted(set(sh["on"]) | set(half), key=lambda n: placed[n]["x"])
                     if sh.get("walker"):         # a walk's shot: a wide on them all, room for the walk
@@ -316,7 +320,9 @@ def build(staging, out_path, duration=None, lines=None, strict=True, reach=(), w
             elif "is half in the frame" in w:     # someone at the edge: in the shot, or (tried) the shot goes
                 k = int(w.split("shot ", 1)[1].split(" ", 1)[0])
                 n = w.split(": ", 1)[1].split(" is half")[0]
-                if n not in shots[k]["on"]:
+                if shots[k]["type"] == "insert":
+                    del shots[k]
+                elif n not in shots[k]["on"]:
                     on = sorted(set(shots[k]["on"]) | {n}, key=lambda m: placed[m]["x"])
                     ty = "wide" if shots[k].get("walker") or shots[k]["type"] == "wide" else ("two" if len(on) == 2 else "group")
                     shots[k].update(type=ty, on=on, move=dict(camera.DEFAULT_MOVE[ty]))
@@ -416,6 +422,8 @@ def speaker_checks(lines, planned, placed, canvas, moves=()):
         shot = next((s for s in planned if s["at"] <= mid < s["to"]), planned[-1])
         if any(m["who"] == ln["actor"] and m["t0"] <= mid <= m["t1"] for m in moves):
             continue                             # said walking: the walk's shot holds the whole walk
+        if shot["type"] == "insert" and ln["actor"] in shot["on"]:
+            continue                             # an insert on the speaker's own hands: the line goes on over it
         p = camera.placed_at(placed, moves, mid).get(ln["actor"])
         if p is None:
             out.append(f"line at {ln['at']}: {ln['actor']} is not in the cast")

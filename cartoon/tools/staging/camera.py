@@ -25,17 +25,18 @@ the place itself, so a location never reads as the same still picture shot after
 import math
 
 E = "sineInOut"
-TYPES = ("establish", "wide", "full", "two", "group", "medium", "close")
+TYPES = ("establish", "wide", "full", "two", "group", "medium", "close", "insert")
+PARTS = ("hands", "face")      # what an insert shows: the hands (a namaste, a fist), the face (eyes, a sly look)
 MOVE_KEYS = {"push", "pull", "truck"}
-SHOT_KEYS = {"at", "type", "on", "move", "blur", "place", "prefer", "panTo", "about", "speaker", "walk", "cut", "walker", "fall"}
+SHOT_KEYS = {"at", "type", "on", "move", "blur", "place", "prefer", "panTo", "about", "speaker", "walk", "cut", "walker", "fall", "part", "insert"}
 # two people further apart than this (in heights) get a close-up each, not a two-shot: a TV two-shot
 # keeps its pair near enough that the frame stays on their faces (wider, both come out small)
 FAR_TWO = 2.2
 FAR_TWO_ANIMAL = 1.3     # with an animal (small) in it: farther apart, the animal is a speck in the two-shot
 DEFAULT_MOVE = {"establish": {"push": 0.03}, "wide": {"truck": 0.035, "push": 0.05}, "full": {"push": 0.04},
                 "two": {"truck": -0.018, "push": 0.045}, "group": {"truck": 0.02, "push": 0.04},
-                "medium": {"push": 0.05}, "close": {"push": 0.06}}
-DEFAULT_BLUR = {"establish": 0.0, "wide": 0.0, "full": 0.6, "two": 1.4, "group": 1.0, "medium": 1.8, "close": 2.6}
+                "medium": {"push": 0.05}, "close": {"push": 0.06}, "insert": {"push": 0.04}}
+DEFAULT_BLUR = {"establish": 0.0, "wide": 0.0, "full": 0.6, "two": 1.4, "group": 1.0, "medium": 1.8, "close": 2.6, "insert": 3.2}
 MIN_SHOT = 0.4
 
 
@@ -46,6 +47,20 @@ def box(p):
 
 def _union(bs):
     return (min(b[0] for b in bs), min(b[1] for b in bs), max(b[2] for b in bs), max(b[3] for b in bs))
+
+
+def insert_box(part, s):
+    """An insert's box on one figure: its hands (chest to belly, where a namaste or a fist is held) or its
+    face (brows to chin: the eyes fill the frame)."""
+    if part not in PARTS:
+        raise ValueError(f"unknown insert part {part!r}; parts: {PARTS}")
+    x, y, h = s["x"], s["y"], s["height"]
+    if s.get("kind", "human") != "human":                  # an animal: its head, or its front paws
+        return ((x - 0.3 * h, y - 1.0 * h, x + 0.3 * h, y - 0.5 * h), 0.4) if part == "face" else \
+               ((x - 0.34 * h, y - 0.36 * h, x + 0.34 * h, y + 0.04 * h), 0.5)
+    if part == "face":
+        return (x - 0.2 * h, y - 0.95 * h, x + 0.2 * h, y - 0.7 * h), 0.45
+    return (x - 0.28 * h, y - 0.72 * h, x + 0.28 * h, y - 0.38 * h), 0.5
 
 
 def frame_box(kind, subjects):
@@ -136,7 +151,7 @@ def _frame(s, kind, on, subj, move, placed, cam, bounds, marks, place, tight=1.0
         bx0, by0, bx1, by1 = bounds
         x, y, z = cam.clamp((bx0 + bx1) / 2, (by0 + by1) / 2, cam.min_zoom())
     else:
-        b, head = frame_box(kind, subj)
+        b, head = insert_box(s.get("part", "face"), subj[0]) if kind == "insert" else frame_box(kind, subj)
         truck = move.get("truck", 0.0)
         if truck:                                      # wide enough for the whole slide
             vw0 = max(b[2] - b[0], (b[3] - b[1]) * cam.aspect)
@@ -163,6 +178,8 @@ def _frame(s, kind, on, subj, move, placed, cam, bounds, marks, place, tight=1.0
         on_end = on
         checks = [(n, (a, bb, tuple((p + q) / 2 for p, q in zip(a, bb)))) for n in on]
     cut = []
+    if kind == "insert":                   # an insert is a part of its figure: every edge cuts it
+        checks = []
     for n, cams in checks:                 # the bottom edge may cut legs: a framing cut
         fb = box(placed[n])
         if any(fb[0] < v[0] - 0.5 or fb[2] > v[2] + 0.5 or fb[1] < v[1] - 0.5 for v in map(lambda c: cam.view(*c), cams)):
@@ -272,7 +289,7 @@ def plan(shots, placed, canvas, bounds, duration, strict=True, marks=None, fps=N
         warns += [f"shot {i} at {t0} ({kind} on {on}): {n} is half in the frame (cut by an edge)" for n in r["half"]]
         rnd = lambda c: [round(c[0], 2), round(c[1], 2), round(c[2], 4)]    # zoom to 1e-4: under 0.1 px at the edge
         out.append({"at": t0, "to": t1, "type": kind, "on": on, "a": rnd(a), "b": rnd(bb),
-                    "blur": s.get("blur", DEFAULT_BLUR[kind])})
+                    "blur": s.get("blur", DEFAULT_BLUR[kind]), **({"part": s.get("part", "face")} if kind == "insert" else {})})
     # a cut must change the picture: same subjects and nearly the same framing is a jump cut
     for p, q in zip(out, out[1:]):
         zr = max(p["b"][2], q["a"][2]) / min(p["b"][2], q["a"][2])
@@ -465,6 +482,27 @@ def auto_shots(lines, placed, duration, opening=2.5, min_len=1.6, hold=4.5, move
         shots.append(dict(want, at=at, speaker=who))
         if len(want["on"]) == 1:
             seen.setdefault(who, []).append((want["type"], want.get("prefer", ["center"])[0]))
+    last_in = -1e9
+    for ln in sorted(lines, key=lambda l: l["at"]):   # inserts: a cut in on the hands or the face mid-line, and back
+        part = ln.get("insert")
+        if not part:
+            continue
+        end = ln["at"] + ln["duration"]
+        k = max((i for i, x in enumerate(shots) if x["at"] <= ln["at"] + 0.5), default=None)
+        if k is None:
+            continue
+        cur = shots[k]
+        t_in = round(max(ln["at"] + 0.5, cur["at"] + min_len), 3)
+        t_out = round(t_in + min_len, 3)
+        nxt = shots[k + 1]["at"] if k + 1 < len(shots) else duration
+        if (t_out > end + 0.3 or nxt - t_in < min_len or duration - t_in < min_len or in_walk(t_in)
+                or t_in - last_in < 8.0):
+            continue                          # (no more than one insert in 8 s: it is a spice, not the meal)
+        last_in = t_in
+        add = [{"at": t_in, "type": "insert", "on": [ln["actor"]], "part": part, "speaker": ln["actor"], "insert": True}]
+        if nxt - t_out >= min_len:
+            add.append(dict(cur, at=t_out))
+        shots[k + 1:k + 1] = add
     for a, b, cuts, who_ in merged:          # the walks' wides, the line shots inside them out
         shots = [s for s in shots if not (a - min_len < s["at"] < b) or s["at"] == 0.0 or s.get("walk")]
         if cuts is None:                     # a fall: the one who falls, full figure, with whoever is beside

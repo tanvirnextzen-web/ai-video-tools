@@ -53,6 +53,11 @@ overshoot as it lands, a settle; the body squashes before it and stretches into 
   shrug    who, duration: both open hands out low, shoulders up, brows up, head tilted
   fist     who, to (place), duration: a fist raised towards them, shaken; angry brows
   no       who, duration: the head shakes (three quick tilts)
+  cheer    who, with ("rasel,mitu"), duration: both fists up over the head, pumped twice, a happy face; those
+           `with` it cheer on the same frames (the synchronized cheer of the reference)
+  insert   who, part (hands / face): the camera cuts in on the speaker's hands (a namaste) or face (the eyes)
+           half a second into the line, and back. A plead gets a hands insert and a sly face a face insert
+           by themselves (at most one insert in 8 s)
   peek     who, to (place), hold (s): bends down by it to look under / behind it (the side drawing), and back up
   fx       who, type (stars, flowers, surprise, exclaim, question, sweat, sparkle, hearts, anger, gloom, zzz,
            lightbulb, notes, dust, impact, speedLines, focusLines), duration, scale: a cartoon effect on them (on the
@@ -89,7 +94,7 @@ EPISODE_KEYS = {"staging", "mood", "weather", "voices", "duration", "shots", "pr
 LINE_KEYS = {"id", "actor", "text", "at", "after", "gap", "duration", "to", "offscreen", "about"}
 PROP_KEYS = {"id", "kind", "mark", "dx", "dy", "x", "y", "rotation", "scale", "z", "shadow", "about"}
 BEAT_KEYS = {"do", "who", "prop", "at", "line", "end", "offset", "to", "over", "hand", "duration", "hold", "tug",
-             "spin", "land", "heap", "face", "silent", "side", "from", "about", "type", "scale"}
+             "spin", "land", "heap", "face", "silent", "side", "from", "about", "type", "scale", "part", "with"}
 SWAP = 0.09          # s: the hand-over between the front and the side drawing
 FALL = {"hit": 0.45, "down": 1.2, "up": 1.2}   # s: the fall to the ground, lying (default), getting up
 PEEK = {"down": 0.35, "hold": 1.4, "up": 0.35}  # s: bending down to look under / behind something, held, back up
@@ -104,11 +109,11 @@ FACES = {"smile": {"mouth": ["smile", "smile3"]}, "happy": {"mouth": ["smile", "
          "angry_brows": {"brows": ["angry"]}, "worried": {"brows": ["sad"], "eyes": ["worried"]},
          "sly": {"brows": ["raised"], "eyes": ["half"], "mouth": ["smile", "smile3"]}}
 REACH = {"shock": 2.4, "point": 1.9, "catch": 1.6, "explain": 1.7, "shrug": 1.8, "fist": 1.6, "think": 1.2, "chest": 1.1,
-         "hip": 1.3, "finger": 1.5, "plead": 1.1}      # how much wider than at rest a gesture makes the figure
+         "hip": 1.3, "finger": 1.5, "plead": 1.1, "cheer": 2.3}      # how much wider than at rest a gesture makes the figure
 IDLE = 1.2           # s: nothing to look at for this long, the head comes back to the front
 LOOK, LOOK_MAX = 2.6, 3.5
-GESTURES = ("explain", "think", "chest", "shrug", "fist", "no", "hip", "finger", "plead")
-ARMS = {"point", "shock", "catch", "explain", "think", "chest", "shrug", "fist", "hip", "finger", "plead"}   # beats that take an arm
+GESTURES = ("explain", "think", "chest", "shrug", "fist", "no", "hip", "finger", "plead", "cheer", "insert")
+ARMS = {"point", "shock", "catch", "explain", "think", "chest", "shrug", "fist", "hip", "finger", "plead", "cheer"}   # beats that take an arm
 # the rig's own arm pieces a drawn talking arm stands in for (per side), and the one both sides share
 TALK_HIDE = ("armU", "armL", "gusset", "hand", "elbow", "shoulder", "cover")
 TALK_SHARED = ("armpit",)
@@ -376,8 +381,18 @@ class Episode:
                 self.staging[k] = [dict(c, at=self.t(c.get("at", 0))) for c in self.staging[k]]
         big = {b.get("line") for b in self.ep.get("beats", []) if not b.get("_auto") and
                (b.get("do") == "shock" or (b.get("do") == "emote" and b.get("face") in ("surprised", "sad", "angry", "happy")))}
+        inserts = {}                             # line -> what its insert shows: a beat's own, or a plead's hands
+        for b in self.ep.get("beats", []):
+            ln = b.get("line")
+            if b.get("do") == "insert":
+                inserts[ln] = b.get("part", "face")
+            elif b.get("do") == "plead":               # (people only: a plead needs hands)
+                inserts.setdefault(ln, "hands")
+            elif b.get("do") == "emote" and b.get("face") == "sly":
+                inserts.setdefault(ln, "face")
         slots = [{"actor": l["actor"], "at": l["at"], "duration": l["duration"], "to": l.get("to"),
-                  "offscreen": l.get("offscreen", False), "big": l["id"] in big} for l in lines]
+                  "offscreen": l.get("offscreen", False), "big": l["id"] in big,
+                  **({"insert": inserts[l["id"]]} if l["id"] in inserts else {})} for l in lines]
         for _ in range(3):                       # a fall / peek / sit while its walker is still on the way waits for it
             base, info, walks = self._staged(dur, slots)
             late = False
@@ -407,7 +422,12 @@ class Episode:
         for b in self.ep.get("beats", []):
             if b.get("do") == "turn":
                 qs.add(b["who"])
-            if b.get("do") in REACH:
+            if b.get("do") == "cheer":           # all who cheer, arms swung out and up, until they are home
+                t0 = self.beat_time(b)
+                span = self._span(b, t0, 1.1) if hasattr(self, "by_line") else b.get("duration", 1.1)
+                for n in [b["who"]] + [m for m in (b.get("with") or "").split(",") if m]:
+                    reach.append((n, t0 - 0.2, t0 + span + 0.7, REACH["cheer"]))
+            elif b.get("do") in REACH:
                 t0 = self.beat_time(b)
                 reach.append((b["who"], t0 - 0.2, t0 + b.get("duration", 1.2) + 0.3, REACH[b["do"]]))
             if b.get("do") in ("walk", "run"):
@@ -485,7 +505,7 @@ class Episode:
             for a in self.actors.values():
                 a.goto(t)
             who = b.get("who")
-            if who in self.actors and b["do"] not in ("walk", "run", "fall", "look", "sit", "stand", "peek", "fx"):
+            if who in self.actors and b["do"] not in ("walk", "run", "fall", "look", "sit", "stand", "peek", "fx", "insert"):
                 busy = self.actors[who].busy(t - 0.15, t + b.get("duration", 1.0))
                 if busy and b.get("_auto"):
                     continue                     # an automatic gesture gives way
@@ -518,6 +538,10 @@ class Episode:
                 add_elbow_tracks(self.out, a.id, fps=fps)
             elif "tailj" in a.rig.switch:
                 add_joint_tracks(self.out, a.id, {"tailj": ("tail2", True)}, fps=fps)
+        self.out.with_suffix("").with_suffix(".shots.json").write_text(json.dumps(
+            {"about": "the camera's shots as planned (staging QA reads the inserts from it)",
+             "shots": [{k: s_[k] for k in ("at", "to", "type", "on", "part") if k in s_} for s_ in info.get("shots", [])]},
+            ensure_ascii=False), encoding="utf-8")
         sfx = sorted(self.sfx, key=lambda e: e[1])
         self.out.with_suffix("").with_suffix(".sfx.json").write_text(
             json.dumps({"about": "sound events from the beats: [file, at, length, gain]; ambience: loops from the sky",
@@ -1052,7 +1076,10 @@ class Episode:
         a = self.actors[b["who"]]
         if b["face"] not in FACES:
             raise ValueError(f"emote: face {b['face']!r}: use one of {sorted(FACES)}")
-        self.face(a, t, t + b.get("duration", 1.0), b["face"])
+        # a face written on a line holds through it (up to 3.5 s: the reference's faces stay while they talk);
+        # the automatic reactions keep their own short beat
+        dur = b["duration"] if "duration" in b else 1.0 if b.get("_auto") else min(self._span(b, t, 1.0), 3.5)
+        self.face(a, t, t + dur, b["face"])
 
     def do_look(self, b, t):
         self.looks.append((b["who"], t, t + b.get("duration", 1.0), b["at"]))
@@ -1359,6 +1386,39 @@ class Episode:
         self.face(a, t + 0.05, t + dur, "worried")
         self.weight(a, t - 0.03, 0.02, -0.02)                       # a small bow into it
         self.tilt(a, t, t + dur, -2.2)
+
+    def do_insert(self, b, t):
+        pass                                     # the camera's: the line's slot carries it (build)
+
+    def do_cheer(self, b, t):
+        """Both fists up over the head, pumped twice; `with` (ids, comma separated) cheer on the same frames."""
+        dur = self._span(b, t, 1.1)
+        who = [b["who"]] + [n for n in (b.get("with") or "").split(",") if n and n != b["who"]]
+        for n in who:
+            a = self.actors.get(n)
+            if a is None:
+                raise ValueError(f"cheer: {n} is not in the scene")
+            if not a.rig.human:
+                self.weight(a, t - 0.02, 0.03, -0.05)           # an animal hops in its place
+                self.face(a, t, t + dur, "happy")
+                continue
+            if n != b["who"] and a.busy(t - 0.15, t + dur):
+                continue
+            hx, hy = a.head()
+            for side in ("R", "L"):
+                out_ = -1 if side == "R" else 1
+                goal = (hx + out_ * 0.26 * a.p["height"], hy - 0.08 * a.p["height"])    # up beside the head (a close-up keeps it)
+                ru, rl = a.solve(side, goal)
+                self.arm(a, side, t - 0.1, t + 0.16, t + dur, ru, rl, hand="fist", over=0.05)
+                ch = a.ch(f"bones.armL_{side}.rotation")
+                keys = [[t + 0.3, rl]]
+                for k in range(2):                              # pumped twice, both arms together
+                    t0 = t + 0.3 + 0.26 * k
+                    keys += [[t0 + 0.1, round(rl - out_ * 9, 2), OUT], [t0 + 0.22, rl, E]]
+                keys.append([max(t + dur, keys[-1][0] + 0.05), rl])
+                self.tr.put(ch, keys)
+            self.weight(a, t - 0.02, -0.035, 0.03)              # up on the toes with it
+            self.face(a, t, t + dur, "happy")
 
     # ---- the 3/4 drawing: turned to the one spoken to
     def do_turn(self, b, t):

@@ -29,6 +29,8 @@ A line is `actor[>listener]: text [beat] [beat]...`. The line's length comes fro
   sit [<place to face>] · stand · peek <place> [hold=<s>] (bend down to look under / behind it)
   fx <type> [duration=<s>] (stars flowers surprise exclaim question sweat sparkle hearts anger gloom zzz lightbulb
   notes dust impact speedLines focusLines: flowers circling a fallen head is চোখে সর্ষে ফুল)
+  insert hands|face (a cut in on the speaker's hands or face mid-line) · cheer [with=<id>,<id>] (fists up,
+  the others with it on the same frame)
   explain [<place>] · think · chest · shrug · fist [<place>] · no · hip · finger [<place>] · plead   (gestures;
   lines without one get one picked from the text unless the story says "acting": false)
   turn [<place>] (turned to them, the 3/4 drawing, through the line; default the one the line is said to)
@@ -163,13 +165,23 @@ def parse_line(i, s, cast):
             if not pos and "to" not in kw:
                 raise ValueError(f"line {i + 1}: [peek <place>] needs a place to look under / behind")
             b["to"] = kw.pop("to", pos[0] if pos else None)
+        elif do == "insert":
+            part = pos[0] if pos else kw.pop("part", "face")
+            if part not in ("hands", "face"):
+                raise ValueError(f"line {i + 1}: [insert hands|face]")
+            b["part"] = part
+        elif do == "cheer":
+            if kw.get("with"):
+                for n in kw["with"].split(","):
+                    if n not in cast:
+                        raise ValueError(f"line {i + 1}: [cheer with={n}]: not in the cast")
         elif do == "fx":
             if not pos:
                 raise ValueError(f"line {i + 1}: [fx <type>] (stars, flowers, surprise, exclaim, question, sweat, sparkle, hearts, ...)")
             b["type"] = pos[0]
         elif do not in ("tap", "shock", "stand", "think", "chest", "shrug", "no", "plead"):
             raise ValueError(f"line {i + 1}: unknown beat [{do}]: tap shock point look fly catch emote walk run fall sit stand peek fx wait "
-                             f"explain think chest shrug fist no hip finger plead turn "
+                             f"explain think chest shrug fist no hip finger plead turn insert cheer "
                              f"or a face ({', '.join(sorted(FACES))})")
         if do != "fly":
             b["who"] = kw.pop("who", who)

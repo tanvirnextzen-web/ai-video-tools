@@ -67,6 +67,8 @@ A line is `actor: text` or `actor>listener: text`, then beats in brackets:
 | `[think]` `[chest]` `[shrug]` | a fist under the chin; a hand on the chest ("আমি"); both palms out low, shoulders up |
 | `[hip]` `[finger X]` `[plead]` | a hand on the hip (angry, sure); one finger raised ("শোন", "আসলে"); both hands pressed together (namaste: "দয়া", "মাফ", "প্লিজ") |
 | `[turn X]` | turns to 3/4 facing X (default: the one spoken to) for the line, then back to front. Only people with a 3/4 rig (`q` in cast.json: Arif, Rasel, Mitu, Karim); gestures during a turn use the 3/4 arm |
+| `[cheer with=Y,Z]` | both fists up beside the head, pumped twice, a happy face; `with` (cast ids) cheer on the same frames |
+| `[insert hands]` `[insert face]` | the camera cuts in on the speaker's hands (a namaste, something held) or eyes half a second into the line, and back. A `[plead]` gets a hands insert and a `[sly]` a face insert by themselves; at most one insert in 8 s |
 | `[worried]` `[sly]` | faces: brows up and sad eyes; brows raised, half-closed eyes, a smile |
 | `[fist X]` `[no]` | a fist raised at X and shaken, angry brows; the head shakes |
 | `[peek X]` | bends down by X to look under / behind it (the side drawing), `hold=1.4` (s), then back up |
@@ -79,7 +81,8 @@ speaker turns to 3/4 about half the time (and the listener often turns back). Th
 with a face (brows up, worried, angry, sly) and, on a "!" or a sad line, up to two others react too, one
 after another, never all on the same frame. A beat you write on a line always
 wins. `"acting": false` in the story turns this off. While someone gestures, their close-up opens to the
-waist so the hands are in. Palm, chest, hip, finger and namaste are drawn arms (the locked
+waist so the hands are in. A face you write on a line (`[sad]`, `[sly]` …) holds through the line (up to
+3.5 s); the listeners' own reactions are short. Palm, chest, hip, finger and namaste are drawn arms (the locked
 `23-hands-talk` sheet), not bent bones, so the hands are always the model sheet's hands. Animals have no arms: their beats are faces, looks, `tap`, walks.
 
 **Show the joke, do not only say it.** The idiom's literal picture must be on screen: the flowers over a

@@ -9,7 +9,8 @@ in every frame:
 
 FAIL (exit 1):
   - edge crop: an actor partly in the frame touches its left, right or top edge (cut by the frame
-    edge; the bottom edge is a framing cut and allowed)
+    edge; the bottom edge is a framing cut and allowed; so is an insert shot's own subject, which the
+    <id>.shots.json next to the scene names: an insert is a close-up of its hands or face)
   - overlap: two actors' pixels overlap (a hand over a neighbour, a body in front of a body), more
     than --overlap pixels after growing each mask by --margin px
 Prints each problem as a time range, per actor or pair.
@@ -138,6 +139,28 @@ def _ranges(frames, fps):
     return out
 
 
+def inserts(scene_path, fps, n):
+    """{actor: frames mask} of the insert shots in the shots file beside the scene (none if it is not there)."""
+    p = Path(scene_path)
+    st = p.with_name(p.name.replace(".scene.json", ".shots.json"))
+    out = {}
+    if not st.exists() or st == p:
+        return out
+    shots = json.loads(st.read_text(encoding="utf-8")).get("shots")
+    if not isinstance(shots, list):
+        return out
+    shots = sorted(shots, key=lambda s: s["at"])
+    for i, s in enumerate(shots):
+        if s.get("type") != "insert":
+            continue
+        t1 = s.get("to", shots[i + 1]["at"] if i + 1 < len(shots) else n / fps)
+        f0, f1 = int(round(s["at"] * fps)), int(round(t1 * fps))
+        for a in s.get("on", []):
+            m = out.setdefault(a, np.zeros(n, bool))
+            m[max(f0 - 1, 0):min(f1 + 1, n)] = True          # (a frame each side: the cut's own frame)
+    return out
+
+
 def check(scene_path, work, margin=1, overlap=3):
     scene = json.loads(Path(scene_path).read_text(encoding="utf-8"))
     fps = scene["fps"]
@@ -150,10 +173,13 @@ def check(scene_path, work, margin=1, overlap=3):
     B = {a: _boxes(P[a][:n], W) for a in ids}      # per frame (x0, y0, x1, y1), or x0 = -1 when empty
     H = scene["height"] // 2
     fails = []
+    ins = inserts(scene_path, fps, n)
     for a in ids:
         bx = B[a]
         on = bx[:, 0] >= 0
         edge = on & ((bx[:, 0] == 0) | (bx[:, 2] == W - 1) | (bx[:, 1] == 0))
+        if a in ins:
+            edge &= ~ins[a][:len(edge)]
         for t0, t1 in _ranges(np.flatnonzero(edge).tolist(), fps):
             fails.append(f"edge crop: {a} cut by the frame edge {t0:.2f}-{t1:.2f} s")
     r = margin + 1

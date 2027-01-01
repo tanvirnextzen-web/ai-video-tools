@@ -100,3 +100,36 @@ def test_automatic_turns_and_staggered_reactions(tmp_path):
     assert len([n for n in reacts if reacts[n]]) >= 2                 # more than the one spoken to reacts
     again, _ = _build(tmp_path / "again", lines)
     assert again["tracks"] == scene["tracks"]                          # the same build every time
+
+
+def test_insert_cuts_in_on_the_hands_mid_line_and_back():
+    from staging import camera
+    placed = {"arif": {"x": 700, "y": 900, "width": 200, "height": 420, "kind": "human"},
+              "ma": {"x": 1300, "y": 900, "width": 220, "height": 470, "kind": "human"}}
+    lines = [{"actor": "arif", "at": 3.0, "duration": 5.0, "to": "ma", "insert": "hands"},
+             {"actor": "ma", "at": 8.5, "duration": 2.5, "to": "arif"}]
+    shots = camera.auto_shots(lines, placed, 12.0)
+    ins = [s for s in shots if s["type"] == "insert"]
+    assert len(ins) == 1 and ins[0]["on"] == ["arif"] and ins[0]["part"] == "hands"
+    assert 3.0 < ins[0]["at"] < 8.0
+    after = shots[shots.index(ins[0]) + 1]
+    assert after["type"] != "insert" and after["at"] - ins[0]["at"] >= 1.6 - 1e-6
+    planned, _, warns = camera.plan(shots, placed, (1920, 1080), (0, 0, 2400, 1100), 12.0, strict=False)
+    p = next(s for s in planned if s["type"] == "insert")
+    x0, y0, x1, y1 = camera.Camera((1920, 1080), (0, 0, 2400, 1100)).view(*p["b"])
+    assert y1 - y0 < 0.45 * 420 * 1.3                     # in on the chest, not the whole figure
+    assert not [w for w in warns if "shot 2" in w and "cut by the frame" in w]
+
+
+def test_plead_gets_a_hands_insert_and_cheer_is_synchronized(tmp_path):
+    scene, _ = _build(tmp_path, ["arif>ma: মা, দয়া করে আমাকে একটু খেলতে যেতে দাও, প্লিজ! [plead]",
+                                 "ma>arif: আচ্ছা যা, কিন্তু তাড়াতাড়ি ফিরবি",
+                                 "arif>ma: হুররে! [cheer with=ma]"], acting=False)
+    tr = scene["tracks"]
+    says = _says(scene)
+    t = says[2]["at"] + 0.45
+    rot = lambda who, b: _at(tr[f"actors.{who}.bones.{b}.rotation"], t)
+    for who in ("arif", "ma"):
+        assert abs(rot(who, "armU_R")) > 40 and abs(rot(who, "armU_L")) > 40, who
+    hand = _at(tr["actors.arif.parts.hand_R.variant"], t)
+    assert hand == "fist"
