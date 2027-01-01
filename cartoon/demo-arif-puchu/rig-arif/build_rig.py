@@ -51,7 +51,7 @@ CFG = {
              # mouth lined up on its upper lip line, clipped to the mouth
              "mouth": {"ref": "smile", "box": (70, 195, 230, 285), "ell": (150, 244, 62, 27), "top": 224,
                        "variants": ["closed", "slight", "open", "wide", "o", "smile"]},
-             "eyes": {"box": (55, 145, 245, 225), "centres": [(103, 185), (197, 185)], "r": (27, 20)},
+             "eyes": {"box": (55, 145, 245, 225), "centres": [(103, 185), (197, 185)], "r": (27, 20), "looks": {"folder": "24-eyes-look", "parts": {"left": "r1c1", "right": "r1c2", "up": "r1c3", "worried": "r1c4", "tear": "r1c5"}}},
              # brows cover the sheet's own (rest = the sheet's)
              "brows": {"box": (55, 110, 245, 175), "centres": [(100, 137), (200, 137)], "r": (36, 23)}},
 }

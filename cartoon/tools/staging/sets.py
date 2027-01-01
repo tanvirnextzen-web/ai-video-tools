@@ -31,7 +31,7 @@ MOODS = {
 LAYER_KEYS = {"id", "z", "parallax", "art", "image", "x", "y", "width", "height", "scale", "opacity", "hide", "only",
               "about"}
 MARK_KEYS = {"x", "y", "z", "shadow", "about"}
-CAST_KEYS = {"rig", "height", "rigHeight", "rigWidth", "kind", "side"}
+CAST_KEYS = {"rig", "height", "rigHeight", "rigWidth", "kind", "side", "q"}
 
 
 def _strict(d, keys, what):

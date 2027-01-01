@@ -41,7 +41,7 @@ CFG = {
     "face": {"folder": "03-face",
              "mouth": {"ref": "closed", "box": (95, 180, 220, 250), "ell": (155, 222, 50, 25), "top": 201,
                        "variants": ["closed", "slight", "open", "wide", "o", "smile"]},
-             "eyes": {"box": (55, 120, 255, 205), "scales": (0.15, 0.4), "centres": [(110, 161), (195, 161)], "r": (30, 26)},
+             "eyes": {"box": (55, 120, 255, 205), "scales": (0.15, 0.4), "centres": [(110, 161), (195, 161)], "r": (30, 26), "looks": {"folder": "24-eyes-look", "parts": {"left": "r1c1", "right": "r1c2", "up": "r1c3", "worried": "r1c4", "tear": "r1c5"}}},
              "brows": {"box": (55, 100, 255, 155), "scales": (0.15, 0.4), "centres": [(112, 123), (195, 123)], "r": (35, 20)}},
 }
 

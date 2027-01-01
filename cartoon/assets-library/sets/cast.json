@@ -1,5 +1,5 @@
 {
- "about": "The cast for staging. height: the figure's height in set units (a set's floor.unit scales it, its floor.horizon shrinks it upstage); rigHeight / rigWidth: the drawn figure on its rig (rig px, feet at the origin); kind: human or quad (a quad's close-up is its whole body). Heights are the pilot's and the all-cast proof's. side: the side rig (facing right) that walks, runs and falls; a candidate until locked.",
+ "about": "The cast for staging. height: the figure's height in set units (a set's floor.unit scales it, its floor.horizon shrinks it upstage); rigHeight / rigWidth: the drawn figure on its rig (rig px, feet at the origin); kind: human or quad (a quad's close-up is its whole body). Heights are the pilot's and the all-cast proof's. side: the side rig (facing right) that walks, runs and falls; a candidate until locked. q: the 3/4 rig (facing right) that a `turn` hands over to in dialogue.",
  "rahim": {
   "rig": "demo-arif-puchu/rig-rahim/rahim-rig.toon.json",
   "height": 280,
@@ -22,7 +22,8 @@
   "rigHeight": 742,
   "rigWidth": 371,
   "kind": "human",
-  "side": "demo-arif-puchu/rig-karim/side/karim-side-rig.toon.json"
+  "side": "demo-arif-puchu/rig-karim/side/karim-side-rig.toon.json",
+  "q": "demo-arif-puchu/rig-karim/q/karim-q-rig.toon.json"
  },
  "arif": {
   "rig": "demo-arif-puchu/rig-arif/arif-rig.toon.json",
@@ -30,7 +31,8 @@
   "rigHeight": 694,
   "rigWidth": 286,
   "kind": "human",
-  "side": "demo-arif-puchu/rig-arif/side/arif-side-rig.toon.json"
+  "side": "demo-arif-puchu/rig-arif/side/arif-side-rig.toon.json",
+  "q": "demo-arif-puchu/rig-arif/q/arif-q-rig.toon.json"
  },
  "puchu": {
   "rig": "demo-arif-puchu/rig-puchu/puchu-rig.toon.json",
@@ -62,7 +64,8 @@
   "rigHeight": 702,
   "rigWidth": 318,
   "kind": "human",
-  "side": "demo-arif-puchu/rig-mitu/side/mitu-side-rig.toon.json"
+  "side": "demo-arif-puchu/rig-mitu/side/mitu-side-rig.toon.json",
+  "q": "demo-arif-puchu/rig-mitu/q/mitu-q-rig.toon.json"
  },
  "rasel": {
   "rig": "demo-arif-puchu/rig-rasel/rasel-rig.toon.json",
@@ -70,6 +73,7 @@
   "rigHeight": 682,
   "rigWidth": 296,
   "kind": "human",
-  "side": "demo-arif-puchu/rig-rasel/side/rasel-side-rig.toon.json"
+  "side": "demo-arif-puchu/rig-rasel/side/rasel-side-rig.toon.json",
+  "q": "demo-arif-puchu/rig-rasel/q/rasel-q-rig.toon.json"
  }
 }

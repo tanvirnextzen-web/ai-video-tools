@@ -6,8 +6,7 @@ right (head, ears, collar side and tail are its own pixels) + Gemini's side piec
     npx tsx ../../../packages/cli/src/bin.ts import bhulu-side-rig.svg --name bhuluSide -o bhulu-side-rig.toon.json
     python make_walktest.py
 
-Sheet px of bhulu-left.png mirrored (435x508), facing right. Gemini made no side eyes for Bhulu
-(05-side-face is missing), so this rig has no eye switch and does not blink.
+Sheet px of bhulu-left.png mirrored (435x508), facing right. Eyes: Gemini's 05-side-face.
 """
 import pathlib, sys
 
@@ -33,7 +32,10 @@ CFG = {
              "fF": {"upper": "ffar_upper", "lower": "ffar_lower", "search": (220, 360, 320, 508), "bend": -1},
              "bN": {"upper": "bnear_thigh", "lower": "bnear_lower", "search": (0, 340, 140, 508), "bend": 1},
              "bF": {"upper": "bfar_thigh", "lower": "bfar_lower", "search": (90, 360, 200, 508), "bend": 1}},
-    "face": {"file_mouths": "04-side-parts", "mouths": {"closed": "side_mouth_closed", "bark": "side_mouth_bark", "tongue": "side_mouth_tongue"},
+    # eyes: Gemini's 05-side-face (r1: open, half, closed, wide), placed on the sheet's eye (measured: the search found a smaller match)
+    "face": {"file_eyes": "05-side-face", "eyes": {"open": "r1c1", "half": "r1c2", "closed": "r1c3", "wide": "r1c4"},
+             "eye": (354, 100, 16, 25), "eye_match": True, "eye_reg": {"scale": 0.25, "x": 321.0, "y": 64.0},
+             "file_mouths": "04-side-parts", "mouths": {"closed": "side_mouth_closed", "bark": "side_mouth_bark", "tongue": "side_mouth_tongue"},
              "mouth": (392, 162, 34, 24), "mouth_scales": (0.12, 0.45)},
     "top": 8,
 }

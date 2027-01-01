@@ -23,7 +23,7 @@ CFG (sheet px):
                                           (mirror "L": the left hand is the right row mirrored, when
                                           Gemini drew both rows as the same hand)
   face: {folder, mouth {ref, box, scales, ell (cx, cy, rx, ry), variants},
-         eyes {box, scales, centres, r (rx, ry)}, brows {box, scales, centres, r, variants} | None}
+         eyes {box, scales, centres, r (rx, ry), looks {folder, parts {variant: part}, reg}}, brows {box, scales, centres, r, variants} | None}
                                           (any of the three: reg {scale, x, y} instead of registering, when
                                           the Gemini piece is drawn too unlike the sheet to find: measured)
   overlay(C) -> mask                      optional: sheet pixels lying over the arms that belong to other
@@ -37,7 +37,7 @@ from PIL import Image
 from scipy import ndimage
 
 import rigkit as rk
-from cutout import Cut, Svg, build_arm, build_hands, inpaint, save_parts
+from cutout import Cut, Svg, build_arm, build_hands, inpaint, save_parts, talk_arms
 from register import register
 from slice import slice_folder
 
@@ -159,6 +159,30 @@ def _reg(S, piece, f):
     if f.get("reg"):
         return {**f["reg"], "score": None}
     return register(S, piece, f["box"], f.get("scales", (0.15, 0.5)))
+
+
+def _eye_fit(piece, centres):
+    """Where a two-eye piece goes on the sheet: its two eyes (the largest non-skin shapes: whites,
+    irises, ink) laid on the sheet's eye centres, the scale from their spacing. Registering a
+    glancing-eyes piece on the sheet's straight eyes found tiny wrong matches."""
+    a = piece[..., 3] > 128
+    m = a & ~rk.skin_like(piece)
+    m = ndimage.binary_opening(m, iterations=1)
+    lab, n = ndimage.label(m)
+    if n < 2:
+        raise ValueError("eye piece: fewer than two eyes found")
+    sz = ndimage.sum(m, lab, range(1, n + 1))
+    big = 1 + np.argsort(sz)[-2:]
+    cs = []
+    for k in big:
+        ys, xs = np.nonzero(lab == k)
+        cs.append(((xs.min() + xs.max()) / 2, (ys.min() + ys.max()) / 2))
+    cs.sort()
+    (sx0, sy0), (sx1, sy1) = sorted(centres)
+    (px0, py0), (px1, py1) = cs
+    sc = float(np.hypot(sx1 - sx0, sy1 - sy0) / max(np.hypot(px1 - px0, py1 - py0), 1))
+    return {"scale": sc, "x": float((sx0 + sx1) / 2 - (px0 + px1) / 2 * sc),
+            "y": float((sy0 + sy1) / 2 - (py0 + py1) / 2 * sc), "score": None}
 
 
 def _centred(C, piece, ref_piece, reg):
@@ -327,6 +351,18 @@ def build(cfg, D):
     lids = np.clip(sum(rk.ellipse_mask(R2, ex * RES, ey * RES, ex_r * RES, ey_r * RES, feather=2 * RES)
                        for ex, ey in fe["centres"]), 0, 1) * head2_in
     LIDS = {name: C.face_patch(_centred(C, part(cf["folder"], f"eyes_{name}"), eo, re_), lids) for name in ("half", "closed")}
+    # more eyes (cfg eyes.looks {folder, parts {variant: part}}): Gemini's side-glance set (left and
+    # right: looking to the viewer's left / right; up, worried, tear), its own image, so placed on the
+    # sheet's eyes on its own (the first part's two eyes on the sheet's eye centres, see _eye_fit), the
+    # rest centred on that one; the same lid clip
+    rl = None
+    if fe.get("looks"):
+        fl = fe["looks"]
+        names = list(fl["parts"].items())
+        lref = part(fl["folder"], names[0][1])
+        rl = fl.get("reg") and {**fl["reg"], "score": None} or _eye_fit(lref, fe["centres"])
+        for name, pn in names:
+            LIDS[name] = C.face_patch(_centred(C, part(fl["folder"], pn), lref, rl), lids)
     BROWS, rb = {}, None
     fb = cf.get("brows")
     if fb:
@@ -383,8 +419,12 @@ def build(cfg, D):
     if ARMPIT is not None:
         g.part("armpit", "body", ARMPIT)
     g.part("static", "body", STATIC)
+    # the talking arms (23-hands-talk), when the character has them
+    TALKS, talk_rep = ({"R": {}, "L": {}}, {})
+    if (SL / "23-hands-talk").exists() and cfg.get("talk", True):
+        TALKS, talk_rep = talk_arms(C, part, "23-hands-talk", JOINTS)
     for s in "LR":
-        g.arm(s, ARM[s], HANDS[s])
+        g.arm(s, ARM[s], HANDS[s], TALKS[s])
     for f in ctx["front"]:
         f(g)
     g.part("head", "head", HEAD)
@@ -404,7 +444,7 @@ def build(cfg, D):
 
     report = {"joints": {s: {k: [round(float(c), 1) for c in v] for k, v in JOINTS[s].items()} for s in "RL"},
               "elbow_er": {s: round(float(ARM[s]["er"]), 1) for s in "RL"},
-              "mouth_reg": rm, "eyes_reg": re_, "brows_reg": rb, "hand_mirror": hand_choice,
+              "mouth_reg": rm, "eyes_reg": re_, "looks_reg": rl, "brows_reg": rb, "hand_mirror": hand_choice, "talk_scale": talk_rep,
               "hands": {s: {k: HANDS[s][k] for k in ("scale", "score", "skin_offset", "trim")} for s in "RL"},
               "svg_kb": round(n / 1024)}
     (D / "build").mkdir(exist_ok=True)

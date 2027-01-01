@@ -88,6 +88,15 @@ def side_info(cast_entry):
     return _SIDE[path]
 
 
+def q_info(cast_entry):
+    """The 3/4 rig of a cast member: its height (rig px, to its top anchor)."""
+    path = CARTOON / cast_entry["q"]
+    if path not in _SIDE:
+        d = _json.loads(path.read_text(encoding="utf-8"))
+        _SIDE[path] = {"height": -d["anchors"]["top"]["at"][1]}
+    return _SIDE[path]
+
+
 def figure_at(stage_set, cast_entry, x, y, like):
     """A placed figure (as place() gives) moved to (x, y): its size from the set's depth there."""
     h = stage_set.figure_height(cast_entry, y)
@@ -173,7 +182,7 @@ def resolve_moves(stage_set, cast, placed, walks, z_range, fps=24):
     return out
 
 
-def build(staging, out_path, duration=None, lines=None, strict=True, reach=(), walks=(), sides=(), falls=()):
+def build(staging, out_path, duration=None, lines=None, strict=True, reach=(), walks=(), sides=(), falls=(), qs=()):
     """Returns (scene, info). `out_path` is where the scene will be written (character paths are made
     relative to it). `duration` / `lines` override the staging's (an episode's voices decide them).
     walks: see above; sides: cast members whose side rig the scene needs besides the walkers; falls:
@@ -348,6 +357,14 @@ def build(staging, out_path, duration=None, lines=None, strict=True, reach=(), w
         sc = first["side0"] if first else round(p["height"] / side_info(cast[n])["height"], 4)
         scene["actors"].append({"id": sid, "character": sid, "x": p["x"], "y": p["y"], "scale": sc, "z": p["z"],
                                 "seed": p["seed"] + 1, "opacity": 0})
+    # the 3/4 rigs that turn to talk: hidden until their hand-over (a `turn`)
+    for n in sorted(q for q in set(qs) if q in placed and cast[q].get("q")):
+        qid = f"{n}_q"
+        scene["characters"][qid] = _rel(CARTOON / cast[n]["q"], out_dir)
+        p = placed[n]
+        scene["actors"].append({"id": qid, "character": qid, "x": p["x"], "y": p["y"],
+                                "scale": round(p["height"] / q_info(cast[n])["height"], 4), "z": p["z"],
+                                "seed": p["seed"] + 2, "opacity": 0})
     sky = Sky(st, staging.get("mood"), staging.get("weather"))
     light, light_tracks = sky.lighting(dur)
     for sec in ("grade", "ambient", "vignette"):      # a section never seen costs a pass on every frame: left out

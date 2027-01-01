@@ -8,6 +8,7 @@ From Gemini candidates (assets-library/candidates/karim-layers/, sliced by tools
             arms, head and gamchha were (lines up with the sheet at shift 0, see REVIEW-ALL.md)
   mouths    04-face: slight/open/wide/o/smile, placed under the sheet's moustache
   eyelids   04-face: half and closed, cropped to the lids (the sheet's brows stay)
+  glances   24-eyes-look (locked): left, right, up, worried, tear
   hands     03-hands: open, point, fist, grip, glass for both hands
 Writes parts/ (review PNGs), karim-rig.svg (bone:/part:/switch: layers for `toon import`).
 
@@ -413,6 +414,17 @@ for name in ["eyes_half", "eyes_closed"]:
     r = register(S, pc, (re_["x"] - 12, re_["y"] - 12, re_["x"] + 12 + round(pc.shape[1] * s) + 2, re_["y"] + 12 + round(pc.shape[0] * s) + 2),
                  (s * 0.999, s * 1.001), steps=2, weight=wgt)
     LIDS[name.split("_")[1]] = face_patch(onto(pc, s, r["x"], r["y"]), lids)
+# glances (24-eyes-look, locked): left / right (to the viewer's side), up, worried, tear; the first
+# piece's two eyes laid on the sheet's eye centres (human_rig._eye_fit), the rest centred on it
+from human_rig import _eye_fit  # noqa: E402
+LOOKS = {"left": "r1c1", "right": "r1c2", "up": "r1c3", "worried": "r1c4", "tear": "r1c5"}
+lref = part("24-eyes-look", LOOKS["left"])
+rl = _eye_fit(lref, EYES)
+for name, pn in LOOKS.items():
+    pc = part("24-eyes-look", pn)
+    s = rl["scale"]
+    LIDS[name] = face_patch(onto(pc, s, rl["x"] + (lref.shape[1] - pc.shape[1]) * s / 2,
+                                 rl["y"] + (lref.shape[0] - pc.shape[0]) * s / 2), lids)
 
 # ---------------------------------------------------------------- hands (Gemini)
 # scale from the relaxed hand registered on the sheet's own hand; each variant's wrist cap sits
@@ -502,8 +514,21 @@ def arm_layers(s):
     out.append(f"<g id='switch:elbow_{s}/off@armU_{s}'>{EMPTY}</g>")
     for b, arr in ARM[s]["elbows"].items():
         out.append(f"<g id='switch:elbow_{s}/{b}@armU_{s}'>{img2(arr)}</g>")
+    if TALKS[s]:                       # the talking arms (23-hands-talk): "none" or a drawn pose
+        out.append(f"<g id='switch:talk_{s}/none@armU_{s}'>{EMPTY}</g>")
+        for v, (arr, (x, y, w, h)) in TALKS[s].items():
+            out.append(f"<g id='switch:talk_{s}/{v}@armU_{s}'>{rk.svg_image_placed(arr, x, y, w, h)}</g>")
     out.append(f"<g id='part:cover_{s}@body'>{img2(ARM[s]['cover'])}</g>")   # over the arm
     return out
+
+
+# the talking arms: whole drawn arms (sleeve, arm, hand), their sleeve's cut on the shoulder joint
+from types import SimpleNamespace  # noqa: E402
+from cutout import talk_arms  # noqa: E402
+TALKS, TALK_REP = ({"R": {}, "L": {}}, {})
+if (SL / "23-hands-talk").exists():
+    TALKS, TALK_REP = talk_arms(SimpleNamespace(S=S, RES=RES), part, "23-hands-talk",
+                                {s: {**JOINTS[s], "hem": HEM[s]} for s in "RL"})
 
 
 # back to front: body, his left arm (viewer's right), the gamchha over that shoulder, his right arm, head
@@ -525,8 +550,8 @@ for k, v in LIDS.items():
 svg = f"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 {W} {H}'>\n" + "\n".join(L) + "\n</svg>"
 (D / "karim-rig.svg").write_text(svg, encoding="utf-8")
 
-report = {"joints": {s: {k: [round(float(c), 1) for c in v] for k, v in JOINTS[s].items()} for s in "RL"},
-          "mouth_reg": rm, "eyes_reg": re_,
+report = {"talk_scale": TALK_REP, "joints": {s: {k: [round(float(c), 1) for c in v] for k, v in JOINTS[s].items()} for s in "RL"},
+          "mouth_reg": rm, "eyes_reg": re_, "looks_reg": rl,
           "hands": {s: {k: HANDS[s][k] for k in ("scale", "score", "skin_offset", "trim")} for s in "RL"},
           "svg_kb": round(len(svg) / 1024)}
 (D / "build/report.json").write_text(json.dumps(report, indent=1), encoding="utf-8")

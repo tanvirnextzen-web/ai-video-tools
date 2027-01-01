@@ -43,6 +43,13 @@ overshoot as it lands, a settle; the body squashes before it and stretches into 
            the forearm beating on the stressed syllables (the talking gesture of TV cut-out cartoons)
   think    who, duration: a fist under the chin, brows up, the head tilted
   chest    who, duration: an open hand on the chest ("আমি", "আমার")
+  hip      who, hand, duration: a hand on the hip (cross, sure of it)
+  finger   who, to (place), hand, duration: a raised finger ("শোনো", "আসলে": a point made)
+  plead    who, duration: both hands folded (namaste: "দয়া করে", "মাফ করো"), worried brows
+  turn     who, to (place), line / at, duration: the front drawing hands over to the 3/4 rig turned towards
+           `to` (the shot / reverse of a talk), which says its lines, blinks and shows its faces, and back
+  (explain, chest, hip, finger and plead use the character's drawn talking arms, 23-hands-talk, where its
+  rig has them: whole drawn arms swapped in for the bones' arm, beating on the stressed syllables)
   shrug    who, duration: both open hands out low, shoulders up, brows up, head tilted
   fist     who, to (place), duration: a fist raised towards them, shaken; angry brows
   no       who, duration: the head shakes (three quick tilts)
@@ -55,8 +62,11 @@ The episode ends on an iris closing on the last one to speak, a cartoon's sign-o
 Automatic acting (`"acting": false` in the episode turns it off): a person's line with no gesture of its own
 gets one picked from its text (seeded by the line, so a build is the same each time): "আমি / আমার" first ->
 chest, a question -> explain or shrug, "হুম / ভাবি / মনে হয়" -> think, a long line -> explain; about a third of the lines stay
-still, and the same gesture never twice running (a second explain is held higher). The one spoken to reacts at the line's end, at most
-times: brows up on "!" or "?", angry brows back at a fist. Explicit beats on a line always win.
+still, and the same gesture never twice running (a second explain is held higher); "দয়া / মাফ / প্লিজ" -> plead,
+"শোনো / আসলে / দেখো" -> finger, an angry line -> fist or hip. A longer line said to someone with a 3/4 rig turns
+them to each other (turn) about half the time. The one spoken to reacts at the line's end (brows up on "!" or
+"?", worried on a sad line, angry back at a fist), and the others in the scene after them, a beat apart
+each (never all at once, never frozen). Explicit beats on a line always win.
 Automatic: listeners look at the speaker, everyone follows a flying prop, a pointer looks where it
 points; quads swish their tails and flick their ears on events; lips follow the voices.
 """
@@ -91,12 +101,19 @@ FACES = {"smile": {"mouth": ["smile", "smile3"]}, "happy": {"mouth": ["smile", "
          "surprised": {"brows": ["raised"], "mouth": ["o", "wide", "meow"]}, "angry": {"brows": ["angry"], "mouth": ["closed"]},
          "sad": {"brows": ["sad"], "mouth": ["closed"]},
          "think": {"brows": ["raised"], "eyes": ["half"]}, "surprised_brows": {"brows": ["raised"]},
-         "angry_brows": {"brows": ["angry"]}}
-REACH = {"shock": 2.4, "point": 1.9, "catch": 1.6, "explain": 1.7, "shrug": 1.8, "fist": 1.6, "think": 1.2, "chest": 1.1}      # how much wider than at rest a gesture makes the figure
+         "angry_brows": {"brows": ["angry"]}, "worried": {"brows": ["sad"], "eyes": ["worried"]},
+         "sly": {"brows": ["raised"], "eyes": ["half"], "mouth": ["smile", "smile3"]}}
+REACH = {"shock": 2.4, "point": 1.9, "catch": 1.6, "explain": 1.7, "shrug": 1.8, "fist": 1.6, "think": 1.2, "chest": 1.1,
+         "hip": 1.3, "finger": 1.5, "plead": 1.1}      # how much wider than at rest a gesture makes the figure
 IDLE = 1.2           # s: nothing to look at for this long, the head comes back to the front
 LOOK, LOOK_MAX = 2.6, 3.5
-GESTURES = ("explain", "think", "chest", "shrug", "fist", "no")
-ARMS = {"point", "shock", "catch", "explain", "think", "chest", "shrug", "fist"}   # beats that take an arm
+GESTURES = ("explain", "think", "chest", "shrug", "fist", "no", "hip", "finger", "plead")
+ARMS = {"point", "shock", "catch", "explain", "think", "chest", "shrug", "fist", "hip", "finger", "plead"}   # beats that take an arm
+# the rig's own arm pieces a drawn talking arm stands in for (per side), and the one both sides share
+TALK_HIDE = ("armU", "armL", "gusset", "hand", "elbow", "shoulder", "cover")
+TALK_SHARED = ("armpit",)
+PLEAD = ("দয়া", "মাফ", "প্লিজ", "অনুরোধ", "দোহাই", "বাঁচাও")
+FINGER = ("শোন", "শুন", "দেখ", "আসলে", "মনে রাখ")
 WAITS = ("fall", "peek", "sit")                         # side-rig beats that wait for their walker to arrive
 AWAY = {"walk", "run", "fall", "sit", "stand", "peek"}     # degrees: a head turn towards someone (front-view heads: a tilt, never past 3.5)
 
@@ -133,6 +150,7 @@ class Rig:
         d = json.loads(Path(path).read_text(encoding="utf-8"))
         self.bones = {b["id"]: b for b in d["skeleton"]}
         self.switch = {p["id"]: list(p["variants"]) for p in d["parts"] if "variants" in p}
+        self.parts = {p["id"] for p in d["parts"]}
         self.anchors = d.get("anchors", {})
         self.human = "armU_R" in self.bones
         vm = ((d.get("controls") or {}).get("mouth") or {}).get("map") or {}
@@ -175,6 +193,7 @@ class Actor:
         self.home = placed
         self.moves = []                  # its walks (build.resolve_moves), in time
         self.away = []                   # (t0, t1): its front drawing is hidden (walking, down)
+        self.turned = []                 # (t0, t1): its 3/4 drawing shows (a turn)
 
     def placed_at(self, t):
         """Where it stands at t (a walk under way: on the line between, at the walk's pace)."""
@@ -384,8 +403,10 @@ class Episode:
     def _staged(self, dur, slots):
         """The staging built for the beats as they are timed now: (scene base, info, walks)."""
         reach = []                               # arms out: the shots over it frame the gesture whole
-        walks, falls, fall_spans = [], set(), []
+        walks, falls, fall_spans, qs = [], set(), [], set()
         for b in self.ep.get("beats", []):
+            if b.get("do") == "turn":
+                qs.add(b["who"])
             if b.get("do") in REACH:
                 t0 = self.beat_time(b)
                 reach.append((b["who"], t0 - 0.2, t0 + b.get("duration", 1.2) + 0.3, REACH[b["do"]]))
@@ -403,7 +424,8 @@ class Episode:
                 falls.add(b["who"])               # lying, the body is about as long as it stood tall
                 fall_spans.append((b["who"], t0, t0 + self.fall_length(b)))
                 reach.append((b["who"], t0, t0 + FALL["hit"] + b.get("hold", FALL["down"]) + FALL["up"] + 0.4, 2.6))
-        base, info = _build(self.staging, self.out, duration=dur, lines=slots, reach=reach, walks=walks, sides=falls, falls=fall_spans)
+        base, info = _build(self.staging, self.out, duration=dur, lines=slots, reach=reach, walks=walks, sides=falls, falls=fall_spans,
+                            qs=qs)
         return base, info, walks
 
     def _rest_of_build(self, base, info, lines, dur):
@@ -418,6 +440,8 @@ class Episode:
             if m["first"]:
                 last = next(l for l in info["moves"] if l["who"] == m["who"] and l["walk"] == m["walk"] and l["last"])
                 self.actors[m["who"]].away.append((m["t0"] + SWAP, last["t1"]))
+        self.qs = {a["id"][: -len("_q")]: Rig(self.out.resolve().parent / base["characters"][a["id"]])
+                   for a in base["actors"] if a["id"].endswith("_q")}
         self.side_x = {n: next((m["from"]["x"] for m in info["moves"] if m["who"] == n), self.actors[n].x)
                        for n in self.sides}      # where each side rig stands (the walks move it)
         self.layers = base["layers"]
@@ -438,6 +462,10 @@ class Episode:
                 if not open_:
                     raise ValueError(f"stand at {self.beat_time(b):.2f} s: {b['who']} is not sitting")
                 open_[-1][2] = self.beat_time(b)
+        for b in beats:                          # the 3/4 drawing's windows (its lines and faces go to it)
+            if b.get("do") == "turn" and b["who"] in self.qs:
+                t = self.beat_time(b)
+                self.actors[b["who"]].turned.append((t + SWAP, t + self._span(b, t, 2.0) + SWAP))
         for n, sits in self.sits.items():
             for _, t, up in sits:
                 self.actors[n].away.append((t + SWAP, (up + SIT + 0.05 + SWAP) if up is not None else self.duration + 1))
@@ -464,6 +492,9 @@ class Episode:
                 if busy:
                     raise ValueError(f"{b['do']} at {t:.2f} s: {who} is walking or down then ({busy[0]:.2f}-{busy[1]:.2f} s): "
                                      f"put the beat after it")
+                if b["do"] in ARMS and self.turned_at(self.actors[who], t + 0.1):
+                    self.q_gesture(b, t)         # turned to talk: the 3/4 drawing's near arm
+                    continue
             fn(b, t)
         for a in self.actors.values():
             a.goto(0.0)
@@ -558,21 +589,25 @@ class Episode:
                         [[t_on - 0.12, hand]] + ([[t_off + back * 0.6, "relaxed"]] if back is not None else []), rest="relaxed")
 
     def face(self, a, t0, t1, face):
+        vid = self.view_id(a.id, t0 + 0.01)
+        rig = self.qs[a.id] if vid.endswith("_q") else a.rig   # (turned: the 3/4 drawing's face)
+        if vid.endswith("_side"):
+            return
         for part, wanted in FACES[face].items():
-            v = a.rig.pick(part, wanted)
+            v = rig.pick(part, wanted)
             if not v:
                 continue
             if part == "mouth" and any(l["actor"] == a.id and l["at"] < t1 and l["at"] + l["duration"] > t0 for l in self.lines):
                 continue                              # the voice owns the mouth
-            if part == "mouth" and v in a.rig.viseme and self.in_shot(a.id, t0, t1):
+            if part == "mouth" and v in rig.viseme and self.in_shot(a.id, t0, t1):
                 # the mouth is the lip-sync control's (it holds its last cue, the rest, after a line): a mouth
                 # shape off a line goes in as a silent cue held over the face, else it never shows
                 d = round(t1 - t0, 3)
-                self.script.append({"at": round(t0, 4), "actor": a.id, "action": "say", "text": "…", "duration": d,
-                                    "bubble": False, "cues": [{"start": 0.0, "end": d, "value": a.rig.viseme[v]}]})
+                self.script.append({"at": round(t0, 4), "actor": vid, "action": "say", "text": "…", "duration": d,
+                                    "bubble": False, "cues": [{"start": 0.0, "end": d, "value": rig.viseme[v]}]})
                 continue
-            rest = "rest"
-            self.tr.put(a.ch(f"parts.{part}.variant"), [[t0, v], [t1, rest]], rest=rest)
+            rest = "rest" if rig.has(part, "rest") else ("open" if part == "eyes" else rig.switch[part][0])
+            self.tr.put(f"actors.{vid}.parts.{part}.variant", [[t0, v], [t1, rest]], rest=rest)
 
     def side_towards(self, a, x):
         return "L" if x > a.x else "R"                # the rig's L arm is on the viewer's right
@@ -623,19 +658,33 @@ class Episode:
         self.weight(a, t0 + 0.13, 0.02, -0.04)
         self.events.append((t, a.x))
 
+    def view_id(self, n, t):
+        """The drawing of n that shows at t: n, n_side (walking, down) or n_q (turned to talk)."""
+        a = self.actors.get(n)
+        if a is None:
+            return n
+        if any(w0 <= t < w1 for w0, w1 in a.away):
+            return f"{n}_side"
+        if any(w0 <= t < w1 for w0, w1 in a.turned):
+            return f"{n}_q"
+        return n
+
+    def turned_at(self, a, t):
+        return any(w0 <= t < w1 for w0, w1 in a.turned)
+
     def say_parts(self, ln):
-        """A line said by the drawing that shows: the front one, the side one while it walks or is down (a
-        line across a hand-over is two says, the mouth cues split at it)."""
+        """A line said by the drawing that shows: the front one, the side one while it walks or is down, the
+        3/4 one while turned (a line across a hand-over is two says, the mouth cues split at it)."""
         t0, t1 = ln["at"], ln["at"] + ln["duration"]
         a = self.actors.get(ln["actor"])
-        cuts = sorted({x for w in (a.away if a else []) for x in w if t0 < x < t1})
-        if not cuts:
-            hidden = a and a.busy(t0, t1) and a.busy(t0, t1)[0] <= t0
-            return [(t0, ln["duration"], f"{ln['actor']}_side" if hidden else ln["actor"], ln["cues"])]
+        if a is None:
+            return [(t0, ln["duration"], ln["actor"], ln["cues"])]
+        cuts = sorted({x for w in a.away + a.turned for x in w if t0 < x < t1})
         out = []
         for u0, u1 in zip([t0] + cuts, cuts + [t1]):
-            mid = (u0 + u1) / 2
-            who = f"{ln['actor']}_side" if any(w0 <= mid < w1 for w0, w1 in a.away) else ln["actor"]
+            who = self.view_id(ln["actor"], (u0 + u1) / 2)
+            if not cuts:
+                return [(t0, ln["duration"], who, ln["cues"])]
             cues = [dict(c, start=round(max(c["start"], u0 - t0) - (u0 - t0), 4), end=round(min(c["end"], u1 - t0) - (u0 - t0), 4))
                     for c in ln["cues"] if c["end"] > u0 - t0 and c["start"] < u1 - t0]
             if u1 - u0 > 0.02 and cues:
@@ -1203,6 +1252,10 @@ class Episode:
         dur = self._span(b, t, 1.4)
         out_ = 1 if tx > a.x else -1
         # forward and a little down, the palm offered; or the forearm raised, the palm at shoulder height
+        if not b.get("_high") and self.talk(a, side, "palm", t, t + dur):
+            self.weight(a, t - 0.05, -0.01, 0.01)       # the drawn palm-up arm, offered towards them
+            self.lean(a, t, t + dur, 0.8 * out_)
+            return
         goal = a.reach(side, (out_ * 0.9, -0.05), frac=0.78) if b.get("_high") else a.reach(side, (out_ * 1.0, 0.55), frac=0.8)
         ru, rl = a.solve(side, goal)
         self.arm(a, side, t - 0.12, t + 0.2, t + dur, ru, rl, hand="open")
@@ -1228,12 +1281,132 @@ class Episode:
         dur = self._span(b, t, 1.0)
         tx = self._toward(a, b, t)
         side = b.get("hand") or ("R" if tx > a.x else "L")         # the far hand: it crosses to the chest
+        if self.talk(a, side, "chest", t, t + dur):
+            self.weight(a, t - 0.04, -0.012, 0.012)
+            self.lean(a, t, t + dur, -0.5 * _sign(tx - a.x))
+            return
         cx, cy = self._body_pt(a, "chest")
         goal = (cx + (1 if side == "R" else -1) * 0.015 * a.p["height"], cy)
         ru, rl = a.solve(side, goal)
         self.arm(a, side, t - 0.1, t + 0.22, t + dur, ru, rl, hand="open", over=0.05)
         self.weight(a, t - 0.04, -0.012, 0.012)
         self.lean(a, t, t + dur, -0.5 * _sign(tx - a.x))
+
+    # ---- the drawn talking arms (23-hands-talk)
+    def talk(self, a, side, pose, t0, t1):
+        """A drawn talking arm (`pose`) in for the bones' arm on `side` over [t0, t1]: False if the rig has none.
+        The arm that is there winds up (3 frames) and the drawing pops in; held, it beats on the stressed
+        syllables from the shoulder; out, the bones' arm is back at rest. namaste: both arms."""
+        part = f"talk_{side if pose != 'namaste' else 'R'}"
+        if not a.rig.has(part, pose) or t1 - t0 < 0.5:
+            return False
+        sides = "RL" if pose == "namaste" else side
+        hide = [f"{h}_{sd}" for sd in sides for h in TALK_HIDE if f"{h}_{sd}" in a.rig.parts]
+        hide += [h for h in TALK_SHARED if h in a.rig.parts]
+        for h in hide:
+            self.tr.put(a.ch(f"parts.{h}.opacity"), [[t0 - 0.01, 1, "hold"], [t0, 0, "hold"], [t1 - 0.01, 0, "hold"], [t1, 1]], rest=1)
+        self.tr.put(a.ch(f"parts.{part}.variant"), [[t0, pose], [t1, "none"]], rest="none")
+        for sd in sides:
+            up = -1 if sd == "R" else 1                  # the arm's way out, in degrees (the rig's L is on the right)
+            u, l = a.ch(f"bones.armU_{sd}.rotation"), a.ch(f"bones.armL_{sd}.rotation")
+            s0 = self.tr.value(u, t0 - 0.13, 0.0)
+            self.tr.put(u, [[t0 - 0.13, s0], [t0 - 0.02, round(s0 + 7 * up, 2), E], [t0, 0.0], [t1, 0.0]], rest=0)
+            self.tr.put(l, [[t0 - 0.13, self.tr.value(l, t0 - 0.13, 0.0)], [t0, 0.0], [t1, 0.0]], rest=0)
+            if a.rig.has(f"hand_{sd}", "relaxed"):
+                self.tr.put(a.ch(f"parts.hand_{sd}.variant"), [[t0, "relaxed"], [t1, "relaxed"]], rest="relaxed")
+            self.arm_free[u] = (t1, t1)
+            self.arm_free[l] = (t1, t1)
+        self._beat_arm(a, a.ch(f"bones.armU_{sides[0]}.rotation"), t0 + 0.3, t1 - 0.15, 0.0, 2.5)
+        return True
+
+    def do_hip(self, b, t):
+        a = self.actors[b["who"]]
+        self._human(a, "hip")
+        dur = self._span(b, t, 1.4)
+        tx = self._toward(a, b, t)
+        side = b.get("hand") or ("R" if tx > a.x else "L")         # the far hand: the near one stays free
+        if not self.talk(a, side, "hip", t, t + dur):
+            out_ = -1 if side == "R" else 1
+            ru, rl = a.solve(side, a.reach(side, (out_ * 0.7, 1.0), frac=0.55))
+            self.arm(a, side, t - 0.12, t + 0.2, t + dur, ru, rl, hand="fist")
+        self.weight(a, t - 0.04, -0.015, 0.015)
+        self.lean(a, t, t + dur, -0.9 * _sign(tx - a.x))            # back on the heels
+        self.tilt(a, t, t + dur, 1.8 * _sign(tx - a.x))
+
+    def do_finger(self, b, t):
+        a = self.actors[b["who"]]
+        self._human(a, "finger")
+        dur = self._span(b, t, 1.2)
+        tx = self._toward(a, b, t)
+        side = b.get("hand") or self.side_towards(a, tx)
+        if not self.talk(a, side, "finger", t, t + dur):
+            out_ = 1 if tx > a.x else -1
+            ru, rl = a.solve(side, a.reach(side, (out_ * 0.45, -0.7), frac=0.75))
+            self.arm(a, side, t - 0.12, t + 0.18, t + dur, ru, rl, hand="point")
+        self.face(a, t + 0.05, t + dur, "surprised_brows")
+        self.weight(a, t - 0.04, -0.012, 0.012)
+        self.lean(a, t, t + dur, 0.6 * _sign(tx - a.x))
+
+    def do_plead(self, b, t):
+        a = self.actors[b["who"]]
+        self._human(a, "plead")
+        dur = self._span(b, t, 1.4)
+        if not self.talk(a, "R", "namaste", t, t + dur):
+            cx, cy = self._body_pt(a, "chest")
+            for k, side in enumerate(("R", "L")):
+                ru, rl = a.solve(side, (cx, cy + 0.02 * a.p["height"]))
+                self.arm(a, side, t - 0.1 + 0.05 * k, t + 0.2 + 0.05 * k, t + dur, ru, rl, hand="open", over=0.05)
+        self.face(a, t + 0.05, t + dur, "worried")
+        self.weight(a, t - 0.03, 0.02, -0.02)                       # a small bow into it
+        self.tilt(a, t, t + dur, -2.2)
+
+    # ---- the 3/4 drawing: turned to the one spoken to
+    def do_turn(self, b, t):
+        n = b["who"]
+        a = self.actors[n]
+        if n not in self.qs:
+            if b.get("_auto"):
+                return
+            raise ValueError(f"turn: {n} has no 3/4 rig (cast.json q)")
+        dur = self._span(b, t, 2.0)
+        tx = self._toward(a, b, t)
+        F, Q = f"actors.{n}", f"actors.{n}_q"
+        sc = round(a.p["height"] / self._q_height(n), 4)
+        for k, v in (("x", a.x), ("y", a.y), ("scale", sc), ("z", a.p["z"])):
+            self.script.append({"at": round(t - 0.02, 4), "actor": f"{n}_q", "action": "set", "channel": k,
+                                "value": round(v, 4), "duration": 0})
+        self.script.append({"at": round(t - 0.015, 4), "actor": f"{n}_q", "action": "face",
+                            "direction": "left" if tx < a.x else "right"})
+        self.hand_over(F, a.rig, Q, self.qs[n], t)
+        self.hand_over(Q, self.qs[n], F, a.rig, t + dur)
+
+    def _q_height(self, n):
+        path = self.out.resolve().parent / self.base["characters"][f"{n}_q"]
+        d = json.loads(path.read_text(encoding="utf-8"))
+        return -d["anchors"]["top"]["at"][1]
+
+    def q_gesture(self, b, t):
+        """An arm beat while turned: the 3/4 drawing's near arm (the open palm offered, or a point / raised
+        finger), beating on the stressed syllables; the faces go as they would on the front drawing."""
+        n = b["who"]
+        a = self.actors[n]
+        rig = self.qs[n]
+        dur = self._span(b, t, 1.2)
+        Q = f"actors.{n}_q"
+        pointy = b["do"] in ("point", "finger")
+        ru, rl, hand = (-70.0, -8.0, "point") if pointy else (-38.0, -62.0, "open")
+        u, l = f"{Q}.bones.armU_N.rotation", f"{Q}.bones.armL_N.rotation"
+        self.tr.put(u, [[t - 0.12, 0.0], [t - 0.04, 5.0, E], [t + 0.2, round(ru * 1.08, 2), OUT], [t + 0.32, ru, E],
+                        [t + dur, ru], [t + dur + 0.3, 2.0, E], [t + dur + 0.44, 0.0, E]], rest=0)
+        self.tr.put(l, [[t - 0.08, 0.0], [t + 0.24, round(rl * 1.08, 2), OUT], [t + 0.36, rl, E], [t + dur + 0.04, rl],
+                        [t + dur + 0.38, 0.0, E]], rest=0)
+        if rig.has("hand_N", hand):
+            self.tr.put(f"{Q}.parts.hand_N.variant", [[t + 0.06, hand], [t + dur + 0.2, "relaxed"]], rest="relaxed")
+        self._beat_arm(a, l, t + 0.45, t + dur - 0.15, rl, 5.0)
+        face = {"fist": "angry_brows", "plead": "worried", "shrug": "surprised_brows", "think": "think",
+                "finger": "surprised_brows", "hip": "angry_brows"}.get(b["do"])
+        if face:
+            self.face(a, t + 0.05, t + dur, face)
 
     def do_shrug(self, b, t):
         a = self.actors[b["who"]]
@@ -1306,7 +1479,7 @@ class Episode:
         for b in beats:
             if b.get("do") in AWAY and b.get("line") in self.by_line:
                 away.setdefault(b["who"], []).append((self.by_line[b["line"]]["at"], b["do"]))
-        out, last = [], {}
+        out, last, turned = [], {}, {}
         falls = [self.beat_time(b) for b in beats if b.get("do") == "fall"]
         for ln in self.lines:
             who, text = ln["actor"], ln["text"]
@@ -1320,12 +1493,17 @@ class Episode:
             rnd = random.Random(f"{self.out.stem}:{ln['id']}")
             words = text.replace("!", " ").replace("?", " ").replace(",", " ").split()
             pick = None
-            if any(w.startswith(("আমি", "আমার", "আমাকে")) for w in words[:2]):
+            angry = "!" in text and any(b.get("do") == "emote" and b.get("face") == "angry" and b.get("line") == ln["id"] for b in beats)
+            if any(k in text for k in PLEAD):
+                pick = "plead"
+            elif any(w.startswith(("আমি", "আমার", "আমাকে")) for w in words[:2]):
                 pick = "chest"
+            elif any(w.startswith(FINGER) for w in words[:2]) or "একটা কথা" in text:
+                pick = "finger"
             elif text.rstrip().endswith("?"):
                 pick = "shrug" if rnd.random() < 0.35 else "explain"
-            elif "!" in text and any(b.get("do") == "emote" and b.get("face") == "angry" and b.get("line") == ln["id"] for b in beats):
-                pick = "fist"
+            elif angry:
+                pick = "fist" if rnd.random() < 0.55 else "hip"
             elif any(k in text for k in ("হুম", "ভাব", "মনে হয়", "কী করি", "কি করি")):
                 pick = "think"
             elif ln["duration"] >= 1.7:
@@ -1336,7 +1514,7 @@ class Episode:
                     high = not last[who][1]          # cross the body and read as a hand on the belly)
                 else:
                     pick = None                      # never the same gesture twice running
-            if pick and rnd.random() < 0.3:
+            if pick and pick not in ("plead", "finger") and rnd.random() < 0.3:
                 pick = None                          # a third of the lines stay still
             last[who] = (pick, high)
             if pick:
@@ -1345,12 +1523,41 @@ class Episode:
                     b["_high"] = True
                 out.append(b)
             to = ln.get("to")
-            if to and to != who and (pick == "fist" or rnd.random() < 0.6):   # the one spoken to reacts as it lands
-                face = "angry_brows" if pick == "fist" else ("surprised_brows" if "!" in text or text.rstrip().endswith("?") else None)
-                if face:
-                    out.append({"do": "emote", "who": to, "line": ln["id"], "end": True, "offset": -0.2,
-                                "face": face, "duration": 0.8, "_auto": True})
+            # a longer line said to someone: the two turn to each other (their 3/4 drawings), now and then
+            cast = self._cast()
+            if (to and to != who and ln["duration"] >= 2.0 and cast.get(who, {}).get("q") and not gone
+                    and rnd.random() < 0.5 and turned.get(who, -9) < ln["at"] - 1.0):
+                out.append({"do": "turn", "who": who, "to": to, "line": ln["id"], "offset": -0.1, "_auto": True})
+                turned[who] = ln["at"] + ln["duration"]
+                if cast.get(to, {}).get("q") and not away.get(to) and rnd.random() < 0.6 and turned.get(to, -9) < ln["at"] - 1.0:
+                    out.append({"do": "turn", "who": to, "to": who, "line": ln["id"], "offset": 0.05, "_auto": True})
+                    turned[to] = ln["at"] + ln["duration"]
+            # the one spoken to reacts as it lands; the others after them, a beat apart each (never all at once)
+            sad = any(k in text for k in ("হায়", "কষ্ট", "দুঃখ", "কাঁদ", "আহা")) or pick == "plead"
+            face = ("angry_brows" if pick in ("fist", "hip") else "worried" if sad else
+                    "surprised_brows" if "!" in text or text.rstrip().endswith("?") else "sly" if rnd.random() < 0.25 else None)
+            if face and to and to != who and (pick in ("fist", "hip") or rnd.random() < 0.85):
+                out.append({"do": "emote", "who": to, "line": ln["id"], "end": True, "offset": -0.2,
+                            "face": face, "duration": 0.8, "_auto": True})
+            if face and ("!" in text or sad):
+                others = [n for n in self._cast_in_scene() if n not in (who, to)]
+                rnd.shuffle(others)
+                for k, n in enumerate(others[:2]):
+                    if rnd.random() < 0.6:
+                        out.append({"do": "emote", "who": n, "line": ln["id"], "end": True,
+                                    "offset": round(-0.05 + 0.18 * (k + 1) + 0.06 * rnd.random(), 3),
+                                    "face": "worried" if sad else "surprised_brows", "duration": 0.7, "_auto": True})
         return out
+
+    def _cast(self):
+        if not hasattr(self, "_cast_json"):
+            self._cast_json = json.loads((LIB / "cast.json").read_text(encoding="utf-8"))
+        return self._cast_json
+
+    def _cast_in_scene(self):
+        """Who is in the staging's cast (its placed figures), in order."""
+        cast = self.staging.get("cast") or {}
+        return list(cast) if isinstance(cast, dict) else [c if isinstance(c, str) else c.get("id") for c in cast]
 
     # ------------------------------------------------------------------ automatic: looks, animals' life
     def auto_looks(self):

@@ -99,6 +99,13 @@ Needs Node.js, FFmpeg and Python 3. Everything runs on a CPU; no GPU needed.
   They swap to the character's side rig (`rig-<name>/side`) and back. **The side rigs are
   candidates, not locked:** a video with these beats is a test for Tanvir until he locks them.
 
+- **Dialogue acting:** `[turn X]` swaps a person to their 3/4 rig (`rig-<name>/q`, built by
+  `tools/layers/q_rig.py` from the locked `20-24` acting sheets: Arif, Rasel, Mitu, Karim) for the
+  line. `[hip]`, `[finger X]`, `[plead]`, `[chest]` and `[explain]` show drawn arms from the locked
+  `23-hands-talk` sheet. Both also happen by themselves from the line's text (see
+  `cartoon/stories/README.md`). Ma, Rahim and Puchu have no 3/4 rig yet: their acting sheets did not
+  match the locked model sheets, so they were not built.
+
 Limits (write around them):
 - **A long walk is cut short** (TV style: it sets off, a cut, it arrives). Over about 3.4 s of walking
   the camera cuts, so a walk across the set still takes only about 3 s on screen.
@@ -128,7 +135,8 @@ what to save each image as.
 
    Drop or redo the rest.
 3. **Build the rig** (front: `tools/layers/human_rig.py` / `quad_rig.py`; side:
-   `tools/layers/side_rig.py` / `side_quad.py`), from the rig folder:
+   `tools/layers/side_rig.py` / `side_quad.py`; 3/4: `tools/layers/q_rig.py`, with `finish.py`
+   instead of `make_rigtest.py` after the import), from the rig folder:
    ```bash
    python build_rig.py
    npx tsx <cartoon>/packages/cli/src/bin.ts import <name>-rig.svg --name <name> -o <name>-rig.toon.json

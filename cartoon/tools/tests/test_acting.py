@@ -50,6 +50,16 @@ def _arm_up(tr, who, t):
     return max(abs(_at(tr.get(f"actors.{who}.bones.armU_{s}.rotation", [[0, 0]]), t)) for s in "LR")
 
 
+def _talk(tr, who, t):
+    """The drawn talking arm that shows at t (None: the bones' arms)."""
+    v = [_at(tr.get(f"actors.{who}.parts.talk_{s}.variant", [[0, "none"]]), t) for s in "RL"]
+    return next((x for x in v if x != "none"), None)
+
+
+def _gesturing(tr, who, t):
+    return _arm_up(tr, who, t) > 10 or _talk(tr, who, t) is not None
+
+
 def test_explicit_gestures_move_the_arm_and_the_face(tmp_path):
     scene, _ = _build(tmp_path, ["arif>ma: আমি পারব মা! [chest]",
                                  "ma>arif: সত্যি? [shrug]",
@@ -57,15 +67,16 @@ def test_explicit_gestures_move_the_arm_and_the_face(tmp_path):
     tr = scene["tracks"]
     l1, l2, l3 = _said(scene, "arif"), _said(scene, "ma"), _said(scene, "arif", 1)
     mid = lambda l: l["at"] + 0.6
-    assert _arm_up(tr, "arif", mid(l1)) > 10
-    hands = {_at(tr.get(f"actors.arif.parts.hand_{s}.variant", [[0, "relaxed"]]), mid(l1)) for s in "LR"}
-    assert "open" in hands
+    assert _talk(tr, "arif", mid(l1)) == "chest"     # his drawn hand-on-chest arm, the bones' one hidden
+    assert any(_at(tr[f"actors.arif.parts.armU_{s}.opacity"], mid(l1)) == 0 for s in "LR"
+               if f"actors.arif.parts.armU_{s}.opacity" in tr)
     for s in "LR":                                 # both palms out in a shrug
         assert _at(tr[f"actors.ma.parts.hand_{s}.variant"], mid(l2)) == "open"
     assert _at(tr["actors.arif.parts.brows.variant"], mid(l3)) == "angry"
     hands = {_at(tr.get(f"actors.arif.parts.hand_{s}.variant", [[0, "relaxed"]]), mid(l3)) for s in "LR"}
     assert "fist" in hands
     assert _arm_up(tr, "arif", l3["at"] + l3["duration"] + 1.2) < 1     # home again after the line
+    assert _talk(tr, "arif", l3["at"] + l3["duration"] + 1.2) is None
 
 
 def test_automatic_acting_picks_from_the_text_and_can_be_turned_off(tmp_path):
@@ -74,8 +85,8 @@ def test_automatic_acting_picks_from_the_text_and_can_be_turned_off(tmp_path):
     on, _ = _build(tmp_path / "on", lines)
     off, _ = _build(tmp_path / "off", lines, acting=False)
     l1 = _said(on, "arif")
-    assert _arm_up(on["tracks"], "arif", l1["at"] + 0.7) > 10     # "আমি" first: a hand on the chest
-    assert _arm_up(off["tracks"], "arif", l1["at"] + 0.7) < 1
+    assert _talk(on["tracks"], "arif", l1["at"] + 0.7) == "chest"     # "আমি" first: a hand on the chest
+    assert not _gesturing(off["tracks"], "arif", l1["at"] + 0.7)
     again, _ = _build(tmp_path / "again", lines)                   # the same build every time
     assert again["tracks"] == on["tracks"]
 

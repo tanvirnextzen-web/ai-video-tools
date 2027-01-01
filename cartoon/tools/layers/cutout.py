@@ -313,6 +313,144 @@ def build_hands(C, pieces, box, wr, tip, sheet_hand, cap=None, scales=(0.12, 0.3
     return out
 
 
+# 23-hands-talk (locked, Gemini): whole drawn arms (sleeve, arm and hand) for the talking poses. Row 1 is
+# the figure's right arm (the viewer's left), row 2 its left; row 3 c1 both arms in namaste.
+TALK = {"palm": 1, "chest": 2, "hip": 3, "finger": 4}
+# the rig's own arm pieces a talking arm stands in for (per side; `armpit` is shared by both)
+TALK_HIDE = ("armU", "armL", "gusset", "hand", "elbow", "shoulder", "cover")
+
+
+def _window_median(S, pt, r=4):
+    x, y = int(round(pt[0])), int(round(pt[1]))
+    w = S[max(y - r, 0): y + r + 1, max(x - r, 0): x + r + 1]
+    a = w[..., 3] > 200
+    lum = w[..., :3].astype(np.float32) @ np.array([0.299, 0.587, 0.114], np.float32)
+    ok = a & (lum > 90)
+    return np.median(w[..., :3][ok if ok.any() else a].astype(np.float32), 0)
+
+
+def _sleeves(pc, skin_rgb, cloth_rgb):
+    """A drawn arm's sleeve pieces: [(far end, cuff)] (piece px), the far end being the middle of its cut
+    at the shoulder (the sleeve pixels farthest from the skin), the cuff where the skin comes out."""
+    a = pc[..., 3] > 128
+    rgb = pc[..., :3].astype(np.float32)
+    lum = rgb @ np.array([0.299, 0.587, 0.114], np.float32)
+    paint = a & (lum > 70)
+    # by the colour's hue, not its brightness (the arm's shade is nearer a red sleeve's brightness)
+    ch = lambda c: np.stack([c[..., 1] / np.maximum(c[..., 0], 1), c[..., 2] / np.maximum(c[..., 0], 1),
+                             c.sum(-1) / 765 * 0.3], -1)
+    q, qs = ch(rgb), ch(np.asarray(skin_rgb, np.float32))
+    ds = np.abs(q - qs).sum(-1)
+    # the sleeve's colour from the piece itself: its paint least like the skin (a sample on the sheet
+    # can land on a braid or a gamchha over the sleeve)
+    far_ = paint & (ds > np.percentile(ds[paint], 75))
+    cloth_rgb = np.median(rgb[far_], 0)
+    qc = ch(np.asarray(cloth_rgb, np.float32))
+    dc = np.abs(q - qc).sum(-1)
+    skin = paint & (ds <= dc)
+    cloth = ndimage.binary_opening(paint & (dc < ds), iterations=2)
+    # the arms' skin: its big shapes (not a sleeve's light edge, which reads as skin too)
+    lab_s, ns = ndimage.label(ndimage.binary_opening(skin, iterations=2))
+    if ns:
+        sizes = ndimage.sum(np.ones_like(lab_s), lab_s, range(1, ns + 1))
+        skin = np.isin(lab_s, 1 + np.nonzero(sizes >= 0.25 * sizes.max())[0])
+    lab, n = ndimage.label(cloth)
+    out = []
+    dist = ndimage.distance_transform_edt(~skin)
+    for k in range(1, n + 1):
+        m = lab == k
+        if m.sum() < 0.01 * a.sum():
+            continue
+        d = dist[m]
+        ys, xs = np.nonzero(m)
+        far = d >= np.percentile(d, 92)
+        near = d <= np.percentile(d, 4)
+        out.append(((xs[far].mean(), ys[far].mean()), (xs[near].mean(), ys[near].mean()), int(m.sum())))
+    out.sort(key=lambda o: -o[2])
+    return out
+
+
+def _clean_rim(pc):
+    """A piece without the pale rim Gemini left on a cut outside its outline (it showed as a white
+    sliver at the shoulder): near-white pixels reached from the outside without crossing a line."""
+    rgb = pc[..., :3].astype(np.int16)
+    pale = (pc[..., 3] > 0) & (rgb.min(-1) > 200) & (rgb.max(-1) - rgb.min(-1) < 40)
+    lab, _ = ndimage.label(pale | (pc[..., 3] == 0))
+    outside = np.unique(lab[pc[..., 3] == 0])
+    rim = pale & np.isin(lab, outside[outside > 0])
+    if rim.any():
+        pc = pc.copy()
+        pc[ndimage.binary_dilation(rim, iterations=1) & pale, 3] = 0
+    return pc
+
+
+def _placed(C, pc, k, x, y):
+    """A piece scaled by k (piece -> sheet px) at RES, with its box (x, y, w, h) in sheet px: it may
+    reach past the sheet's edges (an arm held out)."""
+    im = Image.fromarray(_clean_rim(pc))
+    im = im.resize((max(2, round(im.width * k * C.RES)), max(2, round(im.height * k * C.RES))), Image.LANCZOS)
+    a = np.asarray(im)
+    return a, (x, y, a.shape[1] / C.RES, a.shape[0] / C.RES)
+
+
+def _same_shape(a, b, iou=0.88):
+    """Two pieces drawn the same way round (their shapes, at one size, overlap by `iou`)."""
+    size = (64, 64)
+    m = [np.asarray(Image.fromarray(((x[..., 3] > 128) * 255).astype(np.uint8)).resize(size)) > 127 for x in (a, b)]
+    u = (m[0] | m[1]).sum()
+    return u > 0 and (m[0] & m[1]).sum() / u >= iou
+
+
+def talk_arms(C, part, folder, joints, skin_pt=None, scale=None, inset=0.18):
+    """The talking arms: {side: {pose: (RES image, sheet box)}} (and "namaste" on R, for both arms).
+    While one shows, the rig's own arm on that side is hidden (TALK_HIDE, and the shared armpit piece).
+    One scale for them all (Gemini drew them on one sheet): the median over the poses of the sheet's
+    sleeve (shoulder joint to sleeve hem) over the piece's (its cut to its cuff), or `scale`. Each
+    piece's sleeve cut goes on the shoulder joint; drawn as Gemini drew it (not bent by the bones)."""
+    out, rep, found = {"R": {}, "L": {}}, {}, []
+    for s, row in (("R", 1), ("L", 2)):
+        j = joints[s]
+        sl = float(np.hypot(j["sh"][0] - j["hem"][0], j["sh"][1] - j["hem"][1]))
+        skin_rgb = _window_median(C.S, skin_pt[s] if skin_pt else j["wr"])
+        cloth_rgb = _window_median(C.S, ((j["sh"][0] + j["hem"][0]) / 2, (j["sh"][1] + j["hem"][1]) / 2))
+        for v, col in TALK.items():
+            pc = part(folder, f"r{row}c{col}")
+            if s == "R" and _same_shape(pc, part(folder, f"r2c{col}")):
+                # Gemini drew the left arm's pose twice (not mirrored): the right arm is its mirror
+                pc = np.ascontiguousarray(pc[:, ::-1])
+            sv = _sleeves(pc, skin_rgb, cloth_rgb)
+            if sv:
+                far, cuff, _ = sv[0]
+                found.append((s, v, pc, far, sl / max(float(np.hypot(far[0] - cuff[0], far[1] - cuff[1])), 1.0)))
+        if s == "R":
+            skin_R, cloth_R = skin_rgb, cloth_rgb
+    if not found:
+        return out, rep
+    ks = np.array([f[4] for f in found])
+    k0 = float(np.median(ks))
+    k = scale or float(np.median(ks[np.abs(ks / k0 - 1) < 0.25]))   # (a sleeve misread: left out)
+    rep = {"scale": round(k, 3), **{f"{s}_{v}": round(kk, 3) for s, v, _, _, kk in found}}
+    for s, v, pc, far, _ in found:
+        j = joints[s]
+        # a little in from the shoulder joint, towards the chest: the sleeve's cut goes under the body's
+        # edge (the rig's shoulder and armhole pieces are hidden while a talking arm shows)
+        sl = float(np.hypot(j["sh"][0] - j["hem"][0], j["sh"][1] - j["hem"][1]))
+        inward = inset * sl * (1 if s == "R" else -1)
+        out[s][v] = _placed(C, pc, k, j["sh"][0] + inward - far[0] * k, j["sh"][1] - far[1] * k)
+    # namaste: both sleeves' cuts centred between the shoulders
+    try:
+        pc = part(folder, "r3c1")
+    except (FileNotFoundError, OSError):
+        return out, rep
+    sv = _sleeves(pc, skin_R, cloth_R)[:2]
+    if len(sv) == 2:
+        (fa, _, _), (fb, _, _) = sorted(sv, key=lambda o: o[0][0])
+        shR, shL = joints["R"]["sh"], joints["L"]["sh"]
+        out["R"]["namaste"] = _placed(C, pc, k, (shR[0] + shL[0]) / 2 - (fa[0] + fb[0]) / 2 * k,
+                                      (shR[1] + shL[1]) / 2 - (fa[1] + fb[1]) / 2 * k)
+    return out, rep
+
+
 class Svg:
     """bone:/part:/switch: layers for `toon import`, in the sheet's units."""
 
@@ -344,9 +482,10 @@ class Svg:
         x, y, w, h = box
         self.L.append(f"<g id='switch:{name}/{variant}@{bone}'>{rk.svg_image_placed(arr, x, y, w, h)}</g>")
 
-    def arm(self, s, arm, hands):
+    def arm(self, s, arm, hands, talk=None):
         """One arm's layers (above the body): shoulder, forearm, hand switch, upper arm, elbow switch,
-        armhole cover. The gusset goes behind the body: `part:gusset_{s}@armU_{s}`, see gusset()."""
+        (the talking arm switch, talk_{s}: "none" or a drawn pose, on the upper arm's bone), armhole
+        cover. The gusset goes behind the body: `part:gusset_{s}@armU_{s}`, see gusset()."""
         self.part(f"shoulder_{s}", "body", arm["shoulder"])
         self.part(f"armL_{s}", f"armL_{s}", arm["L"])
         self.switch(f"hand_{s}", "relaxed", f"hand_{s}", arm["hand"])
@@ -356,6 +495,10 @@ class Svg:
         self.switch(f"elbow_{s}", "off", f"armU_{s}")
         for b, arr in arm["elbows"].items():
             self.switch(f"elbow_{s}", b, f"armU_{s}", arr)
+        if talk:
+            self.switch(f"talk_{s}", "none", f"armU_{s}")
+            for v, (arr, box) in talk.items():
+                self.placed(f"talk_{s}", v, f"armU_{s}", arr, box)
         self.part(f"cover_{s}", "body", arm["cover"])
 
     def gusset(self, s, arm):

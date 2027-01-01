@@ -18,18 +18,41 @@ CFG:
   head: {poly, pivot}, tail: {poly, pivot, tip}
   legs: {file, scale_from (leg id), scales, order (draw order, far first),
          <id>: {upper, lower, search (box for the lower piece), bend}}   ids: fN fF bN bF
-  face: {file_eyes, eyes {variant: part}, eye (cx, cy, rx, ry), eye_scales,
+  face: {file_eyes, eyes {variant: part}, eye (cx, cy, rx, ry), eye_scales, eye_reg {scale, x, y} (optional),
          file_mouths, mouths {variant: part}, mouth (cx, cy, rx, ry), mouth_scales}
   top: the head's top y (the rig's height)
 """
 import json
 import numpy as np
 from PIL import Image
+from scipy import ndimage
 
 import rigkit as rk
 from register import register
 from slice import slice_folder
 from side_rig import RES, Piece, caps, _over, _resize
+
+
+def _match_fur(canvas, S, RES, ell):
+    """A face patch's fur (or skin) shifted to the sheet's colour round it (cfg "eye_match" /
+    "mouth_match"): Gemini's eye pieces come on a patch of fur a shade off the sheet's, which showed
+    as an oval round a closed eye. Both colours are measured on a band just outside the clip (the
+    patch, not yet clipped, runs on past it), where neither has the eye; only pixels near the
+    patch's fur colour move (the eye's ink, white and iris stay)."""
+    H, W = S.shape[:2]
+    sheet = np.asarray(Image.fromarray(S).resize((W * RES, H * RES), Image.BILINEAR)).astype(float)
+    inside = ell > 0.02
+    band = ndimage.binary_dilation(inside, iterations=6 * RES) & ~inside
+    band &= (canvas[..., 3] > 200) & (sheet[..., 3] > 200)
+    if band.sum() < 20:
+        return canvas
+    pc = canvas[..., :3].astype(float)
+    fur_p = np.median(pc[band], 0)
+    fur_s = np.median(sheet[..., :3][band], 0)
+    near = np.clip(1 - np.linalg.norm(pc - fur_p, axis=-1) / 60.0, 0, 1)[..., None]
+    out = canvas.copy()
+    out[..., :3] = np.clip(pc + near * (fur_s - fur_p), 0, 255).astype(np.uint8)
+    return out
 
 
 def _load(SL, f, n, mirror):
@@ -171,12 +194,19 @@ def build(cfg, D):
         ref = None
         for v, part in fc[skey].items():
             src = _load(SL, fc[fkey], part, mir)
+            if ref is None and fc.get(f"{ekey}_reg"):
+                # measured instead of registered (cfg "eye_reg" / "mouth_reg": {scale, x, y}), when
+                # Gemini's piece is drawn too unlike the sheet for the search to find
+                ref = dict(fc[f"{ekey}_reg"], score=None)
+                rep[f"face_{kind}"] = ref
             if ref is None:
                 box = (max(0, int(cx - rx * 2.4)), max(0, int(cy - ry * 2.4)), min(W, int(cx + rx * 2.4)), min(H, int(cy + ry * 2.4)))
                 ref = register(S, src, box, fc[sckey])
                 rep[f"face_{kind}"] = ref
             pc = Piece.at(src, ref["scale"], (0, 0), (ref["x"], ref["y"]))
             canvas = rk.paste((H * RES, W * RES), pc.a, int(round(pc.x * RES)), int(round(pc.y * RES)))
+            if fc.get(f"{ekey}_match"):
+                canvas = _match_fur(canvas, S, RES, ell)
             canvas[..., 3] = (canvas[..., 3] * ell).astype(np.uint8)
             face[kind][v] = canvas
 

@@ -99,7 +99,7 @@ CFG = {
              # measure (the closed lip line on her smile's 66 px, corners y 226; the eyes' 101 px spacing)
              "mouth": {"ref": "closed", "reg": {"scale": 0.284, "x": 116.6, "y": 208}, "ell": (164, 235, 52, 26), "top": 214,
                        "variants": ["closed", "slight", "open", "wide", "o", "smile"]},
-             "eyes": {"reg": {"scale": 0.256, "x": 80, "y": 133}, "centres": [(114, 173), (216, 173)], "r": (30, 28)},
+             "eyes": {"reg": {"scale": 0.256, "x": 80, "y": 133}, "centres": [(114, 173), (216, 173)], "r": (30, 28), "looks": {"folder": "24-eyes-look", "parts": {"left": "r1c1", "right": "r1c2", "up": "r1c3", "worried": "r1c4", "tear": "r1c5"}}},
              "brows": {"box": (75, 110, 260, 160), "scales": (0.15, 0.4), "centres": [(112, 132), (216, 132)], "r": (36, 19),
                        "no_hair": True, "own_edge": 2}},
     "extra": extra,

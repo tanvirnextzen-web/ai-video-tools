@@ -7,8 +7,7 @@ right (head with the ears, and the tail are its own pixels) + Gemini's side piec
     python make_walktest.py
 
 Sheet px of mini-left.png mirrored (401x658), facing right. Mini sits up: the front paws hang
-above the ground, the hind leg is a round haunch on a long foot. Gemini made no side eyes for Mini
-(05-side-face is missing), so this rig does not blink.
+above the ground, the hind leg is a round haunch on a long foot. Eyes: Gemini's 05-side-face.
 """
 import pathlib, sys
 
@@ -32,7 +31,10 @@ CFG = {
              # body drawing already has the folded front paws
              "bN": {"upper": "bnear_thigh", "lower": "bnear_foot", "search": (90, 570, 320, 658), "bend": 1},
              "bF": {"upper": "bfar_thigh", "lower": "bfar_foot", "search": (150, 570, 340, 658), "bend": 1}},
-    "face": {"file_mouths": "04-side-parts", "mouths": {"closed": "side_mouth_closed", "open": "side_mouth_open", "nibble": "side_mouth_nibble"},
+    # eyes: Gemini's 05-side-face (r1: open, half, closed, wide), placed on the sheet's eye (measured: the search found a smaller match)
+    "face": {"file_eyes": "05-side-face", "eyes": {"open": "r1c1", "half": "r1c2", "closed": "r1c3", "wide": "r1c4"},
+             "eye": (316, 266, 21, 30), "eye_match": True, "eye_reg": {"scale": 0.27, "x": 280.6, "y": 221.4},
+             "file_mouths": "04-side-parts", "mouths": {"closed": "side_mouth_closed", "open": "side_mouth_open", "nibble": "side_mouth_nibble"},
              "mouth": (366, 318, 30, 22), "mouth_scales": (0.12, 0.45)},
     "top": 8,
 }

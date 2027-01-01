@@ -29,8 +29,9 @@ A line is `actor[>listener]: text [beat] [beat]...`. The line's length comes fro
   sit [<place to face>] · stand · peek <place> [hold=<s>] (bend down to look under / behind it)
   fx <type> [duration=<s>] (stars flowers surprise exclaim question sweat sparkle hearts anger gloom zzz lightbulb
   notes dust impact speedLines focusLines: flowers circling a fallen head is চোখে সর্ষে ফুল)
-  explain [<place>] · think · chest · shrug · fist [<place>] · no   (gestures; lines without one get one picked
-  from the text unless the story says "acting": false)
+  explain [<place>] · think · chest · shrug · fist [<place>] · no · hip · finger [<place>] · plead   (gestures;
+  lines without one get one picked from the text unless the story says "acting": false)
+  turn [<place>] (turned to them, the 3/4 drawing, through the line; default the one the line is said to)
 The doer is the speaker unless `who=<id>`. `@0.5` is 0.5 s into the line, `@end`, `@end+0.3`, `@-0.4`.
 A place is a cast id, a prop id or a mark of the place.
 """
@@ -49,7 +50,7 @@ MOODS = ["morning", "day", "afternoon", "evening", "night"]
 MOOD_ODDS = [3, 4, 4, 3, 1]
 WEATHERS = ["clear", "cloudy", "windy", "drizzle", "rain", "fog"]
 WEATHER_ODDS = [10, 3, 2, 1, 1, 1]
-FACES = {"smile", "happy", "surprised", "angry", "sad"}
+FACES = {"smile", "happy", "surprised", "angry", "sad", "worried", "sly"}
 LINE = re.compile(r"^\s*(?P<who>[a-z]+)(?:\s*>\s*(?P<to>[a-z]+))?\s*:\s*(?P<rest>.+?)\s*$", re.S)
 BEAT = re.compile(r"\[([^\]]+)\]")
 KEEPS = {"cha-dokan": {"karim": "counter"}}      # who belongs where at a place (the stall-keeper behind his counter)
@@ -150,9 +151,14 @@ def parse_line(i, s, cast):
                 raise ValueError(f"line {i + 1}: [fall side=back|front]")
             if kw.get("from") and kw["from"] not in cast:
                 raise ValueError(f"line {i + 1}: [fall from={kw['from']}]: not in the cast")
-        elif do in ("explain", "fist"):
+        elif do in ("explain", "fist", "finger", "hip"):
             if pos:
                 b["to"] = pos[0]
+        elif do == "turn":
+            to = pos[0] if pos else kw.pop("to", None) or line.get("to")
+            if not to:
+                raise ValueError(f"line {i + 1}: [turn <place>] needs someone to turn to (or a line said to someone)")
+            b["to"] = to
         elif do == "peek":
             if not pos and "to" not in kw:
                 raise ValueError(f"line {i + 1}: [peek <place>] needs a place to look under / behind")
@@ -161,9 +167,9 @@ def parse_line(i, s, cast):
             if not pos:
                 raise ValueError(f"line {i + 1}: [fx <type>] (stars, flowers, surprise, exclaim, question, sweat, sparkle, hearts, ...)")
             b["type"] = pos[0]
-        elif do not in ("tap", "shock", "stand", "think", "chest", "shrug", "no"):
+        elif do not in ("tap", "shock", "stand", "think", "chest", "shrug", "no", "plead"):
             raise ValueError(f"line {i + 1}: unknown beat [{do}]: tap shock point look fly catch emote walk run fall sit stand peek fx wait "
-                             f"explain think chest shrug fist no "
+                             f"explain think chest shrug fist no hip finger plead turn "
                              f"or a face ({', '.join(sorted(FACES))})")
         if do != "fly":
             b["who"] = kw.pop("who", who)
@@ -173,6 +179,8 @@ def parse_line(i, s, cast):
             b["end"] = True
         if off:
             b["offset"] = off
+        elif do == "turn" and not end:
+            b["offset"] = -0.15            # turned just before the first word (the line is all the 3/4 drawing's)
         beats.append(b)
     return line, beats, gap
 

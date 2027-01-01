@@ -65,15 +65,22 @@ A line is `actor: text` or `actor>listener: text`, then beats in brackets:
 | `[sit]` `[stand]` | sits on the ground (people: legs out; animals: on their haunches) and gets up. Not Karim, Ma, Mitu, Rahim |
 | `[explain X]` | the open palm out towards X (default: the one spoken to), held through the line, beating on the stresses |
 | `[think]` `[chest]` `[shrug]` | a fist under the chin; a hand on the chest ("আমি"); both palms out low, shoulders up |
+| `[hip]` `[finger X]` `[plead]` | a hand on the hip (angry, sure); one finger raised ("শোন", "আসলে"); both hands pressed together (namaste: "দয়া", "মাফ", "প্লিজ") |
+| `[turn X]` | turns to 3/4 facing X (default: the one spoken to) for the line, then back to front. Only people with a 3/4 rig (`q` in cast.json: Arif, Rasel, Mitu, Karim); gestures during a turn use the 3/4 arm |
+| `[worried]` `[sly]` | faces: brows up and sad eyes; brows raised, half-closed eyes, a smile |
 | `[fist X]` `[no]` | a fist raised at X and shaken, angry brows; the head shakes |
 | `[peek X]` | bends down by X to look under / behind it (the side drawing), `hold=1.4` (s), then back up |
 | `[fx type]` | a cartoon effect on them: `flowers` (yellow flowers circling the head: চোখে সর্ষে ফুল), `stars`, `surprise`, `exclaim`, `question`, `sweat`, `sparkle`, `hearts`, `anger`, `gloom`, `zzz`, `lightbulb`, `notes`, `dust`, `impact`, `speedLines`, `focusLines`; `duration=2` |
 
 People act on their own: a line with no gesture of its own gets one from its text ("আমি" first: chest; a
-question: explain or shrug; "হুম / ভাবি / মনে হয়": think; a long line: explain), about a third stay
-still, and the one spoken to raises their brows as a "!" or "?" lands. A beat you write on a line always
+question: explain or shrug; "হুম / ভাবি / মনে হয়": think; "দয়া / মাফ / প্লিজ": plead; "শোন / আসলে":
+finger; angry: fist or hip; a long line: explain), about a third stay still. On a line of 2 s or more, the
+speaker turns to 3/4 about half the time (and the listener often turns back). The one spoken to reacts
+with a face (brows up, worried, angry, sly) and, on a "!" or a sad line, up to two others react too, one
+after another, never all on the same frame. A beat you write on a line always
 wins. `"acting": false` in the story turns this off. While someone gestures, their close-up opens to the
-waist so the hands are in. Animals have no arms: their beats are faces, looks, `tap`, walks.
+waist so the hands are in. Palm, chest, hip, finger and namaste are drawn arms (the locked
+`23-hands-talk` sheet), not bent bones, so the hands are always the model sheet's hands. Animals have no arms: their beats are faces, looks, `tap`, walks.
 
 **Show the joke, do not only say it.** The idiom's literal picture must be on screen: the flowers over a
 fallen head (`[fx flowers]`), Puchu really running to the cot and looking under it (`[run cot]`, then
