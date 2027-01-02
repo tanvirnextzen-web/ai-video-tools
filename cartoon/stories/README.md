@@ -64,7 +64,7 @@ A line is `actor: text` or `actor>listener: text`, then beats in brackets:
 | `[fly prop X]` `[catch prop tug=X]` | a prop flies to X; a hand catches it |
 | `[wait 0.8]` | a pause before this line |
 | `[walk X]` `[run X]` | walk or run to X (a mark, or a cast id: it stops beside them). Long walks are cut short by the camera |
-| `[fall]` | falls over and gets up. `side=back` (default) or `front`, `from=X` (what knocked it), `hold=0.9` (s on the ground) |
+| `[fall]` | falls over and gets up. `side=back` (default) or `front`, `from=X` (what knocked it), `hold=0.9` (s on the ground), `trip=0.4` (a back fall first teeters on its heels that long, then goes down seat first, and sits up before it stands; the people watching stay alarmed until it is up; move an `[fx flowers]` later by as much) |
 | `[sit]` `[stand]` | sits on the ground (people: legs out; animals: on their haunches) and gets up. Not Karim, Ma, Mitu, Rahim |
 | `[explain X]` | the open palm out towards X (default: the one spoken to), held through the line, beating on the stresses |
 | `[think]` `[chest]` `[shrug]` | a fist under the chin; a hand on the chest ("আমি"); both palms out low, shoulders up |
@@ -123,6 +123,9 @@ Every shot holds still unless something moves it, and every shot says why in the
 | a `[cam ...]` beat | the move or preset named | | you chose it |
 | a `[shock]` or a `[surprised]` face | `shock` | dolly zoom: the set swells round a face that holds its size | the world lurches; at most one in 8 s (a later one, or one on a wide, is `tension`) |
 | the first shot | `hook` | push-in | pulls the viewer into the problem in the first seconds |
+
+A chase never runs over a fall or a run's last step: that shot holds still and wide, with room for the
+watchers' arms. A truck or shake that would carry someone over the frame's edge is made smaller, down to none.
 
 The other presets: `change` (a whip pan across the cut, for a scene change or "পরে"), `reveal` (a pull-out:
 what the subject did not see), `tension` (a slow push and a tremble). The plain moves:

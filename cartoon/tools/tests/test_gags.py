@@ -125,3 +125,18 @@ def test_side_clips_keep_the_planted_feet_on_the_floor():
     r = side_walk.run_params(w)
     mid = r["STANCE"] / 2                     # a run is lowest at mid-stance, highest in the flight
     assert side_walk._bob(mid, r, True) < side_walk._bob(mid + 0.25, r, True)
+
+
+def test_a_trip_gets_up_by_sitting_up_while_the_others_worry(tmp_path):
+    scene, _ = _build(tmp_path, ["arif>ma: মা, দেখো! [fall @0.3 hold=1.0 trip=0.4]", "ma: উঠে পড়ো, বাবা।"])
+    fall = _acts(scene, "fall", actor="arif_side")[0]
+    up = _acts(scene, "getUp", actor="arif_side")[0]
+    tr = scene["tracks"]
+    body = [k for k in tr["actors.arif_side.bones.body.rotation"] if k[0] > up["at"]]
+    assert max(k[1] for k in body) > 35 and body[-1][1] == 0, "folds at the hips to sit up, then straightens"
+    step = [a for a in _acts(scene, "set", actor="arif_side") if a.get("channel") == "x" and a["at"] < fall["at"]]
+    assert step and step[-1]["at"] + step[-1]["duration"] < fall["at"], "steps back, and stands still before it goes over"
+    sh = [k for k in tr["layers.sh_arif.x"] if k[0] >= fall["at"]]
+    assert len({k[1] for k in sh}) > 1 and sh[0][1] == sh[-1][1], "the shadow goes under the body and back to the feet"
+    brows = tr["actors.ma.parts.brows.variant"]
+    assert any(k[1] == "sad" and fall["at"] < k[0] < up["at"] for k in brows), "worried until it is up"

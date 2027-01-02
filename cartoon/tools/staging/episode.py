@@ -81,11 +81,12 @@ import random
 import sys
 from pathlib import Path
 
-from .build import build as _build, shadow_art
+from .build import build as _build, load_cast, shadow_art
 from .sets import CARTOON, LIB
 
 sys.path.insert(0, str(CARTOON / "tools/layers"))
 from bn_visemes import cues as bn_cues  # noqa: E402
+from mocap_clips import teeter  # noqa: E402
 from rigkit import add_elbow_tracks, add_joint_tracks  # noqa: E402
 
 E, OUT, IN = "sineInOut", [0.33, 1, 0.68, 1], [0.5, 0, 0.75, 0]
@@ -95,9 +96,11 @@ LINE_KEYS = {"id", "actor", "text", "at", "after", "gap", "duration", "to", "off
 PROP_KEYS = {"id", "kind", "mark", "dx", "dy", "x", "y", "rotation", "scale", "z", "shadow", "about"}
 BEAT_KEYS = {"do", "who", "prop", "at", "line", "end", "offset", "to", "over", "hand", "duration", "hold", "tug",
              "spin", "land", "heap", "face", "silent", "side", "from", "about", "type", "scale", "part", "with",
-             "move", "amount"}
+             "move", "amount", "trip"}
 SWAP = 0.09          # s: the hand-over between the front and the side drawing
 FALL = {"hit": 0.45, "down": 1.2, "up": 1.2}   # s: the fall to the ground, lying (default), getting up
+STEP_BACK = 0.157      # of its height: how far a fall on the back (distance 0) slides the feet forward
+STEP_END = 0.03        # s: standing still before it goes over (the engine carries its speed into the fall)
 PEEK = {"down": 0.35, "hold": 1.4, "up": 0.35}  # s: bending down to look under / behind something, held, back up
 FX = ("surprise", "exclaim", "question", "sweat", "sparkle", "dust", "hearts", "zzz", "anger", "impact", "gloom",
       "notes", "stars", "flowers", "lightbulb", "speedLines", "focusLines")   # the fx a story's [fx] beat may call
@@ -106,6 +109,7 @@ REST = {"rotation": 0.0, "squash": 0.0, "scaleX": 1.0}
 FACES = {"smile": {"mouth": ["smile", "smile3"]}, "happy": {"mouth": ["smile", "smile3"], "brows": ["raised"]},
          "surprised": {"brows": ["raised"], "mouth": ["o", "wide", "meow"]}, "angry": {"brows": ["angry"], "mouth": ["closed"]},
          "sad": {"brows": ["sad"], "mouth": ["closed"]},
+         "alarmed": {"brows": ["sad"], "mouth": ["o", "slight"]},      # (the drawn closed mouths smile)
          "think": {"brows": ["raised"], "eyes": ["half"]}, "surprised_brows": {"brows": ["raised"]},
          "angry_brows": {"brows": ["angry"]}, "worried": {"brows": ["sad"], "eyes": ["worried"]},
          "sly": {"brows": ["raised"], "eyes": ["half"], "mouth": ["smile", "smile3"]}}
@@ -454,7 +458,11 @@ class Episode:
                 t0 = self.beat_time(b)
                 falls.add(b["who"])               # lying, the body is about as long as it stood tall
                 fall_spans.append((b["who"], t0, t0 + self.fall_length(b)))
-                reach.append((b["who"], t0, t0 + FALL["hit"] + b.get("hold", FALL["down"]) + FALL["up"] + 0.4, 2.6))
+                t0 += b.get("trip", 0.0)
+                reach.append((b["who"], t0 - b.get("trip", 0.0), t0 + FALL["hit"] + b.get("hold", FALL["down"]) + FALL["up"] + 0.4, 2.6))
+                for c in self.staging["cast"]:    # all who see it throw their arms out (do_fall)
+                    if c["id"] != b["who"] and load_cast()[c["id"]].get("kind", "human") == "human":
+                        reach.append((c["id"], t0, t0 + SWAP + 0.03 + 0.21 + 0.95 + 0.6, REACH["shock"]))
         base, info = _build(self.staging, self.out, duration=dur, lines=slots, reach=reach, walks=walks, sides=falls, falls=fall_spans,
                             qs=qs)
         return base, info, walks
@@ -824,13 +832,14 @@ class Episode:
             if r0:
                 keys.append([m["w0"] + r0, round(a + k0 * (b - a), 3), "sineIn"])
             if r1:
-                keys.append([m["w1"] - r1, round(b - k1 * (b - a), 3)])
+                keys.append([m["w1"] - r1, round(b - k1 * (b - a), 3), "linear"])    # (else the engine curves it: a
+                # key right after the cut's jump sent the shadow far ahead of the runner)
             keys.append([m["w1"] + e, round(b, 3), "sineOut" if r1 else "linear"])
             rest = {"x": home["x"], "y": home["y"] + 1, "scale": 1.0}[ch]
             self.tr.put(f"{L}.{ch}", keys, rest=round(rest, 3))
 
     def fall_length(self, b):
-        return SWAP + 0.03 + FALL["hit"] + b.get("hold", FALL["down"]) + FALL["up"] + 0.05 + SWAP
+        return SWAP + 0.03 + b.get("trip", 0.0) + FALL["hit"] + b.get("hold", FALL["down"]) + FALL["up"] + 0.05 + SWAP
 
     def do_fall(self, b, t):
         n = b["who"]
@@ -854,7 +863,8 @@ class Episode:
         self.face_side(n, t, look if side == "back" else 2 * x - look)
         self.side_x[n] = x
         self.hand_over(F, a.rig, S, srig, t)
-        t_hit = round(t + SWAP + 0.03, 4)
+        t_tip = round(t + SWAP + 0.03, 4)
+        t_hit = round(t_tip + b.get("trip", 0.0), 4)
         hold = b.get("hold", FALL["down"])
         self.script.append({"at": t_hit, "actor": f"{n}_side", "action": "fall", "side": side, "distance": 0,
                             "duration": FALL["hit"]})
@@ -865,7 +875,24 @@ class Episode:
         self.sfx.append(["thud.wav", round(t_hit + FALL["hit"], 4), 0.5, 0.7])
         self.events.append((t_hit + FALL["hit"], x))
         land = round(t_hit + FALL["hit"], 4)
-        self.flail(n, t_hit, land, t_up)
+        tips = t_hit > t_tip and side == "back"
+        self.flail(n, t_hit, land, t_up, t_tip if tips else None)
+        fwd = 1 if (look if side == "back" else 2 * x - look) >= x else -1        # the way it faces
+        H = a.p["height"]
+        if tips:
+            # the engine's fall slides the feet forward by STEP_BACK of its height; the teeter steps back by as
+            # much first, so that it gets up where the front drawing (and the camera) has it
+            self.script.append({"at": t_tip, "actor": f"{n}_side", "action": "set", "channel": "x", "ease": "linear",
+                                "value": round(x - fwd * STEP_BACK * H, 2), "duration": round(t_hit - t_tip - STEP_END, 4)})
+        if side == "back":
+            self.rise(n, t_up)
+        if any(l["id"] == f"sh_{n}" for l in self.layers):       # the shadow lies under the whole body, then the feet
+            L, up = f"layers.sh_{n}", t_up + FALL["up"]
+            mid = x - (fwd if side == "back" else -fwd) * 0.42 * H
+            sh = a.p["height"] / a.home["height"]
+            for ch, v0, v1 in (("x", x, mid), ("scale", sh, 1.5 * sh)):
+                self.tr.put(f"{L}.{ch}", [[t_hit + 0.1, round(v0, 3), "linear"], [land, round(v1, 3), "linear"], [t_up + 0.3 * FALL["up"], round(v1, 3), "linear"],
+                                          [up - 0.3 * FALL["up"], round(v0, 3), E]], rest=round(a.home["x"] if ch == "x" else 1.0, 3))
         # the floor's answer: a dust puff where it lands, the camera jolted
         self.script.append({"at": land, "action": "fx", "type": "dust", "actor": f"{n}_side", "anchor": "origin",
                             "scale": self.fx_scale(n, side=True, k=0.0036)})
@@ -876,14 +903,33 @@ class Episode:
                 continue
             rt = round(t_hit + 0.15 + 0.06 * (abs(o.x - x) > 0.5 * a.p["height"]), 4)
             self.do_shock({"who": o.id, "duration": 0.95}, rt)
+            if o.rig.human:                       # and worries until the fallen one is up (no smile over them)
+                self.face(o, round(rt + 0.96, 4), round(t_up + 0.8 * FALL["up"], 4), "alarmed")
             self.script.append({"at": rt, "action": "fx", "type": "surprise", "actor": o.id,
                                 "scale": self.fx_scale(o.id, k=0.0038)})
 
-    def flail(self, n, t_hit, land, t_up):
+    def rise(self, n, t_up):
+        """Getting up off its back: it sits up first (folded at the hips, a hand pushing behind), rolls over its bent
+        knees and straightens, where the engine alone turns the body up stiff as a board."""
+        B, S, U = self.sides[n].bones, f"actors.{n}_side", FALL["up"]
+        if "armU_N" not in B or "thigh_N" not in B:
+            return
+        leg = math.dist(B["thigh_N"]["from"], B["thigh_N"]["to"]) + math.dist(B["shin_N"]["from"], B["shin_N"]["to"])
+        k = lambda *v: [[round(t_up + u * U, 4), x] + ([E] if i else []) for i, (u, x) in enumerate(v)]
+        self.tr.put(f"{S}.bones.body.rotation", k((0, 0), (0.32, 48), (0.5, 46), (0.72, 22), (0.97, 0)), rest=0)
+        self.tr.put(f"{S}.bones.body.y", k((0.25, 0), (0.5, round(0.42 * leg, 1)), (0.66, round(0.42 * leg, 1)), (0.97, 0)), rest=0)
+        self.tr.put(f"{S}.bones.head.rotation", k((0, 0), (0.3, 10), (0.6, -14), (0.97, 0)), rest=0)
+        self.tr.put(f"{S}.bones.armU_N.rotation", k((0.17, 0), (0.34, 38), (0.5, 30), (0.68, -35), (0.97, 0)), rest=0)
+        self.tr.put(f"{S}.bones.armU_F.rotation", k((0.17, 0), (0.45, -50), (0.68, -30), (0.97, 0)), rest=0)
+
+    def flail(self, n, t_hit, land, t_up, t_tip=None):
         """A fall's limbs on the side drawing (the engine lays the body down whole): the arms fly out in front
         and the feet kick up as it goes over, the feet slap down on the bounce, the arms stick up at the sky as
         it lies (a cartoon's knocked-flat pose; an arm folded back would lie over the face); all home before it
-        gets up. Keyed in the rig's own angles (an arm: 0 hanging, -90 straight out in front)."""
+        gets up. Keyed in the rig's own angles (an arm: 0 hanging, -90 straight out in front).
+        t_tip: a fall with a `trip`: from then to t_hit it teeters on its heels, toes up and arms wheeling to save
+        itself (curves from motion data: assets-library/motion), and it goes down folded at the hips, seat first,
+        the back and head slapping down after: a person's fall, not a plank's."""
         r = self.sides[n]
         S = f"actors.{n}_side"
         if "armU_N" not in r.bones or "thigh_N" not in r.bones:
@@ -892,14 +938,37 @@ class Episode:
         leg = math.dist(B["thigh_N"]["from"], B["thigh_N"]["to"]) + math.dist(B["shin_N"]["from"], B["shin_N"]["to"])
         home = round(t_up - 0.12, 4)
         m1, m2 = round(t_hit + 0.12, 4), round(land + 0.1, 4)
+        tip = teeter() if t_tip is not None else None
         for side, lag in (("N", 0.0), ("F", 0.05)):
             up = -95 if side == "N" else -72
+            u0 = l0 = None
+            if tip:
+                n_ = len(tip["trunk"]) - 1
+                k_ = lambda v: [[round(t_tip + (t_hit - t_tip) * i / n_, 4), round(x, 1)] for i, x in enumerate(v)]
+                u0, l0 = k_(tip["arm" + side]), k_(tip["fore" + side])
+                u0[0][1] = l0[0][1] = 0
             self.tr.put(f"{S}.bones.armU_{side}.rotation",
-                        [[t_hit, 0], [m1 + lag, -70, OUT], [land + lag, up - 12, E], [m2 + lag, up + 10, OUT],
+                        (u0 or [[t_hit, 0]]) + [[m1 + lag, -70, OUT], [land + lag, up - 12, E], [m2 + lag, up + 10, OUT],
                          [land + 0.35, up - 4, E], [home, up], [t_up + 0.2, 0, E]], rest=0)
             self.tr.put(f"{S}.bones.armL_{side}.rotation",
-                        [[t_hit, 0], [m1 + lag + 0.04, -20, OUT], [land + lag, 6, E], [m2 + lag + 0.04, -14, OUT],
+                        (l0 or [[t_hit, 0]]) + [[m1 + lag + 0.04, -20, OUT], [land + lag, 6, E], [m2 + lag + 0.04, -14, OUT],
                          [land + 0.4, -6, E], [home, -8], [t_up + 0.2, 0, E]], rest=0)
+        if tip:
+            lean = [[round(t_tip + (t_hit - t_tip) * i / (len(tip["trunk"]) - 1), 4), round(x, 1)] for i, x in enumerate(tip["trunk"])]
+            self.tr.put(f"{S}.bones.body.rotation", lean + [[t_hit + 0.16, 20, E], [land - 0.04, 34, E], [land + 0.1, 0, OUT]], rest=0)
+            self.tr.put(f"{S}.bones.head.rotation", [[t_tip, 0], [t_hit, 8, E], [t_hit + 0.2, 16, E], [land, 20], [land + 0.14, -4, OUT],
+                                                     [land + 0.3, 0, E]], rest=0)
+            for side in "NF":                            # back on the heels: the toes come up
+                if f"foot_{side}" in B:
+                    self.tr.put(f"{S}.bones.foot_{side}.rotation", [[t_tip, 0], [t_hit, -22, E], [t_hit + 0.15, -40, E], [land + 0.1, -40],
+                                                                   [land + 0.3, 0, E]], rest=0)
+            # a step back, one foot after the other (each stays put while the other goes)
+            d, mid = STEP_BACK * -r.anchors["top"]["at"][1], round((t_tip + t_hit - STEP_END) / 2, 4)
+            q, end = (mid - t_tip) / 2, round(t_hit - STEP_END, 4)
+            self.tr.put(f"{S}.ik.legN.x", [[t_tip, 0], [mid, round(-d / 2, 1), "linear"], [end, 0, "linear"]], rest=0)
+            self.tr.put(f"{S}.ik.legF.x", [[t_tip, 0], [mid, round(d / 2, 1), "linear"], [end, 0, "linear"]], rest=0)
+            self.tr.put(f"{S}.ik.legN.y", [[t_tip, 0], [t_tip + q, round(-0.16 * leg, 1), OUT], [mid, 0, IN]], rest=0)
+            self.tr.put(f"{S}.ik.legF.y", [[mid, 0], [mid + q, round(-0.16 * leg, 1), OUT], [end, 0, IN]], rest=0)
         for side, k in (("N", 1.0), ("F", 0.75)):        # the feet up off the floor as it goes, down on the bounce
             self.tr.put(f"{S}.ik.leg{side}.x", [[t_hit, 0], [land, round(0.35 * k * leg, 2), E], [m2 + 0.06, round(0.18 * leg, 2), OUT],
                                                  [home, round(0.12 * leg, 2)], [t_up + 0.15, 0, E]], rest=0)

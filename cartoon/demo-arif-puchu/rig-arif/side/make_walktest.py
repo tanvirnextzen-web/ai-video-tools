@@ -11,4 +11,5 @@ D = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(D.parents[2] / "tools/layers"))
 from side_walk import human_walktest  # noqa: E402
 
-print("ok", human_walktest(D, "arif", "../arif-rig.toon.json", D.parents[2] / "assets-library/characters/arif-front.png"))
+print("ok", human_walktest(D, "arif", "../arif-rig.toon.json", D.parents[2] / "assets-library/characters/arif-front.png",
+                            mocap=("walk", "run")))    # (from motion data: assets-library/motion)

@@ -120,8 +120,9 @@ def run_params(w):
                 SWING=w["SWING"] * 1.5)
 
 
-def finish_human(doc, walk=None, visemes=None, roll=True, hold=False):
-    """roll=False keeps the feet flat (a foot under a long cloth shows no heel roll); hold=True keeps the
+def finish_human(doc, walk=None, visemes=None, roll=True, hold=False, mocap=()):
+    """mocap: the gaits ("walk", "run") taken from motion data (mocap_clips.py) instead of the formulas here.
+    roll=False keeps the feet flat (a foot under a long cloth shows no heel roll); hold=True keeps the
     near arm still (it holds something: Rahim's cane). Adds the walk and the run clips."""
     w = dict(WALK, **(walk or {}))
     r = run_params(w)
@@ -136,6 +137,11 @@ def finish_human(doc, walk=None, visemes=None, roll=True, hold=False):
     doc["clips"] = {"walk": {"duration": w["T"], "loop": True, "stride": stride, "tracks": _human_tracks(w, roll, hold)},
                     "run": {"duration": r["T"], "loop": True, "stride": r["STEP"] / r["STANCE"],
                             "tracks": _human_tracks(r, roll, hold, run=True)}}
+    if mocap:
+        from mocap_clips import add_gaits
+        add_gaits(doc, mocap)
+        if "walk" in mocap:                # (the walk test's pace)
+            w["T"], stride = doc["clips"]["walk"]["duration"], doc["clips"]["walk"]["stride"]
     doc["controls"] = {"mouth": {"type": "viseme", "part": "mouth", "map": visemes or VISEMES}}
     # cloth on its own bone (side_rig overlays with `swing`: a gamchha, a pallu) hangs on a spring that
     # lags the walk and swings back; values after anime-pilot's coat (MIT): about 2 Hz, damping 0.5
@@ -159,14 +165,14 @@ def sheet_height(png):
     return int(ys.max() - ys.min() + 1)
 
 
-def human_walktest(D, name, front, front_sheet=None, walk=None, visemes=None, roll=True, SC=0.62, X=(385, 630, 330), hold=False):
+def human_walktest(D, name, front, front_sheet=None, walk=None, visemes=None, roll=True, SC=0.62, X=(385, 630, 330), hold=False, mocap=()):
     """D: the side rig's folder (holds <name>-side-rig.toon.json); front: the front rig's toon.json,
     relative to D; front_sheet: its locked sheet, whose drawn height sizes the side rig to match.
     Writes walktest.scene.json and returns its timing."""
     D = pathlib.Path(D)
     p = D / f"{name}-side-rig.toon.json"
     doc = json.loads(p.read_text(encoding="utf-8"))
-    w, STRIDE = finish_human(doc, walk, visemes, roll, hold)
+    w, STRIDE = finish_human(doc, walk, visemes, roll, hold, mocap)
     p.write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
     T = w["T"]
 

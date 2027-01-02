@@ -160,6 +160,41 @@ def test_presets_pick_the_camera_for_the_beat():
     assert all(s["why"] for s in out)
 
 
+def test_a_fall_and_the_last_step_of_a_run_are_not_chased():
+    run = [{"who": "arif", "clip": "run", "t0": 2, "t1": 5.06, "from": {"x": 300}, "to": {"x": 900}}]
+    shots = [{"at": 0, "type": "wide", "on": ["arif"]}, {"at": 2, "type": "wide", "on": ["arif"], "walker": "arif"},
+             {"at": 5, "type": "wide", "on": ["arif"], "walker": "arif"}]
+    out = camera.apply_moves([dict(s) for s in shots], [], run)
+    assert out[1]["move"].get("truck") and not (out[2].get("move") or {}).get("truck")
+    shots[1]["fall"] = True
+    assert not (camera.apply_moves([dict(s) for s in shots], [], run)[1].get("move") or {}).get("truck")
+
+
+def test_a_truck_is_made_smaller_before_it_cuts_a_bystander():
+    fig = lambda x, w=90: {"x": x, "y": 700, "width": w, "height": 210}
+    bounds = [0, 0, 4000, 1000]
+    view = camera.Camera((1280, 720), bounds).view
+    shot = [{"at": 0, "type": "wide", "on": ["a"], "move": "chase", "place": "center"}]
+    alone = camera.plan(shot, {"a": fig(2000)}, (1280, 720), bounds, 3)[0][0]
+    assert alone["move"] == camera.move_of("chase")[0]                      # nobody near: the whole chase
+    eased = 0
+    for x in range(2100, 2700, 10):                                         # someone standing ever further off
+        placed = {"a": fig(2000), "b": fig(x, 50)}
+        out, _, warns = camera.plan(shot, placed, (1280, 720), bounds, 3, strict=False)
+        s = out[0]
+        if warns:                                                           # cannot be left out: build.py takes them in
+            assert "truck" not in s["move"]
+            continue
+        eased += s["move"] != alone["move"]
+        shake = s["move"].get("handheld", 0)
+        for k in range(21):
+            c = [p + (q - p) * k / 20 for p, q in zip(s["a"], s["b"])]
+            v, m = view(*c), shake / c[2] - 0.5
+            l, r = x - 25, x + 25
+            assert r <= v[0] - m or l >= v[2] + m or (l >= v[0] + m and r <= v[2] - m), (x, k)
+    assert eased
+
+
 def test_close_is_tighter_than_medium_than_wide():
     cast = staging.load_cast()
     st = Set(_set(world=(2400, 1400), bounds=[-400, -400, 2400, 1400]))

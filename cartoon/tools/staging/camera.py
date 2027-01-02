@@ -233,27 +233,46 @@ def _frame(s, kind, on, subj, move, placed, cam, bounds, marks, place, tight=1.0
         if pan or tilt:                                # it finds its subjects: framed at its end
             checks = [(n, (bb,)) for n in on]
         else:
-            checks = [(n, (a, bb, tuple((p + q) / 2 for p, q in zip(a, bb)))) for n in on]
+            checks = []                                # (the whole way: below)
+    shake = move.get("handheld", 0.0)                  # screen px the shake may carry the frame off by
+    path = [tuple(p + (q - p) * k / 8 for p, q in zip(a, bb)) for k in range(9)]   # the whole way, not its ends
+    if not s.get("panTo") and not (pan or tilt):
+        checks = [(n, path) for n in on]
     cut = []
     if kind == "insert":                   # an insert is a part of its figure: every edge cuts it
         checks = []
     for n, cams in checks:                 # the bottom edge may cut legs: a framing cut
         fb = box(placed[n])
-        if any(fb[0] < v[0] - 0.5 or fb[2] > v[2] + 0.5 or fb[1] < v[1] - 0.5 for v in map(lambda c: cam.view(*c), cams)):
-            cut.append(n)
+        for c in cams:
+            v, m = cam.view(*c), shake / c[2] - 0.5
+            if fb[0] < v[0] + m or fb[2] > v[2] - m or fb[1] < v[1] + m:
+                cut.append(n)
+                break
     half = []
     for n, p in placed.items():            # someone else half in the frame: cut by an edge (staging_qa fails it)
         if n in on or n in on_end:
             continue
         fb = box(p)
-        for v in (cam.view(*a), cam.view(*bb)):
-            inside = fb[2] > v[0] and fb[0] < v[2] and fb[3] > v[1] and fb[1] < v[3]
-            whole = fb[0] >= v[0] and fb[2] <= v[2] and fb[1] >= v[1]
+        for c in path:
+            v, m = cam.view(*c), shake / c[2]
+            inside = fb[2] > v[0] - m and fb[0] < v[2] + m and fb[3] > v[1] - m and fb[1] < v[3] + m
+            whole = fb[0] >= v[0] + m and fb[2] <= v[2] - m and fb[1] >= v[1] + m
             if inside and not whole:
                 half.append(n)
                 break
     return {"a": a, "b": bb, "cut": sorted(set(cut)), "half": half,
             "small": kind != "establish" and z < cam.min_zoom() - 1e-9}
+
+
+def _eased(move, k):
+    """A move with its truck and shake at `k` of their size (0: without them)."""
+    out = dict(move)
+    for key in ("truck", "handheld"):
+        if key in out:
+            out[key] = round(out[key] * k, 4)
+            if not out[key]:
+                del out[key]
+    return out
 
 
 def union_figure(a, b):
@@ -328,23 +347,30 @@ def plan(shots, placed, canvas, bounds, duration, strict=True, marks=None, fps=N
         subj = [placed[n] for n in on]
         places = [s["place"]] if "place" in s else (s.get("prefer") or ["center", "left", "right"])
         tights = (1.0, 1.3, 1.6) if kind in ("close", "medium") and "place" not in s else (1.0,)
-        tried = []
-        for tight in tights:
-            for pl in places:
-                try:
-                    r = _frame(s, kind, on, subj, move, placed, cam, bounds, marks, pl, tight)
-                except KeyError as e:
-                    r = None
-                    errors.append(f"shot {i} at {t0}: {e.args[0]}")
+        # a truck or a shake that would carry someone over the frame's edge is made smaller, down to none
+        slides = [move]
+        if move.get("truck") or move.get("handheld"):
+            slides += [_eased(move, k) for k in (0.6, 0.3, 0.0)]
+        r = bad = None
+        try:
+            for mv in slides:
+                tried = []
+                for tight, pl in ((t, p) for t in tights for p in places):
+                    tried.append(_frame(s, kind, on, subj, mv, placed, cam, bounds, marks, pl, tight))
+                    if not tried[-1]["cut"] and not tried[-1]["half"]:
+                        r = tried[-1]
+                        break
+                bad = tried[0]
+                if r:
                     break
-                tried.append(r)
-                if not r["cut"] and not r["half"]:
-                    break
-            if r is None or (not r["cut"] and not r["half"]):
-                break
-        if r is None:
+        except KeyError as e:
+            errors.append(f"shot {i} at {t0}: {e.args[0]}")
             continue
-        r = next((c for c in tried if not c["cut"] and not c["half"]), tried[0])
+        r = r or bad                                   # none is clean: the calmest one, with its warnings
+        if mv is not move:
+            s = dict(s, why=(s.get("why") or "a chosen move") + (" (made smaller: everyone stays in the frame)" if mv
+                                                                 else " (held still: a move would cut someone)"))
+            move = mv
         a, bb = r["a"], r["b"]
         if r["small"]:
             warns.append(f"shot {i} at {t0} ({kind} on {on}): the set is too small for this framing; "
@@ -352,7 +378,9 @@ def plan(shots, placed, canvas, bounds, duration, strict=True, marks=None, fps=N
         errors += [f"shot {i} at {t0} ({kind}): {n} is cut by the frame's side or top" for n in r["cut"]]
         warns += [f"shot {i} at {t0} ({kind} on {on}): {n} is half in the frame (cut by an edge)" for n in r["half"]]
         rnd = lambda c: [round(c[0], 2), round(c[1], 2), round(c[2], 4)]    # zoom to 1e-4: under 0.1 px at the edge
-        why = s.get("why") or (MOVES["static"][1] if not move else "a chosen move")
+        why = s.get("why") or "a chosen move"
+        if not move and "held still" not in why:       # (the mending may have taken the move away)
+            why = MOVES["static"][1]
         out.append({"at": t0, "to": t1, "type": kind, "on": on, "a": rnd(a), "b": rnd(bb),
                     "blur": s.get("blur", DEFAULT_BLUR[kind]), "move": move, "why": why,
                     **({"part": s.get("part", "face")} if kind == "insert" else {})})
@@ -371,6 +399,7 @@ def plan(shots, placed, canvas, bounds, duration, strict=True, marks=None, fps=N
     return out, tracks(out, duration, cam.cw), warns + errors
 
 
+CHASE_MIN = 0.5        # s of running a shot must show to be a chase (not the last step before a fall)
 WHIP = 0.18            # s each side of a whip pan's cut
 
 
@@ -451,7 +480,11 @@ def apply_moves(shots, lines, moves=(), dolly_gap=8.0):
 
     for k, s in enumerate(shots):                # a run: the chase
         w = s.get("walker")
-        m = next((m for m in moves if m["who"] == w and m.get("clip") == "run" and m["t0"] - 0.6 <= s["at"] < m["t1"]), None) if w else None
+        if s.get("fall"):                        # the fall is the joke: the camera holds still and wide on it
+            continue
+        end = shots[k + 1]["at"] if k + 1 < len(shots) else 1e9
+        m = next((m for m in moves if m["who"] == w and m.get("clip") == "run" and m["t0"] - 0.6 <= s["at"]
+                  and min(m["t1"], end) - max(m["t0"], s["at"]) >= CHASE_MIN), None) if w else None
         if m:
             put(k, "chase", sign=1 if m["to"]["x"] >= m["from"]["x"] else -1)
     last_dolly = -1e9
