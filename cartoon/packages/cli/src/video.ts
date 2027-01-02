@@ -41,6 +41,12 @@ export interface RenderVideoOptions {
   transparent?: boolean;
   /** No audio track. */
   mute?: boolean;
+  /**
+   * Smears the finished picture sideways around these times (document seconds): the blur of a whip pan.
+   * Done by ffmpeg on the whole frame, so it costs next to nothing (`camera.motionBlur` blurs every
+   * item on its own: seconds a frame on large art at a close zoom). Not for gif or png.
+   */
+  smear?: number[];
   /** Extra font files or folders (searched before the system fonts). */
   fonts?: string[];
   /**
@@ -75,11 +81,21 @@ export function videoFormat(out: string, format?: string): VideoFormat {
 
 const even = (n: number) => Math.max(2, Math.round(n / 2) * 2);
 
+/** Half the length of a smear (s). */
+const SMEAR_HALF = 0.13;
+
+/** `-vf` arguments for the smears at `times` (seconds of the output). */
+function smearFilter(times: number[] | undefined, width: number): string[] {
+  if (!times?.length) return [];
+  const on = times.map((t) => `between(t,${(t - SMEAR_HALF).toFixed(3)},${(t + SMEAR_HALF).toFixed(3)})`).join("+");
+  return ["-vf", `gblur=sigma=${Math.round(width / 32)}:sigmaV=0.3:steps=2:enable='${on}'`];
+}
+
 /** The ffmpeg arguments that encode raw RGBA frames (and an optional WAV) into `format`. */
-export function ffmpegArgs(o: { format: Exclude<VideoFormat, "png">; width: number; height: number; fps: number; out: string; wav?: string; crf?: number; transparent?: boolean }): string[] {
+export function ffmpegArgs(o: { format: Exclude<VideoFormat, "png">; width: number; height: number; fps: number; out: string; wav?: string; crf?: number; transparent?: boolean; smear?: number[] }): string[] {
   const input = ["-f", "rawvideo", "-pix_fmt", "rgba", "-s", `${o.width}x${o.height}`, "-framerate", String(o.fps), "-i", "-"];
   const audioIn = o.wav && o.format !== "gif" ? ["-i", o.wav] : [];
-  const map = audioIn.length ? ["-map", "0:v", "-map", "1:a"] : [];
+  const map = [...(audioIn.length ? ["-map", "0:v", "-map", "1:a"] : []), ...smearFilter(o.smear, o.width)];
   const tail = ["-y", o.out];
   switch (o.format) {
     case "mp4":
@@ -141,7 +157,7 @@ export async function renderVideo(file: string, opts: RenderVideoOptions): Promi
 
     const png = format === "png";
     if (png) mkdirSync(out, { recursive: true });
-    const ff = png ? undefined : startFfmpeg(ffmpegArgs({ format, width, height, fps, out, wav, crf: opts.crf, transparent: opts.transparent }));
+    const ff = png ? undefined : startFfmpeg(ffmpegArgs({ format, width, height, fps, out, wav, crf: opts.crf, transparent: opts.transparent, smear: opts.smear?.map((t) => t - (opts.from ?? 0)) }));
 
     const n = Math.max(1, Math.min(opts.workers ?? Math.min(8, availableParallelism() - 1), drawn));
     const workerData: WorkerData = { file: resolve(file), width, height, transparent: !!opts.transparent, png, fonts: opts.fonts ?? [] };

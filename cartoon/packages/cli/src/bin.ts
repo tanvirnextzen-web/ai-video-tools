@@ -47,6 +47,7 @@ Usage:
   toon render <file> [--time 1.5] [--clip walk] [-o frame.svg|frame.png] [--width px]   Render one frame (SVG, or PNG by extension)
   toon video <scene|sequence> -o out.mp4|.webm|.mov|.gif|frames/ [--from s] [--to s] [--fps n]
              [--width px] [--height px] [--workers n] [--crf n] [--transparent] [--mute] [--fonts dir] [--hold n]
+             [--smear t,t]                            (--smear: a sideways blur at these times, for whip pans)
                                                       Export a video with its audio mix, without a browser (needs ffmpeg)
   toon debug <scene|sequence> [--from s] [--to s] [--json]   Diagnose library output frame by frame (exit 1 on errors)
   toon check <scene|sequence> [--from s] [--to s] [--every n] [--no-hints] [--ignore code[:actor[:from-to]]]... [--json]
@@ -131,6 +132,7 @@ async function main() {
       workers: { type: "string" },
       hold: { type: "string" },
       crf: { type: "string" },
+      smear: { type: "string" },
       transparent: { type: "boolean" },
       mute: { type: "boolean" },
       fonts: { type: "string", multiple: true },
@@ -278,6 +280,7 @@ async function main() {
         workers: opt(values.workers, "--workers"),
         hold: opt(values.hold, "--hold"),
         crf: opt(values.crf, "--crf"),
+        smear: values.smear?.split(",").map((t) => num(t, "--smear")),
         transparent: values.transparent,
         mute: values.mute,
         fonts: values.fonts,

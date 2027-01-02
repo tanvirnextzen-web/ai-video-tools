@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { invert, type Mat, multiply, parseTransform } from "@anime-studio/core";
 import { Resvg } from "@resvg/resvg-js";
 
 /**
@@ -134,6 +135,26 @@ const HAS_BLEND = /\s(?:mix-blend-mode|isolation)\s*=|\sstyle\s*=\s*["'][^"']*(?
 /** The attributes moved from a self-closing shape to the padded group wrapped around it. */
 const MOVED = /\s(?:opacity|clip-path|mask|transform)\s*=\s*(?:"[^"]*"|'[^']*')/g;
 
+/**
+ * The pad for content drawn through `m`: one transparent pixel in the middle of the canvas. Small on
+ * purpose: resvg gives a group a layer as big as its content, up to 25 canvases, so a pad far larger
+ * than the canvas cost about 100 ms per faded shape. The big one is for a transform with no inverse.
+ */
+function padFor(m: Mat, canvas: [number, number]): string {
+  const det = m[0] * m[3] - m[1] * m[2];
+  if (!Number.isFinite(det) || Math.abs(det) < 1e-9) return OPACITY_PAD;
+  const i = invert(m);
+  const at = (x: number, y: number) => `${i[0] * x + i[2] * y + i[4]} ${i[1] * x + i[3] * y + i[5]}`;
+  const [x, y] = [canvas[0] / 2, canvas[1] / 2];
+  return `<path d="M${at(x, y)}L${at(x + 1, y)}L${at(x + 1, y + 1)}L${at(x, y + 1)}Z" fill="#000" fill-opacity="0"/>`;
+}
+
+const TRANSFORM_ATTR = /\stransform\s*=\s*(?:"([^"]*)"|'([^']*)')/;
+const transformOf = (attrs: string): string | undefined => {
+  const m = TRANSFORM_ATTR.exec(attrs);
+  return m ? m[1] ?? m[2] : undefined;
+};
+
 /** Shapes whose `opacity` equals a `fill-opacity` when they have no stroke. */
 const FOLDABLE = new Set(["path", "circle", "ellipse", "rect", "polygon"]);
 const OPACITY_ATTR = /\sopacity\s*=\s*(?:"([^"]*)"|'([^']*)')/;
@@ -172,7 +193,7 @@ function layeredInside(svg: string, from: number): boolean {
 /**
  * Works around a resvg panic (an abort that takes the whole process down, in resvg-js ≤ 2.7) on an
  * element or group with `opacity`, `clip-path` or `mask` whose drawing lies entirely outside the
- * canvas (or is clipped away): such a group gets a transparent shape covering the canvas, and such a
+ * canvas (or is clipped away): such a group gets a transparent pixel on the canvas (`padFor`), and such a
  * self-closing shape is wrapped in a group that takes those attributes (and its `transform`, so a
  * clip keeps its coordinates) with the shape inside. Not inside definitions, clips or masks, and not
  * under a filter (the pad would grow the filter region), nor in a group holding a filtered element
@@ -191,9 +212,17 @@ export function guardOpacity(svg: string): string {
   if (!svg.includes("opacity") && !(clips && (svg.includes("clip-path") || svg.includes("mask")))) return svg;
   // For each open element: may its content be padded?
   const open: boolean[] = [];
+  // ...and the transform its content is drawn through.
+  const mats: Mat[] = [];
+  // ...and whether it may inherit a stroke or a fill-opacity (its `opacity` is then more than its fill's).
+  const painted: boolean[] = [];
+  const vb = /<svg\b[^>]*\sviewBox\s*=\s*["']\s*0[\s,]+0[\s,]+([\d.]+)[\s,]+([\d.]+)/.exec(svg);
+  const canvas: [number, number] | undefined = vb ? [Number(vb[1]), Number(vb[2])] : undefined;
   return svg.replace(/<(\/?)([a-zA-Z][\w:-]*)(\s[^<>]*?)?(\/?)>/g, (tag, closing: string, name: string, attrs = "", self: string, offset: number) => {
     if (closing) {
       open.pop();
+      mats.pop();
+      painted.pop();
       return tag;
     }
     const allowed = open.length ? open[open.length - 1] : true;
@@ -202,17 +231,27 @@ export function guardOpacity(svg: string): string {
     // A guarded group holding a filtered element (or a faded text) gets no pad, nor does anything
     // inside it: resvg sizes the group's layer by the pads and panics (resvg-js 2.6).
     const filtered = guarded && padHere && name === "g" && !self && layeredInside(svg, offset + tag.length);
-    if (!self) open.push(padHere && !filtered);
+    const mat = multiply(mats.length ? mats[mats.length - 1] : [1, 0, 0, 1, 0, 0], parseTransform(transformOf(attrs)));
+    if (!self) {
+      open.push(padHere && !filtered);
+      mats.push(mat);
+      painted.push((painted[painted.length - 1] ?? false) || /\s(?:stroke|fill-opacity|style|class)\s*=/.test(attrs));
+    }
     // Where no pad may go (under a filter), a shape with no stroke takes its opacity as fill-opacity:
     // the same pixels, and no layer of its own for resvg to size (an off-canvas one panics there).
-    if (self && !allowed && FOLDABLE.has(name)) return foldOpacity(tag, attrs, name);
+    // Elsewhere too: a layer less to draw.
+    if (self && FOLDABLE.has(name) && (!allowed || !painted[painted.length - 1])) {
+      const folded = foldOpacity(tag, attrs, name);
+      if (folded !== tag || !allowed) return folded;
+    }
+    const pad = canvas ? padFor(mat, canvas) : OPACITY_PAD;
     if (!guarded || !padHere || filtered) return tag;
-    if (name === "g" && !self) return `${tag}${OPACITY_PAD}`;
+    if (name === "g" && !self) return `${tag}${pad}`;
     if (self && LEAVES.has(name)) {
       if (HAS_BLEND.test(attrs)) return tag;
       const moved: string[] = (attrs.match(MOVED) ?? []).filter((a: string) => clips || !/^\s*(?:clip-path|mask)/.test(a));
       if (!moved.some((a: string) => !/^\s*transform/.test(a))) return tag; // opacity in a style: rare on a leaf, left as it is
-      return `<g${moved.join("")}>${OPACITY_PAD}<${name}${moved.reduce((rest: string, a: string) => rest.replace(a, ""), attrs)}/></g>`;
+      return `<g${moved.join("")}>${pad}<${name}${moved.reduce((rest: string, a: string) => rest.replace(a, ""), attrs)}/></g>`;
     }
     return tag;
   });

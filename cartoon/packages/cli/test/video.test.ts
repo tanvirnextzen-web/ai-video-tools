@@ -61,6 +61,9 @@ describe("video export helpers", () => {
     expect(webm.join(" ")).toContain("-pix_fmt yuva420p");
     expect(webm.join(" ")).toContain("-c:a libopus");
     expect(ffmpegArgs({ format: "gif", width: 4, height: 2, fps: 30, out: "o.gif", wav: "m.wav" })).not.toContain("m.wav");
+    const whip = ffmpegArgs({ format: "mp4", width: 1280, height: 720, fps: 24, out: "o.mp4", smear: [2] });
+    expect(whip[whip.indexOf("-vf") + 1]).toContain("between(t,1.870,2.130)");
+    expect(ffmpegArgs({ format: "mp4", width: 4, height: 2, fps: 24, out: "o.mp4" })).not.toContain("-vf");
   });
 
   it("finds the font families an SVG names", () => {
@@ -81,9 +84,19 @@ describe("video export helpers", () => {
     const guarded = guardOpacity(svg);
     expect(guarded).toContain(`<g opacity="0.5"><defs>`);
     expect(guarded).toContain(`fill="#fc0" fill-opacity="0.4"/>`); // nor anything inside it (a plain shape folds its opacity)
-    expect(guarded).toContain(`<g opacity="0.5"><rect x="-1000000"`); // a group without a filter is still padded
+    expect(guarded).toContain(`<g opacity="0.5"><path d="M100 50L`); // a group without a filter is still padded
     const px = new Rasterizer({ width: 200, height: 100 }).rgba(svg);
     expect(px[(60 * 200 + 100) * 4 + 3]).toBeGreaterThan(0);
+  });
+
+  it("folds a plain shape's opacity into its fill, but not under a parent's stroke", () => {
+    const wrap = (g: string) => `<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100">${g}</svg>`;
+    expect(guardOpacity(wrap(`<g><circle cx="5" cy="5" r="3" opacity="0.5"/></g>`))).toContain(`r="3" fill-opacity="0.5"/>`);
+    expect(guardOpacity(wrap(`<g stroke="#000"><circle cx="50" cy="50" r="3" opacity="0.5"/></g>`))).toContain(`<g opacity="0.5"><path`);
+    // The pad is a pixel on the canvas through the group's own transforms, so a group far outside is safe and cheap.
+    const far = wrap(`<g transform="translate(9000 0) scale(4)"><g opacity="0.5"><circle r="5"/><circle r="2"/></g></g>`);
+    expect(guardOpacity(far)).toContain(`<path d="M-2237.5 12.5L`);
+    expect(new Rasterizer({ width: 100, height: 100 }).rgba(far).every((v) => v === 0)).toBe(true);
   });
 
   it("leaves unpadded a faded group holding a faded text (padding it panics resvg)", () => {
@@ -91,7 +104,7 @@ describe("video export helpers", () => {
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100" viewBox="0 0 200 100"><g transform="translate(100 60)"><g opacity="0.8"><text x="0" y="16" text-anchor="middle" font-family="sans-serif" font-size="40" fill="#333" opacity="0.8">{ }</text></g></g><g opacity="0.5"><circle cx="20" cy="20" r="5"/></g></svg>`;
     const guarded = guardOpacity(svg);
     expect(guarded).toContain(`<g opacity="0.8"><text`);
-    expect(guarded).toContain(`<g opacity="0.5"><rect x="-1000000"`);
+    expect(guarded).toContain(`<g opacity="0.5"><path d="M100 50L`);
     const px = new Rasterizer({ width: 200, height: 100 }).rgba(svg);
     expect(px[(20 * 200 + 20) * 4 + 3]).toBeGreaterThan(0);
   });
