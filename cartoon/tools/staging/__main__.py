@@ -10,6 +10,7 @@
     python -m staging para look para:uthan/front --light night   # a quick JPG of a para set (renders it if needed)
 """
 import argparse
+import os
 import json
 import sys
 import warnings
@@ -40,6 +41,8 @@ def main(argv=None):
     dy.add_argument("--workers", type=int)
     dy.add_argument("--twos", action="store_true", default=None,
                     help="draw every other frame, each shown twice (about half the render time)")
+    dy.add_argument("--live", choices=["rich", "lite", "off"],
+                    help="how much of the para moves (grass, water, birds...): lite or off on a slow machine")
     pa = sub.add_parser("para")
     pa.add_argument("what", nargs="?", choices=["spots", "look"], default="spots")
     pa.add_argument("spec", nargs="?", help="para:<spot>[/view], or a set file")
@@ -60,6 +63,8 @@ def main(argv=None):
         return 0
     if a.cmd == "daily":
         from .daily import daily
+        if a.live:
+            os.environ["STAGING_LIVE"] = a.live
         return 0 if daily(a.story, a.canvas, a.fast, a.workers, twos=a.twos)["ok"] else 1
     if a.cmd == "para":
         from . import para

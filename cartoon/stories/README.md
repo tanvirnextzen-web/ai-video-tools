@@ -7,6 +7,7 @@ cd cartoon/tools
 python -m staging daily ../stories/<id>.story.json            # 9:16 for Facebook
 python -m staging daily ../stories/<id>.story.json --canvas 16:9   # YouTube; --canvas both for the two
 python -m staging daily ../stories/<id>.story.json --twos   # on twos: each picture held 2 frames, ~half the CPU
+python -m staging daily ../stories/<id>.story.json --live lite   # less of the para moves: a slow machine
 ```
 
 The output goes to `cartoon/episodes/<id>/` (not in git): `<id>-9x16.mp4`, a QA contact sheet
@@ -49,6 +50,8 @@ Only `id`, `place`, `cast` and `lines` are needed. The rest:
 | `acting` | `false`: no automatic gestures (only the beats written) | `true` |
 | `twos` | `true`: drawn on twos, about half the render time (Tanvir chooses) | `false` |
 | `ending` | `"cut"`: no iris at the end (the default closes an iris on the last speaker, the cartoon sign-off) | `"iris"` |
+| `live` | the para's life (grass in the wind, parting round feet; water glints; the weir's fall; birds, butterflies, shimul petals; cloud shadows; sun shafts): `rich`, `lite` (fewer of each, for a slow CPU) or `off`. `--live` on the command line wins | `rich` |
+| `reveal` | the village starts pencil grey and the colour runs over it from the cast outwards: `true` (at 0 s), a time in s, or `false` | `true` |
 
 A line is `actor: text` or `actor>listener: text`, then beats in brackets:
 
@@ -72,6 +75,7 @@ A line is `actor: text` or `actor>listener: text`, then beats in brackets:
 | `[worried]` `[sly]` | faces: brows up and sad eyes; brows raised, half-closed eyes, a smile |
 | `[fist X]` `[no]` | a fist raised at X and shaken, angry brows; the head shakes |
 | `[peek X]` | bends down by X to look under / behind it (the side drawing), `hold=1.4` (s), then back up |
+| `[cam move]` | the camera for this line (a cut to a new shot where the line starts): `push` `pull` `truck` `pan` `tilt` `pedestal` `handheld` `orbit` `whip` `dolly`, or a preset: `hook` `chase` `shock` `change` `reveal` `tension`. `[cam push 0.2]` sets the amount. See **The camera** below |
 | `[fx type]` | a cartoon effect on them: `flowers` (yellow flowers circling the head: চোখে সর্ষে ফুল), `stars`, `surprise`, `exclaim`, `question`, `sweat`, `sparkle`, `hearts`, `anger`, `gloom`, `zzz`, `lightbulb`, `notes`, `dust`, `impact`, `speedLines`, `focusLines`; `duration=2` |
 
 People act on their own: a line with no gesture of its own gets one from its text ("আমি" first: chest; a
@@ -107,5 +111,33 @@ spread over the set use `--canvas 16:9`.
 Options in a beat: `who=karim` (the doer; the speaker otherwise), `@0.5` (seconds into the line),
 `@end`, `@end+0.3`, `@-0.4`. The camera (wide, close-ups on the speaker, two-shots on who talks to whom),
 looks, lips, tails and the sky are automatic. A line without a voice is timed from its text.
+
+## The camera
+
+Every shot holds still unless something moves it, and every shot says why in the daily output and in
+`shots.json` (`why`). What moves it, in order:
+
+| when | preset | the move | why |
+|---|---|---|---|
+| a `[run]` | `chase` | truck beside the runner, its way, with a shake | the camera runs too |
+| a `[cam ...]` beat | the move or preset named | | you chose it |
+| a `[shock]` or a `[surprised]` face | `shock` | dolly zoom: the set swells round a face that holds its size | the world lurches; at most one in 8 s (a later one, or one on a wide, is `tension`) |
+| the first shot | `hook` | push-in | pulls the viewer into the problem in the first seconds |
+
+The other presets: `change` (a whip pan across the cut, for a scene change or "পরে"), `reveal` (a pull-out:
+what the subject did not see), `tension` (a slow push and a tremble). The plain moves:
+
+| move | does | use it for |
+|---|---|---|
+| `push` / `pull` | in / out | a realisation / a consequence |
+| `truck` | slides sideways with the action | a walk |
+| `pan` / `tilt` | swings across / down to find the subject | a look, an entrance / something on the ground |
+| `pedestal` | rises with the subject | standing up, spirits lifting |
+| `handheld` | a shake | nerves, panic, an impact |
+| `orbit` | circles the subject (a slide and a slight roll) | a big decision |
+| `whip` | a fast blurred swing into and out of the cut | a scene change, a time jump |
+| `dolly` | the set swells, the cast keeps its size | a shock |
+
+Use few: most TV cartoon shots are still, and a move means more when it is rare.
 
 The same id always makes the same video; a new id gets new marks, a new camera and a new sky.

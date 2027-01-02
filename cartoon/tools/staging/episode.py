@@ -94,7 +94,8 @@ EPISODE_KEYS = {"staging", "mood", "weather", "voices", "duration", "shots", "pr
 LINE_KEYS = {"id", "actor", "text", "at", "after", "gap", "duration", "to", "offscreen", "about"}
 PROP_KEYS = {"id", "kind", "mark", "dx", "dy", "x", "y", "rotation", "scale", "z", "shadow", "about"}
 BEAT_KEYS = {"do", "who", "prop", "at", "line", "end", "offset", "to", "over", "hand", "duration", "hold", "tug",
-             "spin", "land", "heap", "face", "silent", "side", "from", "about", "type", "scale", "part", "with"}
+             "spin", "land", "heap", "face", "silent", "side", "from", "about", "type", "scale", "part", "with",
+             "move", "amount"}
 SWAP = 0.09          # s: the hand-over between the front and the side drawing
 FALL = {"hit": 0.45, "down": 1.2, "up": 1.2}   # s: the fall to the ground, lying (default), getting up
 PEEK = {"down": 0.35, "hold": 1.4, "up": 0.35}  # s: bending down to look under / behind something, held, back up
@@ -381,6 +382,15 @@ class Episode:
                 self.staging[k] = [dict(c, at=self.t(c.get("at", 0))) for c in self.staging[k]]
         big = {b.get("line") for b in self.ep.get("beats", []) if not b.get("_auto") and
                (b.get("do") == "shock" or (b.get("do") == "emote" and b.get("face") in ("surprised", "sad", "angry", "happy")))}
+        cams = {}                                # line -> the camera move a beat chose (a shock line: a dolly zoom)
+        for b in self.ep.get("beats", []):
+            if b.get("do") == "cam":
+                cams[b.get("line")] = {"move": b["move"], **({"amount": b["amount"]} if "amount" in b else {})}
+        for b in self.ep.get("beats", []):
+            if b.get("_auto"):
+                continue
+            if b.get("do") == "shock" or (b.get("do") == "emote" and b.get("face") == "surprised"):
+                cams.setdefault(b.get("line"), {"move": "shock", "auto": True})
         inserts = {}                             # line -> what its insert shows: a beat's own, or a plead's hands
         for b in self.ep.get("beats", []):
             ln = b.get("line")
@@ -392,7 +402,8 @@ class Episode:
                 inserts.setdefault(ln, "face")
         slots = [{"actor": l["actor"], "at": l["at"], "duration": l["duration"], "to": l.get("to"),
                   "offscreen": l.get("offscreen", False), "big": l["id"] in big,
-                  **({"insert": inserts[l["id"]]} if l["id"] in inserts else {})} for l in lines]
+                  **({"insert": inserts[l["id"]]} if l["id"] in inserts else {}),
+                  **({"cam": cams[l["id"]]} if l["id"] in cams else {})} for l in lines]
         for _ in range(3):                       # a fall / peek / sit while its walker is still on the way waits for it
             base, info, walks = self._staged(dur, slots)
             late = False
@@ -540,7 +551,8 @@ class Episode:
                 add_joint_tracks(self.out, a.id, {"tailj": ("tail2", True)}, fps=fps)
         self.out.with_suffix("").with_suffix(".shots.json").write_text(json.dumps(
             {"about": "the camera's shots as planned (staging QA reads the inserts from it)",
-             "shots": [{k: s_[k] for k in ("at", "to", "type", "on", "part") if k in s_} for s_ in info.get("shots", [])]},
+             "shots": [dict({k: s_[k] for k in ("at", "to", "type", "on", "part", "move", "why") if k in s_},
+                            **({"whip": True} if s_.get("whip") else {})) for s_ in info.get("shots", [])]},
             ensure_ascii=False), encoding="utf-8")
         sfx = sorted(self.sfx, key=lambda e: e[1])
         self.out.with_suffix("").with_suffix(".sfx.json").write_text(
@@ -1389,6 +1401,9 @@ class Episode:
 
     def do_insert(self, b, t):
         pass                                     # the camera's: the line's slot carries it (build)
+
+    def do_cam(self, b, t):
+        pass                                     # the camera's: a move for the line's shot (build: camera.apply_moves)
 
     def do_cheer(self, b, t):
         """Both fists up over the head, pumped twice; `with` (ids, comma separated) cheer on the same frames."""

@@ -144,7 +144,15 @@ function nightSky(W: number, horizon: number, seed: number) {
   return s + "</g>";
 }
 
-type Plate = { world: string; horizon: number; f: number; eye: number; marks: Record<string, any>; layers: Record<string, Record<string, string>>; sun: Record<string, [number, number] | null>; fg: string[]; front: string[]; ms: number };
+type Plate = { world: string; horizon: number; f: number; eye: number; marks: Record<string, any>; layers: Record<string, Record<string, string>>; sun: Record<string, [number, number] | null>; fg: string[]; front: string[]; ms: number; live: Record<string, any>; mask: string | null };
+
+/** Mist lying on the horizon, behind the plate (it shows only where the plate is sky): soft flat bands. */
+function mist(W: number, horizon: number, color: string) {
+  let s = "";
+  for (const [dy, h, o] of [[-70, 120, 0.18], [-34, 70, 0.28], [-12, 34, 0.4]] as const)
+    s += `<rect x='-200' y='${(horizon + dy).toFixed(0)}' width='${W + 400}' height='${h}' fill='${color}' opacity='${o}'/>`;
+  return s;
+}
 
 async function renderSet(map: ParaMap, mapText: string, spotId: string, viewId: string, view: View, o: { lights: string[]; res: number; force: boolean; cache: boolean; gpu: boolean }) {
   const spot = map.spots[spotId];
@@ -174,6 +182,7 @@ async function renderSet(map: ParaMap, mapText: string, spotId: string, viewId: 
     if (!s || !o.lights.includes(l)) continue;
     layers.push({ id: `sun-${l}`, z: -99.5, parallax: 1.0, art: `<circle cx='${s[0]}' cy='${s[1]}' r='${l === "day" ? 46 : 58}' fill='${l === "day" ? "#ffe066" : "#ff9a52"}'/>`, ...(l === "day" ? { hide: ["evening", "night", ...GREY] } : show(l)) });
   }
+  layers.push({ id: "mist", z: -98.5, parallax: 1.0, art: mist(W, p.horizon, "#eef6f8"), hide: ["night"] });
   layers.push({ id: "clouds", z: -99, parallax: 1.0, art: clouds(W, p.horizon, 5, "#f8fbff", "#c9dcec", Math.round(W / 300)), hide: ["night", ...GREY] });
   if (o.lights.includes("grey"))
     layers.push({ id: "clouds-grey", z: -98.9, parallax: 1.0, art: clouds(W, p.horizon, 9, "#aab3bd", "#949ea9", Math.round(W / 260), 1.6), ...show("grey") });
@@ -184,6 +193,12 @@ async function renderSet(map: ParaMap, mapText: string, spotId: string, viewId: 
     const file = join(plateDir, `${l}-${pass}.png`);
     writeFileSync(file, Buffer.from(url.split(",")[1], "base64"));
     layers.push({ id: `${pass}-${l}`, z: base + i * 0.1, parallax: 1.0, image: relative(ASSETS, file).replaceAll("\\", "/"), x: 0, y: 0, width: W, height: H, ...show(l) });
+  }
+  let liveOut: Record<string, any> = { ...p.live, sun: p.sun, horizon: p.horizon };
+  if (p.mask) {
+    const file = join(plateDir, "mask.png");
+    writeFileSync(file, Buffer.from(p.mask.split(",")[1], "base64"));
+    liveOut.mask = relative(ASSETS, file).replaceAll("\\", "/");
   }
   const marks: Record<string, any> = {};
   for (const [n, m] of Object.entries(p.marks)) {
@@ -211,6 +226,7 @@ async function renderSet(map: ParaMap, mapText: string, spotId: string, viewId: 
     marks,
     layers,
     life,
+    live: liveOut,
     source: { map: `${map.name}.para.json`, spot: spotId, view: viewId, camera: view, hash, code: codeHash(mapText), res: o.res, lights: o.lights, fg: p.fg, front: p.front, renderMs: p.ms },
   };
   mkdirSync(dirname(setPath), { recursive: true });

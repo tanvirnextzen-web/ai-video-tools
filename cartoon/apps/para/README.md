@@ -34,6 +34,20 @@ Ideas from andrewtdiz/anime-meadow (MIT), written anew here:
 - a warm sun and a cool teal sky light by day, so sides in shade turn cool instead of grey; a deep blue
   sky at the top fading to pale at the horizon (`page.ts` `LIGHTS.day`, `cli.ts` `SKY`)
 - grass tufts of thin blades, dark at the root and bright at the tip; grit, pebbles and stones on dirt
+- six tree shapes (`kit.ts` `TREE_SHAPES`: round, tall, wide, tiered, droop, lean), each crown tinted by
+  its seed (`leafTint`); rocks from a displaced icosphere with moss on the faces that look up (`rock`)
+- the ground mixes two more colours by world-space noise (`mixGround`: lush grass and sand; damp and
+  grass-creep on dirt); far hills round the horizon (the map's `hills`); a mist band at the horizon; a bloom
+- a weir on the khal (`weir`): the falling sheet and foam
+
+What moves is drawn over the still plate by `tools/staging/live.py`, from anchors each plate records in
+its set (`live`: tufts near the camera, which are left out of the plate, crowns, the weir's corners, the
+sun, the horizon, and `mask.png`, where the water and the fall are): grass bending in the wind and
+parting round feet (nearer tufts have more blades), glints only on the water, the fall's streaks and
+foam, birds, butterflies, shimul petals, cloud shadows, sun shafts, and the reveal (grey to colour).
+`--live lite` or `off` for a slow CPU. anime-meadow (MIT, © andrewtdiz) gave the ideas (wind bend and
+parting, crown + leaf scatter, formula rocks with moss, noise ground, cloud shadows, light shafts,
+bloom, the reveal wave); none of its code or its Clay Engine is used, the code here is written anew.
 
 Every set records `source.code`, a hash of the map and the para code. `tools/staging/para.py` renders a
 set again when it no longer matches, so a change to the look reaches cached auto views by itself.

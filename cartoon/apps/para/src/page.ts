@@ -17,10 +17,11 @@ import { buildWorld, type Mark, type ParaMap, type View } from "./world";
 export const LIGHTS = {
   // day: a warm sun and a cool teal sky light, so a side in shade turns cool, not grey (as painted
   // backgrounds do; anime-meadow's sunTint and uShade, MIT)
-  day: { az: 140, el: 52, sun: "#fff0d2", sunI: 2.75, sky: "#b4dde2", ground: "#c4a274", hemiI: 1.75, fog: "#c9e4f2", shadow: true, glow: false },
-  evening: { az: 255, el: 13, sun: "#ffb36b", sunI: 2.6, sky: "#ffd2a8", ground: "#7a5040", hemiI: 1.15, fog: "#f2c49a", shadow: true, glow: false },
-  grey: { az: 150, el: 60, sun: "#eef2f4", sunI: 0.55, sky: "#d3dbe2", ground: "#958b78", hemiI: 2.2, fog: "#c3ccd4", shadow: false, glow: false },
-  night: { az: 205, el: 42, sun: "#9fb2ff", sunI: 0.5, sky: "#3a4a86", ground: "#1d1a24", hemiI: 0.7, fog: "#1c2445", shadow: true, glow: true },
+  // bloom: [threshold, strength] of the soft glow round the brightest parts (anime-meadow's bloom, MIT)
+  day: { az: 140, el: 52, sun: "#fff0d2", sunI: 2.75, sky: "#b4dde2", ground: "#c4a274", hemiI: 1.75, fog: "#c9e4f2", shadow: true, glow: false, bloom: [0.8, 0.32] },
+  evening: { az: 255, el: 13, sun: "#ffb36b", sunI: 2.6, sky: "#ffd2a8", ground: "#7a5040", hemiI: 1.15, fog: "#f2c49a", shadow: true, glow: false, bloom: [0.7, 0.45] },
+  grey: { az: 150, el: 60, sun: "#eef2f4", sunI: 0.55, sky: "#d3dbe2", ground: "#958b78", hemiI: 2.2, fog: "#c3ccd4", shadow: false, glow: false, bloom: null },
+  night: { az: 205, el: 42, sun: "#9fb2ff", sunI: 0.5, sky: "#3a4a86", ground: "#1d1a24", hemiI: 0.7, fog: "#1c2445", shadow: true, glow: true, bloom: [0.5, 0.75] },
 } as const;
 export type LightName = keyof typeof LIGHTS;
 /** Aerial perspective, as in painted backgrounds: the far trees go pale and blue (metres; it was 55-330,
@@ -32,7 +33,13 @@ type Plate = {
   marks: Record<string, { x: number; y: number; r: number; h: number; z?: number; stand: boolean; about?: string }>;
   layers: Record<string, Record<string, string>>; sun: Record<string, [number, number] | null>;
   fg: string[]; front: string[]; ms: number;
+  live: Live; mask: string | null;
 };
+/** What tools/staging animates over the plate (plate px): grass tufts taken out of the plate (drawn live),
+ * flowers and bushes (butterflies), tree crowns (petals and leaves), the weir's falling sheet; the mask
+ * (red: visible water, green: the fall) is a PNG of the plate's size. */
+type Anchor = { x: number; y: number; s: number; r: number; kind?: string };
+type Live = { tufts: Anchor[]; flowers: Anchor[]; crowns: Anchor[]; fall: [number, number][] | null; water: boolean };
 
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 const D2R = Math.PI / 180;
@@ -179,6 +186,58 @@ function render(o: RenderOpts): Plate {
     if (Math.hypot(cx - E.x, cz - E.z) < marks[n].r && front.includes(m.behind)) marks[n].z = 6;
   }
 
+  // --- live anchors: the things tools/staging moves over the plate
+  const live: Live = { tufts: [], flowers: [], crowns: [], fall: null, water: false };
+  const ray = new THREE.Raycaster();
+  const solid = built!.objects.filter((g) => g.visible && !g.userData.small && g.userData.id !== "hills" && g.userData.id !== "treeline");
+  /** Whether the camera sees the point (nothing solid in between). */
+  const seen = (p: THREE.Vector3, self?: THREE.Object3D) => {
+    const d = p.clone().sub(E), len = d.length();
+    ray.set(E, d.normalize());
+    ray.far = len - 0.15;
+    return !ray.intersectObjects(solid.filter((g) => g !== self), true).some((h) => !h.object.userData.ink && (h.object as THREE.Mesh).isMesh);
+  };
+  const anchor = (g: THREE.Object3D, y: number, kind?: string): Anchor | null => {
+    const w = new THREE.Vector3();
+    g.getWorldPosition(w);
+    const p = proj(w.x, y, w.z);
+    if (!p.ok || p.u < 0 || p.u > W || p.v < 0 || p.v > H) return null;
+    const depth = (f * (eye - y)) / Math.max(1e-3, p.v - cy) || p.r;
+    return { x: Math.round(p.u), y: Math.round(p.v), s: +(f / Math.max(0.3, depth)).toFixed(1), r: +p.r.toFixed(2), ...(kind ? { kind } : {}) };
+  };
+  const tufts: [THREE.Group, Anchor][] = [];
+  for (const g of built!.objects) {
+    if (!g.visible) continue;
+    const kind = g.userData.kind as string | undefined;
+    if (kind === "tuft") {
+      const a = anchor(g, 0);
+      if (a && a.r > dmin + 0.5 && a.r < 22 && a.y > cy + 4 && seen(g.getWorldPosition(new THREE.Vector3()).setY(0.12), g)) tufts.push([g, a]);
+    } else if (kind === "flowers" || kind === "bush") {
+      const a = anchor(g, 0, kind);
+      if (a && a.r < 30 && seen(g.getWorldPosition(new THREE.Vector3()).setY(0.4), g)) live.flowers.push(a);
+    } else if (kind === "tree" || kind === "shimul") {
+      bb.setFromObject(g);
+      const c = bb.getCenter(new THREE.Vector3());
+      const p = proj(c.x, bb.max.y * 0.85, c.z);
+      if (p.ok && p.u > -200 && p.u < W + 200 && p.r < 70)
+        live.crowns.push({ x: Math.round(p.u), y: Math.round(Math.max(0, p.v)), s: +(f / Math.max(0.3, p.r)).toFixed(1), r: +p.r.toFixed(2), kind });
+    }
+    const wat = g.userData.water as { pts: [number, number][]; y: number } | undefined;
+    if (wat && !live.water) live.water = wat.pts.some(([x, z]) => { const q = proj(x, wat.y, z); return q.ok && q.u > 0 && q.u < W && q.v > cy && q.v < H * 1.5; });
+    g.traverse((m) => {
+      if (m.userData.fall && g.userData.fall) {
+        const pts = (g.userData.fall.corners as [number, number, number][]).map(([x, y, z]) => m.parent!.localToWorld(new THREE.Vector3(x, y, z)));
+        const pr = pts.map((q) => proj(q.x, q.y, q.z));
+        if (pr.every((q) => q.ok) && pr.some((q) => q.u > 0 && q.u < W)) live.fall = pr.map((q) => [Math.round(q.u), Math.round(q.v)] as [number, number]);
+      }
+    });
+  }
+  // LOD: the nearest tufts live, at most 48; each drawn live is taken out of the plate (no double grass)
+  tufts.sort((a, b) => a[1].r - b[1].r);
+  for (const [g, a] of tufts.slice(0, 48)) { live.tufts.push(a); g.visible = false; }
+  live.flowers = live.flowers.sort((a, b) => a.r - b.r).slice(0, 12);
+  live.crowns = live.crowns.sort((a, b) => a.r - b.r).slice(0, 10);
+
   // --- a painted background's foreground: dark leaves near the camera just outside the cast, so a wide
   // shot is framed by them at its edges (closer shots never reach them); outdoor spots only
   const frame = new THREE.Group();
@@ -273,14 +332,89 @@ function render(o: RenderOpts): Plate {
         grab(xs[i], ws);
       }
       ctx.putImageData(plate, 0, 0);
+      const bl = LIGHTS[ln].bloom;
+      if (pass === "world" && bl) bloom(ctx, Wc, Hc, bl[0], bl[1]);
       layers[ln][pass] = out.toDataURL("image/png");
     }
     const L = LIGHTS[ln];
     const su = W / 2 + f * wrap(L.az * D2R - a0), sv = cy - f * Math.tan(L.el * D2R);
     sunAt[ln] = su > 40 && su < W - 40 && sv > 40 ? [Math.round(su), Math.round(sv)] : null;
   }
+  // --- the mask: visible water red, the weir's fall green, all else black (what hides them, hides them)
+  let mask: string | null = null;
+  if (live.water || live.fall) {
+    const black = new THREE.MeshBasicMaterial({ color: 0x000000, fog: false, side: THREE.DoubleSide });
+    const cut = new Map<THREE.Texture, THREE.MeshBasicMaterial>();
+    const red = new THREE.MeshBasicMaterial({ color: 0xff0000, fog: false, side: THREE.DoubleSide });
+    const green = new THREE.MeshBasicMaterial({ color: 0x00ff00, fog: false, side: THREE.DoubleSide });
+    const saved: [THREE.Mesh, THREE.Material | THREE.Material[]][] = [];
+    built!.scene.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (!m.isMesh) return;
+      saved.push([m, m.material]);
+      const mat = m.material as THREE.MeshToonMaterial;
+      if (m.userData.water) m.material = red;
+      else if (m.userData.fall) m.material = green;
+      else if (mat.alphaMap && mat.alphaTest) {
+        if (!cut.has(mat.alphaMap)) cut.set(mat.alphaMap, new THREE.MeshBasicMaterial({ color: 0x000000, fog: false, side: THREE.DoubleSide, alphaMap: mat.alphaMap, alphaTest: mat.alphaTest }));
+        m.material = cut.get(mat.alphaMap)!;
+      } else m.material = black;
+    });
+    renderer.setClearColor(0x000000, 1);
+    renderer.shadowMap.enabled = false;
+    cam.layers.set(0); cam.layers.enable(1); cam.layers.enable(2);
+    plate.data.fill(0);
+    for (let i = 0; i < N; i++) {
+      const ws = xs[i + 1] - xs[i];
+      const Hv = 2 * Math.max(cyc, Hc - cyc);
+      cam.fov = (2 * Math.atan(Hv / 2 / fc)) / D2R;
+      cam.aspect = ws / Hv;
+      cam.setViewOffset(ws, Hv, 0, Hv / 2 - cyc, ws, Hc);
+      cam.rotation.set(0, -ang(i), 0);
+      cam.updateMatrixWorld();
+      renderer.setViewport(0, 0, ws, Hc);
+      renderer.setScissor(0, 0, ws, Hc);
+      renderer.clear();
+      renderer.render(built!.scene, cam);
+      grab(xs[i], ws);
+    }
+    ctx.putImageData(plate, 0, 0);
+    mask = out.toDataURL("image/png");
+    for (const [m, mat] of saved) m.material = mat;
+    renderer.setClearColor(0x000000, 0);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.needsUpdate = true;
+  }
   built!.scene.remove(frame);
-  return { world: `${W}x${H}`, height: H, horizon: +cy.toFixed(2), f: +f.toFixed(3), eye, a0, marks, layers, sun: sunAt, fg, front, ms: Math.round(performance.now() - t0) };
+  return { world: `${W}x${H}`, height: H, horizon: +cy.toFixed(2), f: +f.toFixed(3), eye, a0, marks, layers, sun: sunAt, fg, front, ms: Math.round(performance.now() - t0), live, mask };
+}
+
+/** A soft glow round the brightest parts of the plate (only where it is opaque: no halo on the sky):
+ * a bright pass at 1/8 size, blurred, scaled back and screened on. Cheap on a CPU. */
+function bloom(ctx: CanvasRenderingContext2D, W: number, H: number, thr: number, strength: number) {
+  const sw = Math.max(8, Math.round(W / 8)), sh = Math.max(8, Math.round(H / 8));
+  const a = document.createElement("canvas"); a.width = sw; a.height = sh;
+  const ac = a.getContext("2d", { willReadFrequently: true })!;
+  ac.drawImage(ctx.canvas, 0, 0, sw, sh);
+  const im = ac.getImageData(0, 0, sw, sh), d = im.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const l = (0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]) / 255;
+    const k = Math.max(0, (l - thr) / (1 - thr));
+    d[i] *= k; d[i + 1] *= k; d[i + 2] *= k;
+  }
+  ac.putImageData(im, 0, 0);
+  const b = document.createElement("canvas"); b.width = W; b.height = H;
+  const bc = b.getContext("2d")!;
+  bc.filter = `blur(${Math.max(2, Math.round(W / 900))}px)`;
+  bc.drawImage(a, 0, 0, W, H);
+  bc.filter = "none";
+  bc.globalCompositeOperation = "destination-in";
+  bc.drawImage(ctx.canvas, 0, 0);
+  ctx.save();
+  ctx.globalCompositeOperation = "screen";
+  ctx.globalAlpha = strength;
+  ctx.drawImage(b, 0, 0);
+  ctx.restore();
 }
 
 (window as any).PARA = { setup, render, ready: true };

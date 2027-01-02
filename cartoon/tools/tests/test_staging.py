@@ -93,8 +93,71 @@ def test_every_shot_type_keeps_its_subjects_in_frame(kind, canvas):
         for n in on:
             b = camera.box(placed[n])
             assert b[0] >= v[0] - 0.5 and b[2] <= v[2] + 0.5 and b[1] >= v[1] - 0.5, (kind, n)
-    assert planned[0]["b"][2] / planned[0]["a"][2] > 1.0               # every shot moves (a slow push)
+    assert planned[0]["b"] == planned[0]["a"] and planned[0]["why"].startswith("static")    # still, and says why
     assert tr["camera.zoom"][0][0] == 0 and tr["camera.zoom"][-1][0] == 4.0
+
+
+@pytest.mark.parametrize("move", sorted(camera.PRESETS) + sorted(camera.MOVE_KEYS))
+def test_every_camera_move_keeps_its_subject_in_frame(move):
+    cast = staging.load_cast()
+    st = Set(_set(world=(2400, 1400), bounds=[-400, -400, 2400, 1400]))
+    placed = staging.place(st, cast, [{"id": "karim", "mark": "l"}, {"id": "arif", "mark": "r"}])
+    planned, tr, warns = camera.plan([{"at": 0, "type": "medium", "on": ["arif"], "move": move}], placed,
+                                     (1920, 1080), st.bounds, 4.0)
+    sh = planned[0]
+    assert sh["why"], move                                        # every move says why
+    cam = camera.Camera((1920, 1080), st.bounds)
+    m = sh["move"]
+    for c in (sh["a"], sh["b"]):
+        v = cam.view(*c)
+        assert v[0] >= st.bounds[0] - 1e-6 and v[2] <= st.bounds[2] + 1e-6
+        b = camera.box(placed["arif"])
+        if c is sh["b"] or not (m.get("pan") or m.get("tilt")):     # a pan / tilt finds its subject at its end
+            assert b[0] >= v[0] - 0.5 and b[2] <= v[2] + 0.5, move
+    if m.get("pan"):
+        assert sh["a"][0] != sh["b"][0]
+    if m.get("push"):
+        assert sh["b"][2] > sh["a"][2]
+    if m.get("dolly"):
+        assert sh["b"][2] == sh["a"][2]                          # the face holds: the set swells (layer scale)
+    if m.get("pull"):
+        assert sh["b"][2] < sh["a"][2]
+    if m.get("handheld"):
+        assert any(k[1] > 0 for k in tr["camera.handheld"])
+    if m.get("orbit"):
+        assert any(k[1] != 0 for k in tr["camera.rotation"])
+
+
+def test_a_whip_needs_room_on_both_sides_of_its_cut():
+    cast = staging.load_cast()
+    st = Set(_set(world=(2400, 1400), bounds=[-400, -400, 2400, 1400]))
+    placed = staging.place(st, cast, [{"id": "karim", "mark": "l"}, {"id": "arif", "mark": "r"}])
+    for length, whip in ((3.0, True), (0.42, False)):
+        shots = [{"at": 0, "type": "medium", "on": ["karim"]}, {"at": 3, "type": "medium", "on": ["arif"], "move": "change"}]
+        planned, tr, _ = camera.plan(shots, placed, (1280, 720), st.bounds, 3 + length)
+        assert bool(planned[1].get("whip")) is whip
+        assert "camera.motionBlur" not in tr              # the export smears the picture (--smear)
+
+
+def test_unknown_camera_move_is_an_error():
+    with pytest.raises(ValueError):
+        camera.move_of("spin")
+
+
+def test_presets_pick_the_camera_for_the_beat():
+    shots = [{"at": 0, "type": "wide", "on": ["arif"]}, {"at": 3, "type": "medium", "on": ["arif"]},
+             {"at": 6, "type": "close", "on": ["arif"]}, {"at": 9, "type": "close", "on": ["arif"]},
+             {"at": 12, "type": "medium", "on": ["arif"], "walker": "arif"}]
+    lines = [{"at": 3.2, "cam": {"move": "change"}}, {"at": 6.1, "cam": {"move": "shock", "auto": True}},
+             {"at": 9.1, "cam": {"move": "shock", "auto": True}}]
+    moves = [{"who": "arif", "clip": "run", "t0": 12, "t1": 14, "from": {"x": 900}, "to": {"x": 300}}]
+    out = camera.apply_moves([dict(s) for s in shots], lines, moves)
+    assert out[0]["move"] == camera.move_of("hook")[0]                  # the hook: a push-in
+    assert out[1]["move"] == camera.move_of("change")[0]                # a scene change: a whip
+    assert out[2]["move"].get("dolly")                                  # a shock: a dolly zoom
+    assert not out[3]["move"].get("dolly") and out[3]["move"].get("push")   # too soon for another: tension
+    assert out[4]["move"]["truck"] < 0                                  # the chase trucks with the runner (left)
+    assert all(s["why"] for s in out)
 
 
 def test_close_is_tighter_than_medium_than_wide():

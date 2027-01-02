@@ -12,6 +12,8 @@ story = {
   "weather": "auto",                      # clear cloudy drizzle rain storm fog windy, a timeline, or auto
   "canvas": "9:16",                       # 9:16 (Facebook, default) or 16:9 (YouTube)
   "twos": false,                          # optional: daily draws every other frame (TV cut-out look, half the CPU)
+  "live": "rich",                         # optional, para: rich (default) | lite | off: how much of the para moves
+  "reveal": true,                         # optional, para: the village starts grey, colour runs over it (true = at 0 s; a time; false)
   "cast": ["karim", "arif", "puchu"],     # or {"karim": "counter", ...} to choose the marks
   "props": [{"id": "magnet", "kind": "magnet", "mark": "front-center"}],      # optional, as in episode.json
   "lines": [
@@ -47,7 +49,7 @@ from pathlib import Path
 from .sets import ASSETS, CARTOON, LIB
 
 STORY_KEYS = {"id", "title", "about", "place", "view", "mood", "weather", "canvas", "cast", "props", "lines",
-              "duration", "seed", "twos", "acting", "ending"}
+              "duration", "seed", "twos", "acting", "ending", "live", "reveal"}
 MOODS = ["morning", "day", "afternoon", "evening", "night"]
 MOOD_ODDS = [3, 4, 4, 3, 1]
 WEATHERS = ["clear", "cloudy", "windy", "drizzle", "rain", "fog"]
@@ -175,13 +177,20 @@ def parse_line(i, s, cast):
                 for n in kw["with"].split(","):
                     if n not in cast:
                         raise ValueError(f"line {i + 1}: [cheer with={n}]: not in the cast")
+        elif do == "cam":
+            from .camera import MOVES, PRESETS
+            if not pos or (pos[0] not in MOVES and pos[0] not in PRESETS):
+                raise ValueError(f"line {i + 1}: [cam <move>]: {', '.join(list(MOVES) + list(PRESETS))}")
+            b["move"] = pos[0]
+            if len(pos) > 1:
+                b["amount"] = _num(pos[1])
         elif do == "fx":
             if not pos:
                 raise ValueError(f"line {i + 1}: [fx <type>] (stars, flowers, surprise, exclaim, question, sweat, sparkle, hearts, ...)")
             b["type"] = pos[0]
         elif do not in ("tap", "shock", "stand", "think", "chest", "shrug", "no", "plead"):
             raise ValueError(f"line {i + 1}: unknown beat [{do}]: tap shock point look fly catch emote walk run fall sit stand peek fx wait "
-                             f"explain think chest shrug fist no hip finger plead turn insert cheer "
+                             f"explain think chest shrug fist no hip finger plead turn insert cheer cam "
                              f"or a face ({', '.join(sorted(FACES))})")
         if do != "fly":
             b["who"] = kw.pop("who", who)
@@ -308,6 +317,9 @@ def from_story(story_path, out_dir=None, attempt=0):
                "mood": mood, "weather": weather}
     if see and is_para:
         staging["see"] = see
+    for k in ("live", "reveal"):                 # the para's life (staging/live.py): rich|lite|off; reveal at 0 s
+        if k in s:
+            staging[k] = s[k]
     episode = {"about": s.get("title", sid), "staging": f"{sid}.staging.json",
                "duration": s.get("duration", {"line": lines[-1]["id"], "end": True, "offset": END_HOLD}),
                "props": s.get("props", []), "lines": lines, "beats": beats}

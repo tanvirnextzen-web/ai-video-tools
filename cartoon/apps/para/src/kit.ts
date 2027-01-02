@@ -195,10 +195,47 @@ export function groundTex(base: string, seed = 11) {
 }
 /** A toon material painted with the ground texture of `base` (one tile every `tile` metres). */
 export function groundMat(base: string, tile = 7, offset = 0) {
+  const key = `ground|${base}|${tile}|${offset}`;
+  const had = cache.get(key);
+  if (had) return had;
   const t = groundTex(base).clone();
   t.needsUpdate = true;
   t.repeat.set(1 / tile, 1 / tile);
-  return toon("#ffffff", { map: t, key: `ground|${base}|${tile}`, offset });
+  const m = toon("#ffffff", { map: t, key: `ground|${base}|${tile}`, offset }) as THREE.MeshToonMaterial;
+  mixGround(m, base);
+  cache.set(key, m);
+  return m;
+}
+
+/** The ground mixed by noise over the whole map (after anime-meadow's ground, MIT: green, sand and path
+ * mixed by noise): a tile repeats every 7 m, the noise never does, so no two yards look alike. Grass gets
+ * lusher patches and bare sandy ones; dirt gets damp darker patches and grass creeping in. */
+function mixGround(m: THREE.MeshToonMaterial, base: string) {
+  const c = new THREE.Color(base), grass = c.g > c.r * 1.08;
+  const A = new THREE.Color(grass ? "#5d9a33" : "#a9b563"), B = new THREE.Color(grass ? "#cdb47c" : "#b7844f");
+  const amtA = grass ? 0.75 : 0.32, amtB = grass ? 0.55 : 0.5;
+  m.onBeforeCompile = (sh) => {
+    sh.uniforms.uA = { value: A };
+    sh.uniforms.uB = { value: B };
+    sh.uniforms.uAmt = { value: new THREE.Vector2(amtA, amtB) };
+    sh.vertexShader = "varying vec3 vGw;\n" + sh.vertexShader.replace("#include <project_vertex>", "#include <project_vertex>\n  vGw = (modelMatrix * vec4(transformed, 1.0)).xyz;");
+    sh.fragmentShader = `varying vec3 vGw;
+uniform vec3 uA; uniform vec3 uB; uniform vec2 uAmt;
+float gh(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float gn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(gh(i), gh(i + vec2(1, 0)), f.x), mix(gh(i + vec2(0, 1)), gh(i + vec2(1, 1)), f.x), f.y); }
+` + sh.fragmentShader.replace("#include <map_fragment>", `#include <map_fragment>
+  {
+    vec2 q = vGw.xz;
+    float n1 = gn(q * 0.09) * 0.62 + gn(q * 0.31 + 5.0) * 0.38;
+    float n2 = gn(q * 0.045 + 17.0) * 0.7 + gn(q * 0.23 - 9.0) * 0.3;
+    vec3 col = diffuseColor.rgb;
+    col = mix(col, uA * (0.88 + 0.24 * gn(q * 0.9)), smoothstep(0.56, 0.8, n1) * uAmt.x);
+    col = mix(col, uB * (0.9 + 0.2 * gn(q * 1.7)), smoothstep(0.64, 0.86, n2) * uAmt.y);
+    col *= 0.95 + 0.1 * gn(q * 1.3 + 3.0);
+    diffuseColor.rgb = col;
+  }`);
+  };
 }
 
 const texCache = new Map<string, THREE.Texture>();
@@ -639,20 +676,83 @@ function sprays(list: [number, number, number, number, number?][], color: string
 }
 
 // ---------------------------------------------------------------- vegetation
-export function tree(p: { s?: number; seed?: number; dark?: boolean } = {}) {
-  const s = p.s ?? 1, r = rng(p.seed ?? 1);
+/** Six crown shapes (after anime-meadow's tree shapes, MIT: a crown made of spheres, leaf cards scattered
+ * on them): round (a village mango), tall (a columnar debdaru), wide (a spreading banyan or rain tree),
+ * tiered (a kadam in layers), droop (a weeping crown hanging at its rim), lean (a crown pushed to one side). */
+export const TREE_SHAPES = ["round", "tall", "wide", "tiered", "droop", "lean"] as const;
+/** A leaf tint per tree (hue, saturation and lightness a little off PAL.leaf), so a row of trees is not one green. */
+export function leafTint(seed: number, base: string = PAL.leaf) {
+  const c = new THREE.Color(base), h = { h: 0, s: 0, l: 0 };
+  c.getHSL(h);
+  const f = (k: number) => ((seed * k) % 1 + 1) % 1;
+  c.setHSL(h.h + (f(0.6180339) - 0.5) * 0.075, Math.min(1, h.s * (0.86 + f(0.3719) * 0.3)), h.l * (0.9 + f(0.5333) * 0.2));
+  return "#" + c.getHexString();
+}
+type Crown = [number, number, number, number, number][];
+export function tree(p: { s?: number; seed?: number; dark?: boolean; shape?: string; tint?: string } = {}) {
+  const s = p.s ?? 1, seed = p.seed ?? 1, r = rng(seed);
+  const shape = p.shape ?? TREE_SHAPES[Math.abs(Math.round(seed)) % TREE_SHAPES.length];
+  if (!(TREE_SHAPES as readonly string[]).includes(shape)) throw new Error(`tree shape ${shape}: use one of ${TREE_SHAPES.join(", ")}`);
+  const leaf = p.tint ?? leafTint(seed), dark = shade(leaf, -0.075);
   const g = new THREE.Group();
-  const th = 2.2 * s;
-  g.add(cyl(0.16 * s, 0.24 * s, th, PAL.wood, [0, 0, 0], 8));
-  const a1: [number, number, number, number, number][] = [], a2: typeof a1 = [];
-  const n = 5 + Math.floor(r() * 3);
-  for (let i = 0; i < n; i++) {
-    const a = r() * Math.PI * 2, rr = (0.6 + r() * 0.9) * s;
-    (i % 2 || p.dark ? a2 : a1).push([Math.cos(a) * rr, th + (0.5 + r() * 1.3) * s, Math.sin(a) * rr, (1.1 + r() * 0.6) * s, 0.85]);
+  const lit: Crown = [], shd: Crown = [];
+  const put = (i: number, c: [number, number, number, number, number]) => (i % 2 || p.dark ? shd : lit).push(c);
+  let th = 2.2 * s, top = V(0, th, 0);
+  if (shape === "round") {
+    const n = 5 + Math.floor(r() * 3);
+    for (let i = 0; i < n; i++) {
+      const a = r() * Math.PI * 2, rr = (0.6 + r() * 0.9) * s;
+      put(i, [Math.cos(a) * rr, th + (0.5 + r() * 1.3) * s, Math.sin(a) * rr, (1.1 + r() * 0.6) * s, 0.85]);
+    }
+    lit.push([0, th + 1.9 * s, 0, 1.4 * s, 0.85]);
+  } else if (shape === "tall") {
+    th = 2.8 * s; top = V(0, th, 0);
+    for (let i = 0; i < 6; i++) {
+      const t = i / 5, a = r() * Math.PI * 2;
+      put(i, [Math.cos(a) * 0.3 * s, th + (0.3 + t * 4.2) * s, Math.sin(a) * 0.3 * s, (1.05 - t * 0.45) * s, 1.15]);
+    }
+  } else if (shape === "wide") {
+    th = 2.0 * s; top = V(0, th, 0);
+    const n = 7;
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 + r() * 0.4, rr = (1.9 + r() * 1.2) * s;
+      const c = V(Math.cos(a) * rr, th + (0.9 + r() * 0.6) * s, Math.sin(a) * rr);
+      g.add(stick(V(0, th - 0.3 * s, 0), c.clone().setY(c.y - 0.4 * s), 0.09 * s, PAL.wood, true, 5));
+      put(i, [c.x, c.y, c.z, (1.2 + r() * 0.45) * s, 0.62]);
+    }
+    lit.push([0, th + 1.7 * s, 0, 1.6 * s, 0.6]);
+  } else if (shape === "tiered") {
+    th = 2.3 * s; top = V(0, th + 2.9 * s, 0);
+    g.add(cyl(0.1 * s, 0.14 * s, 3 * s, PAL.wood, [0, th, 0], 7));
+    for (const [k, [y, rad, br]] of ([[0.4, 2.0, 0.95], [1.5, 1.45, 0.8], [2.5, 0.8, 0.65]] as const).entries()) {
+      const n = 5 - k;
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * Math.PI * 2 + k * 0.6 + r() * 0.3;
+        put(i + k, [Math.cos(a) * rad * s, th + y * s, Math.sin(a) * rad * s, br * s, 0.5]);
+      }
+      lit.push([0, th + (y + 0.15) * s, 0, (br + 0.2) * s, 0.5]);
+    }
+  } else if (shape === "droop") {
+    lit.push([0, th + 1.7 * s, 0, 1.5 * s, 0.9]);
+    const n = 7;
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 + r() * 0.3, rr = (1.5 + r() * 0.4) * s;
+      put(i, [Math.cos(a) * rr, th + (0.45 + r() * 0.4) * s, Math.sin(a) * rr, (0.75 + r() * 0.25) * s, 1.45]);   // the rim hangs
+    }
+  } else {   // lean
+    const a = r() * Math.PI * 2, L = (1.3 + r() * 0.6) * s;
+    top = V(Math.cos(a) * L, th + 0.4 * s, Math.sin(a) * L);
+    for (let i = 0; i < 6; i++) {
+      const b = a + (r() - 0.5) * 2.2, rr = (0.3 + r() * 1.1) * s;
+      put(i, [top.x + Math.cos(b) * rr, top.y + (0.4 + r() * 1.2) * s, top.z + Math.sin(b) * rr, (0.95 + r() * 0.55) * s, 0.8]);
+    }
+    lit.push([top.x * 1.1, top.y + 1.5 * s, top.z * 1.1, 1.2 * s, 0.8]);
   }
-  a1.push([0, th + 1.9 * s, 0, 1.4 * s, 0.85]);
-  g.add(foliage(a1, PAL.leaf, p.seed ?? 1));
-  if (a2.length) g.add(foliage(a2, PAL.leafDark, (p.seed ?? 1) + 1));
+  if (shape === "lean") g.add(stick(V(0, 0, 0), top, 0.2 * s, PAL.wood, true, 8));
+  else g.add(cyl(0.16 * s, 0.24 * s, th, PAL.wood, [0, 0, 0], 8));
+  g.add(foliage(lit, leaf, seed));
+  if (shd.length) g.add(foliage(shd, dark, seed + 1));
+  g.userData.crown = { at: [0, Math.max(...[...lit, ...shd].map((c) => c[1] + c[3] * c[4])), 0] };
   return g;
 }
 
@@ -796,9 +896,79 @@ export function tuft(p: { s?: number; seed?: number } = {}) {
   g.add(m);
   return g;
 }
+/** A rock from a formula (after anime-meadow's rocks, MIT): an icosphere pushed in and out by a few
+ * sines of its direction (smooth lumps plus flatter facets), squashed, its bottom flattened into the ground;
+ * moss on the faces that look up (where rain and shade keep it green), none on the sides. */
+const rockMat = new THREE.MeshToonMaterial({ color: "#ffffff", gradientMap: ramp, vertexColors: true });
+export function rock(p: { s?: number; seed?: number; moss?: number } = {}) {
+  const s = p.s ?? 1, seed = p.seed ?? 12, r = rng(seed), moss = p.moss ?? 0.7;
+  let g: THREE.BufferGeometry = new THREE.IcosahedronGeometry(1, 2);
+  g.deleteAttribute("uv");
+  g.deleteAttribute("normal");
+  g = mergeVertices(g, 1e-4);
+  const pos = g.getAttribute("position") as THREE.BufferAttribute;
+  const ph = r() * 10, sx = 0.85 + r() * 0.55, sy = 0.5 + r() * 0.3, sz = 0.7 + r() * 0.45;
+  for (let k = 0; k < pos.count; k++) {
+    const x = pos.getX(k), y = pos.getY(k), z = pos.getZ(k);
+    const lump = 0.16 * Math.sin(x * 3.1 + ph) * Math.sin(y * 2.7 - ph) * Math.sin(z * 3.3 + ph * 0.7)
+      + 0.07 * Math.sin(x * 7.3 + z * 6.1 - y * 5.2 + ph);
+    const facet = 0.06 * Math.sign(Math.sin(x * 2.2 + z * 1.7 + ph * 1.3));   // a broken face here and there
+    const f = 1 + lump + facet;
+    let Y = y * f;
+    if (Y < -0.15) Y = -0.15 + (Y + 0.15) * 0.2;                               // the bottom sits in the ground
+    pos.setXYZ(k, x * f * sx * 0.35 * s, (Y + 0.15) * sy * 0.35 * s, z * f * sz * 0.35 * s);
+  }
+  g.computeVertexNormals();
+  const nor = g.getAttribute("normal") as THREE.BufferAttribute;
+  const stoneC = new THREE.Color("#a39a8a"), dark = new THREE.Color("#7f776b"), mossC = new THREE.Color("#6f9a3a"), mossD = new THREE.Color("#4f7d2c");
+  const col: number[] = [], c = new THREE.Color();
+  for (let k = 0; k < pos.count; k++) {
+    const ny = nor.getY(k), x = pos.getX(k) / s, z = pos.getZ(k) / s;
+    const n = 0.5 + 0.5 * Math.sin(x * 23 + ph) * Math.sin(z * 19 - ph);
+    c.copy(stoneC).lerp(dark, 0.25 + 0.35 * n * (1 - Math.max(0, ny)));
+    const m = moss * THREE.MathUtils.smoothstep(ny, 0.35 + 0.25 * n, 0.75);
+    if (m > 0) c.lerp(n > 0.5 ? mossC : mossD, m);
+    col.push(c.r, c.g, c.b);
+  }
+  g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+  const grp = new THREE.Group().add(mesh(g, rockMat, true));
+  return grp;
+}
+/** A yard stone: a small rock, a little moss. */
 export function stone(p: { s?: number; seed?: number } = {}) {
   const s = p.s ?? 1, r = rng(p.seed ?? 10);
-  return blobs([[0, 0.04 * s, 0, (0.09 + r() * 0.08) * s, 0.55], [0.22 * s, 0.03 * s, 0.1 * s, 0.06 * s, 0.6]], "#a99d8a", 0, true);
+  return rock({ s: (0.26 + r() * 0.24) * s, seed: (p.seed ?? 10) * 7 + 3, moss: 0.35 });
+}
+
+/** A low weir across the canal: a brick sill with the water poured over it (a raised pool upstream,
+ * +x; the drop and its foam downstream, -x). userData.fall: the falling sheet's corners (local), for
+ * the live layer that makes it run. */
+export function weir(p: { w?: number; drop?: number; level?: number } = {}) {
+  const w = p.w ?? 5.4, drop = p.drop ?? 0.4, level = p.level ?? -0.66;
+  const g = new THREE.Group();
+  const top = level + drop;
+  g.add(box(0.5, drop + 0.5, w, toon(PAL.concrete, { map: striped("brick", "#ffffff", "#d8d0c2", 2, 1), key: "weir" }), [0, level - 0.5, 0]));
+  const pool = new THREE.PlaneGeometry(3.4, w - 0.3);
+  pool.rotateX(-Math.PI / 2);
+  const pm = new THREE.Mesh(pool, toon(PAL.water, { map: striped("ripples", "#ffffff", "#a8dbe4", 1, 1.5), key: "weir-pool" }));
+  pm.position.set(1.95, top - 0.02, 0);
+  pm.receiveShadow = true;
+  pm.userData.water = true;
+  g.add(pm);
+  const sheet = new THREE.PlaneGeometry(w - 0.6, drop + 0.04);
+  sheet.rotateY(-Math.PI / 2);
+  const sm = new THREE.Mesh(sheet, toon("#cfeef4", { map: striped("tin", "#ffffff", "#a9dbe6", 6, 1), key: "weir-sheet", side: THREE.DoubleSide }));
+  sm.position.set(-0.27, level + drop / 2, 0);
+  sm.userData.fall = true;
+  g.add(sm);
+  const foam = new THREE.PlaneGeometry(0.7, w - 0.6);
+  foam.rotateX(-Math.PI / 2);
+  const fm = new THREE.Mesh(foam, toon("#e6f4f6"));
+  fm.position.set(-0.62, level + 0.012, 0);
+  g.add(fm);
+  const hw = (w - 0.6) / 2;
+  g.userData.fall = { corners: [[-0.28, top, -hw], [-0.28, top, hw], [-0.28, level, hw], [-0.28, level, -hw]] };
+  return g;
 }
 
 // ---------------------------------------------------------------- things
@@ -1070,6 +1240,7 @@ export function pond(a: number, b: number, depth = 1.0) {
   const wm = new THREE.Mesh(wg, toon(PAL.water, { map: striped("ripples", "#ffffff", "#a8dbe4", a / 3, b / 3), key: "water" }));
   wm.position.y = -depth * 0.55;
   wm.receiveShadow = true;
+  wm.userData.water = true;
   g.add(wm);
   return g;
 }

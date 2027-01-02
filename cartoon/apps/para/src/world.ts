@@ -5,6 +5,7 @@
  * (small: ground clutter, left out between the camera and the cast).
  */
 import * as THREE from "three";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import * as K from "./kit";
 import * as P from "./places";
 
@@ -20,6 +21,8 @@ export type ParaMap = {
   items: Item[];
   scatter?: { kind: string; area: [number, number, number, number]; count: number; seed: number; s?: [number, number]; avoid?: [number, number, number, number][] }[];
   treeline?: { radius: [number, number]; count: number; seed: number };
+  /** far low hills round the horizon, pale in the haze: radius m, height [min, max] m */
+  hills?: { radius: number; count: number; height: [number, number]; seed: number; color?: string };
   spots: Record<string, Spot>;
 };
 export type Mark = { at: XZ; h?: number; stand?: boolean; behind?: string; about?: string };
@@ -40,6 +43,7 @@ const BUILD: Record<string, (p: any) => THREE.Object3D> = {
   banana: K.banana, shimul: K.shimul, bamboo: K.bamboo, bush: K.bush, haystack: K.haystack, tubewell: K.tubewell,
   clothesline: K.clothesline, boat: K.boat, lily: K.lily, drum: K.drum, sacks: K.sacks, coop: K.coop, van: K.van,
   pole: K.pole, ghat: K.ghat, tuft: K.tuft, stone: K.stone, flowers: K.flowers, litter: K.litter,
+  rock: K.rock, weir: K.weir,
   fence: (p) => K.fenceRun(p.len ?? 4, p.kind ?? "bamboo"),
   paddy: (p) => K.paddy(p.w ?? 30, p.d ?? 20),
   mosque: P.mosque, school: P.school, flagpole: P.flagpole, shop: P.shop, umbrella: P.umbrella, goal: P.goal,
@@ -100,11 +104,13 @@ export function buildWorld(map: ParaMap) {
   }
   for (const [i, p] of map.ponds.entries()) {
     const g = K.pond(p.radii[0], p.radii[1], p.depth ?? 1.0);
-    add(place(g, p.at), { id: p.id ?? `pond${i}`, ground: true });
+    const water = { pts: K.ellipse(p.at[0], p.at[1], p.radii[0] - 0.7, p.radii[1] - 0.7, 40), y: -(p.depth ?? 1.0) * 0.55 };
+    add(place(g, p.at), { id: p.id ?? `pond${i}`, ground: true, water });
   }
   for (const [i, c] of (map.canals ?? []).entries()) {
     const d = c.depth ?? 1.1;
-    add(P.canal(strip(c.points, c.width), strip(c.points, c.width - 2.4), strip(c.points, c.width - 1.4), d), { id: c.id ?? `canal${i}`, ground: true });
+    const water = { pts: strip(c.points, c.width - 1.4), y: -d * 0.55 };
+    add(P.canal(strip(c.points, c.width), strip(c.points, c.width - 2.4), strip(c.points, c.width - 1.4), d), { id: c.id ?? `canal${i}`, ground: true, water });
   }
   for (const [i, it] of map.items.entries()) {
     const fn = BUILD[it.type];
@@ -124,7 +130,7 @@ export function buildWorld(map: ParaMap) {
     }
     const o = place(fn(it), it.at, it.rot ?? FACE[it.face as string] ?? 0);
     if (typeof it.y === "number") o.position.y += it.y;
-    add(o, { id: it.id ?? `${it.type}${i}`, front: !!it.front, small: SMALL.has(it.type) });
+    add(o, { id: it.id ?? `${it.type}${i}`, front: !!it.front, small: SMALL.has(it.type), kind: it.type });
   }
   // wires between consecutive poles
   const poles = map.items.filter((it) => it.type === "pole");
@@ -149,7 +155,7 @@ export function buildWorld(map: ParaMap) {
       const z = s.area[1] + r() * (s.area[3] - s.area[1]);
       if ((s.avoid ?? []).some(([x0, z0, x1, z1]) => x > x0 && x < x1 && z > z0 && z < z1)) continue;
       const sc = s.s ? s.s[0] + r() * (s.s[1] - s.s[0]) : 1;
-      add(place(BUILD[s.kind]({ s: sc, seed: s.seed * 100 + placed }), [x, z], r() * 360), { id: `scatter${si}-${placed}`, small: true });
+      add(place(BUILD[s.kind]({ s: sc, seed: s.seed * 100 + placed }), [x, z], r() * 360), { id: `scatter${si}-${placed}`, small: SMALL.has(s.kind), kind: s.kind });
       placed++;
     }
   }
@@ -173,6 +179,26 @@ export function buildWorld(map: ParaMap) {
     const ring = new THREE.Group();
     for (const inst of insts) { inst.receiveShadow = false; inst.castShadow = false; ring.add(inst); }
     add(ring, { id: "treeline", ground: true });
+  }
+  if (map.hills) {
+    // far low hills (the Garo and Khasi hills a Bangla village sees on a clear day): squashed lumps round
+    // the horizon, no ink, no shadow; the haze makes them pale blue, nearer ones a little greener
+    const h = map.hills, r = K.rng(h.seed);
+    const geos: THREE.BufferGeometry[] = [];
+    for (let i = 0; i < h.count; i++) {
+      const a = (i / h.count) * Math.PI * 2 + r() * 0.4;
+      const ht = h.height[0] + r() * (h.height[1] - h.height[0]), w = ht * (3 + r() * 2.5);
+      const g = new THREE.IcosahedronGeometry(1, 2);
+      g.scale(w, ht, w * 0.28);
+      g.rotateY(-a);
+      g.translate(Math.cos(a) * h.radius, -ht * 0.15, Math.sin(a) * h.radius);
+      g.deleteAttribute("uv");
+      geos.push(g);
+    }
+    const hills = new THREE.Mesh(mergeGeometries(geos)!, K.toon(h.color ?? "#6f9a8a"));
+    hills.castShadow = false;
+    hills.receiveShadow = false;
+    add(hills, { id: "hills", ground: true });
   }
   return { scene, objects };
 }

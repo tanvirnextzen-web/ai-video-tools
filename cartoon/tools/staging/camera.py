@@ -12,10 +12,21 @@ Shot types (subjects are figure boxes: feet at the mark, the drawn height and wi
   close      a human's head and shoulders (the cast's heads are big: the top half), down to the waist while
              they gesture (a `reach` over the shot); a quad's whole body
 
-Each shot is one slow move (every shot moves a little: far things then move less than near ones):
-  {"push": 0.05}  ends on the framing, starts 5 % wider       {"pull": 0.05}  the other way
-  {"truck": 0.03} slides sideways by 3 % of the frame width (negative: to the left)
-A move is planned so the subjects stay inside the frame from its first frame to its last.
+A shot holds still (static) unless a move is chosen for it, and every move has a reason (MOVES[...]["why"],
+kept on the planned shot as "why"). A move is a dict of any of these (amounts: shares of the frame):
+  push 0.12      push-in: ends on the framing, starts 12 % wider            pull 0.12  pull-out: the other way
+  truck 0.12     slides sideways with the action (negative: to the left)
+  pan 0.35       swings across the set onto the subjects (starts off them, a share of the frame width)
+  tilt 0.3       looks down onto the subjects (starts above them; negative: from below)
+  pedestal 0.12  rises with the subjects (negative: sinks), keeping them in frame
+  handheld 7     shake, screen px (nerves, panic, an impact)
+  orbit 0.06     circles the subject: a slide with a slight roll (a 2D arc)
+  whip 1         the cut into this shot is a whip pan: a fast swing with motion blur across it
+  dolly 0.22     dolly zoom: the subject holds its size while the world behind swells 22 % (a shock)
+A move is planned so the subjects stay inside the frame from its first frame to its last (a pan or a
+tilt only at its end: it starts off them). Presets name a move for a story's moments (PRESETS): hook
+(push-in), chase (truck + handheld), shock (dolly zoom + shake), change (whip pan), reveal (pull-out),
+tension (a slow push with a little shake). A story chooses one with a beat, `[cam shock]`, `[cam tilt]`.
 
 A pan travels across the set: "panTo": the cast ids (or set marks) the shot ends on. The shot opens
 on its "on" subjects, framed by its type, and pans to the panTo ones at one zoom (the wider of the
@@ -27,15 +38,50 @@ import math
 E = "sineInOut"
 TYPES = ("establish", "wide", "full", "two", "group", "medium", "close", "insert")
 PARTS = ("hands", "face")      # what an insert shows: the hands (a namaste, a fist), the face (eyes, a sly look)
-MOVE_KEYS = {"push", "pull", "truck"}
-SHOT_KEYS = {"at", "type", "on", "move", "blur", "place", "prefer", "panTo", "about", "speaker", "walk", "cut", "walker", "fall", "part", "insert"}
+MOVE_KEYS = {"push", "pull", "truck", "pan", "tilt", "pedestal", "handheld", "orbit", "whip", "dolly"}
+# every move and preset: what it does, and why a shot would use it (the planned shot carries the why)
+MOVES = {
+    "static": ({}, "static: the acting carries the moment, a still frame lets it read"),
+    "push": ({"push": 0.12}, "push-in: draws us into what matters (a hook, a realisation)"),
+    "pull": ({"pull": 0.12}, "pull-out: shows what the subject did not see (a reveal, a consequence)"),
+    "truck": ({"truck": 0.12}, "truck: travels with the action, side by side (a walk, a chase)"),
+    "pan": ({"pan": 0.35}, "pan: swings across the set to find the subject (a look, an entrance)"),
+    "tilt": ({"tilt": 0.3}, "tilt: looks down onto the subject (height, something that fell)"),
+    "pedestal": ({"pedestal": 0.12}, "pedestal: rises with the subject (standing up, spirits lifting)"),
+    "handheld": ({"handheld": 7}, "handheld shake: nerves, panic, an impact"),
+    "orbit": ({"orbit": 0.06}, "orbit: circles the subject (a big decision, a showpiece)"),
+    "whip": ({"whip": 1}, "whip pan: a fast swing across the cut (a scene change, a time jump)"),
+    "dolly": ({"dolly": 0.22}, "dolly zoom: the world lurches while the face holds (a shock)"),
+}
+PRESETS = {
+    "hook": ({"push": 0.12}, "hook: a push-in pulls the viewer into the problem in the first seconds"),
+    "chase": ({"truck": 0.14, "handheld": 5}, "chase: trucking alongside with a shake, the camera runs too"),
+    "shock": ({"dolly": 0.22, "handheld": 3}, "shock: a dolly zoom, the world lurches while the face holds"),
+    "change": ({"whip": 1}, "scene change: a whip pan carries the energy across the cut"),
+    "reveal": ({"pull": 0.16}, "reveal: a pull-out shows what the subject did not see"),
+    "tension": ({"push": 0.06, "handheld": 2}, "tension: a slow push and a slight tremble"),
+}
+
+
+def move_of(name, amount=None):
+    """(move dict, why) for a move or preset name; `amount` scales a single move (or sets it)."""
+    if name in PRESETS:
+        m, why = PRESETS[name]
+    elif name in MOVES:
+        m, why = MOVES[name]
+    else:
+        raise ValueError(f"camera move {name!r}: use one of {', '.join(list(MOVES) + list(PRESETS))}")
+    m = dict(m)
+    if amount is not None and len(m) == 1:
+        m[next(iter(m))] = float(amount)
+    return m, why
+SHOT_KEYS = {"at", "type", "on", "move", "blur", "place", "prefer", "panTo", "about", "speaker", "walk", "cut", "walker", "fall", "part",
+             "insert", "why"}
 # two people further apart than this (in heights) get a close-up each, not a two-shot: a TV two-shot
 # keeps its pair near enough that the frame stays on their faces (wider, both come out small)
 FAR_TWO = 2.2
 FAR_TWO_ANIMAL = 1.3     # with an animal (small) in it: farther apart, the animal is a speck in the two-shot
-DEFAULT_MOVE = {"establish": {"push": 0.03}, "wide": {"truck": 0.035, "push": 0.05}, "full": {"push": 0.04},
-                "two": {"truck": -0.018, "push": 0.045}, "group": {"truck": 0.02, "push": 0.04},
-                "medium": {"push": 0.05}, "close": {"push": 0.06}, "insert": {"push": 0.04}}
+DEFAULT_MOVE = {k: {} for k in ("establish", "wide", "full", "two", "group", "medium", "close", "insert")}   # static
 DEFAULT_BLUR = {"establish": 0.0, "wide": 0.0, "full": 0.6, "two": 1.4, "group": 1.0, "medium": 1.8, "close": 2.6, "insert": 3.2}
 MIN_SHOT = 0.4
 
@@ -152,11 +198,16 @@ def _frame(s, kind, on, subj, move, placed, cam, bounds, marks, place, tight=1.0
         x, y, z = cam.clamp((bx0 + bx1) / 2, (by0 + by1) / 2, cam.min_zoom())
     else:
         b, head = insert_box(s.get("part", "face"), subj[0]) if kind == "insert" else frame_box(kind, subj)
-        truck = move.get("truck", 0.0)
+        truck = move.get("truck", 0.0) + move.get("orbit", 0.0)
         if truck:                                      # wide enough for the whole slide
             vw0 = max(b[2] - b[0], (b[3] - b[1]) * cam.aspect)
             d = abs(truck) * vw0
             b = (b[0] - d / 2, b[1], b[2] + d / 2, b[3])
+        ped = move.get("pedestal", 0.0)
+        if ped:                                        # tall enough for the whole rise
+            vh0 = max(b[3] - b[1], (b[2] - b[0]) / cam.aspect)
+            d = abs(ped) * vh0
+            b = (b[0], b[1] - d / 2, b[2], b[3] + d / 2)
         x, y, z = cam.fit(b, head, place)
         if tight > 1:                                  # closer in: keeps the face, leaves a neighbour out
             ty = b[1] + (b[3] - b[1]) * 0.3            # towards the head
@@ -170,13 +221,19 @@ def _frame(s, kind, on, subj, move, placed, cam, bounds, marks, place, tight=1.0
         on_end = [n for n in s["panTo"] if n in placed]
         checks = [(n, (a,)) for n in on] + [(n, (bb,)) for n in on_end]
     else:
-        push, pull, truck = move.get("push", 0.0), move.get("pull", 0.0), move.get("truck", 0.0)
+        push, pull = move.get("push", 0.0), move.get("pull", 0.0)
+        truck = move.get("truck", 0.0) + move.get("orbit", 0.0)
+        pan, tilt, ped = move.get("pan", 0.0), move.get("tilt", 0.0), move.get("pedestal", 0.0)
         za, zb = (z / (1 + push), z) if push else ((z, z / (1 + pull)) if pull else (z, z))
-        dx = truck * cam.cw / z
-        a = cam.clamp(x - dx / 2, y, za)
-        bb = cam.clamp(x + dx / 2, y, zb)
+        dx, dy = truck * cam.cw / z, ped * cam.ch / z
+        px, ty = pan * cam.cw / z, tilt * cam.ch / z       # a pan / tilt starts this far off its framing
+        a = cam.clamp(x - dx / 2 - px, y + dy / 2 - ty, za)
+        bb = cam.clamp(x + dx / 2, y - dy / 2, zb)
         on_end = on
-        checks = [(n, (a, bb, tuple((p + q) / 2 for p, q in zip(a, bb)))) for n in on]
+        if pan or tilt:                                # it finds its subjects: framed at its end
+            checks = [(n, (bb,)) for n in on]
+        else:
+            checks = [(n, (a, bb, tuple((p + q) / 2 for p, q in zip(a, bb)))) for n in on]
     cut = []
     if kind == "insert":                   # an insert is a part of its figure: every edge cuts it
         checks = []
@@ -257,7 +314,14 @@ def plan(shots, placed, canvas, bounds, duration, strict=True, marks=None, fps=N
         if missing:
             errors.append(f"shot {i} at {t0}: {missing} are not in the cast")
             continue
-        move = dict(DEFAULT_MOVE[kind] if "move" not in s else (s["move"] or {}))
+        move = dict(DEFAULT_MOVE[kind] if "move" not in s else (s["move"] or {})) if not isinstance(s.get("move"), str) else None
+        if move is None:                               # a named move or preset: "move": "shock"
+            try:
+                move, why_ = move_of(s["move"])
+            except ValueError as e:
+                errors.append(f"shot {i}: {e}")
+                continue
+            s = dict(s, why=s.get("why") or why_)
         if set(move) - MOVE_KEYS:
             errors.append(f"shot {i}: unknown move(s) {sorted(set(move) - MOVE_KEYS)}")
             continue
@@ -288,10 +352,14 @@ def plan(shots, placed, canvas, bounds, duration, strict=True, marks=None, fps=N
         errors += [f"shot {i} at {t0} ({kind}): {n} is cut by the frame's side or top" for n in r["cut"]]
         warns += [f"shot {i} at {t0} ({kind} on {on}): {n} is half in the frame (cut by an edge)" for n in r["half"]]
         rnd = lambda c: [round(c[0], 2), round(c[1], 2), round(c[2], 4)]    # zoom to 1e-4: under 0.1 px at the edge
+        why = s.get("why") or (MOVES["static"][1] if not move else "a chosen move")
         out.append({"at": t0, "to": t1, "type": kind, "on": on, "a": rnd(a), "b": rnd(bb),
-                    "blur": s.get("blur", DEFAULT_BLUR[kind]), **({"part": s.get("part", "face")} if kind == "insert" else {})})
+                    "blur": s.get("blur", DEFAULT_BLUR[kind]), "move": move, "why": why,
+                    **({"part": s.get("part", "face")} if kind == "insert" else {})})
     # a cut must change the picture: same subjects and nearly the same framing is a jump cut
     for p, q in zip(out, out[1:]):
+        if q["move"].get("whip"):
+            continue
         zr = max(p["b"][2], q["a"][2]) / min(p["b"][2], q["a"][2])
         vw = cam.cw / p["b"][2]
         moved = math.hypot(p["b"][0] - q["a"][0], p["b"][1] - q["a"][1]) / vw
@@ -300,18 +368,114 @@ def plan(shots, placed, canvas, bounds, duration, strict=True, marks=None, fps=N
                           f"zoom x{zr:.2f}, moved {moved:.0%} of the frame): change the shot size or the subjects")
     if errors and strict:
         raise ValueError("staging: " + "; ".join(errors))
-    return out, tracks(out, duration), warns + errors
+    return out, tracks(out, duration, cam.cw), warns + errors
 
 
-def tracks(planned, duration):
-    """Camera tracks: each shot eases from a to b, a hard cut (keys 0.01 s apart) between shots."""
+WHIP = 0.18            # s each side of a whip pan's cut
+
+
+def tracks(planned, duration, cw=1920):
+    """Camera tracks: each shot eases from a to b, a hard cut (keys 0.01 s apart) between shots. An orbit
+    rolls the frame a little, handheld shakes it, and a whip pan swings out of one shot and into the
+    next; the shots it really joins are marked `whip` (daily.py has the export smear the picture there)."""
     tr = {"camera.x": [], "camera.y": [], "camera.zoom": [], "camera.blur": []}
+    whips = [i for i, s in enumerate(planned) if i > 0 and s["move"].get("whip")
+             and s["to"] - s["at"] >= 2.5 * WHIP and planned[i - 1]["to"] - planned[i - 1]["at"] >= 2.5 * WHIP]
     for i, s in enumerate(planned):
         t1 = s["to"] - 0.01 if i + 1 < len(planned) else duration
+        t0 = s["at"]
+        out_whip, in_whip = (i + 1) in whips, i in whips
+        te = round(t1 - WHIP, 4) if out_whip else round(t1, 4)       # the shot's own move ends before its whip out
+        ts = round(t0 + WHIP, 4) if in_whip else t0
         for k, ch in enumerate(("camera.x", "camera.y", "camera.zoom")):
-            tr[ch] += [[s["at"], s["a"][k]], [round(t1, 4), s["b"][k], E]]
-        tr["camera.blur"] += [[s["at"], s["blur"]], [round(t1, 4), s["blur"]]]
+            if in_whip and ch == "camera.x":
+                d = 1 if s["a"][0] >= planned[i - 1]["b"][0] else -1
+                tr[ch] += [[t0, round(s["a"][0] - d * 0.9 * cw / s["a"][2], 2)], [ts, s["a"][0], "sineOut"]]
+            else:
+                tr[ch] += [[t0, s["a"][k]]] + ([[ts, s["a"][k]]] if in_whip else [])
+            tr[ch] += [[te, s["b"][k], E]]
+            if out_whip and ch == "camera.x":
+                n = planned[i + 1]
+                d = 1 if n["a"][0] >= s["b"][0] else -1
+                tr[ch] += [[round(t1, 4), round(s["b"][0] + d * 0.9 * cw / s["b"][2], 2), "sineIn"]]
+            elif out_whip:
+                tr[ch] += [[round(t1, 4), s["b"][k]]]
+        tr["camera.blur"] += [[t0, s["blur"]], [round(t1, 4), s["blur"]]]
+    for i in whips:
+        planned[i]["whip"] = True
+    for ch, key, f in (("camera.rotation", "orbit", lambda m, k: (k - 0.5) * 2 * 30 * m), ("camera.handheld", "handheld", lambda m, k: m)):
+        if not any(s["move"].get(key) for s in planned):
+            continue
+        keys = []
+        for i, s in enumerate(planned):
+            m = s["move"].get(key, 0)
+            t1 = s["to"] - 0.01 if i + 1 < len(planned) else duration
+            keys += [[s["at"], round(f(m, 0), 3)], [round(t1, 4), round(f(m, 1), 3), E if key == "orbit" else "linear"]]
+        tr[ch] = keys
     return tr
+
+
+def apply_moves(shots, lines, moves=(), dolly_gap=8.0):
+    """The story's camera on auto shots (which hold still): a line's `cam` (a move or preset, from a
+    `[cam ...]` beat) goes on the shot that shows its start; where nothing is chosen, the presets choose:
+    the opening shot is the hook (a push-in), a run is a chase (trucking with the runner, a shake), a
+    shock line (a `[shock]` or a surprised face) a dolly zoom, at most one every `dolly_gap` s (more
+    wears it out: a later one is a tension push instead)."""
+    shots = sorted(shots, key=lambda s: s["at"])
+    if not shots:
+        return shots
+    for ln in sorted(lines, key=lambda l: l["at"]):   # a chosen move starts with its line: a cut there
+        if not ln.get("cam") or ln["cam"].get("auto") or not ln.get("actor"):
+            continue
+        k = max((k for k, s in enumerate(shots) if s["at"] <= ln["at"] + 0.1), default=0)
+        s = shots[k]
+        nxt = shots[k + 1]["at"] if k + 1 < len(shots) else 1e9
+        if ln["at"] - s["at"] < 1.0 or nxt - ln["at"] < 1.0 or s.get("walker") or s["type"] == "insert":
+            continue
+        if s["type"] in ("establish", "wide", "full", "two", "group") or s["on"] != [ln["actor"]]:
+            kind = "medium"
+        else:
+            kind = "close" if s["type"] == "medium" else "medium"
+        shots.insert(k + 1, {"at": round(ln["at"], 4), "type": kind, "on": [ln["actor"]]})
+    chosen = set()
+
+    def covering(t):
+        return max((k for k, s in enumerate(shots) if s["at"] <= t + 1e-6), default=0)
+
+    def put(k, name, amount=None, sign=1):
+        m, why = move_of(name, amount)
+        if "truck" in m:
+            m["truck"] = abs(m["truck"]) * sign
+        shots[k]["move"], shots[k]["why"] = m, why
+        chosen.add(k)
+
+    for k, s in enumerate(shots):                # a run: the chase
+        w = s.get("walker")
+        m = next((m for m in moves if m["who"] == w and m.get("clip") == "run" and m["t0"] - 0.6 <= s["at"] < m["t1"]), None) if w else None
+        if m:
+            put(k, "chase", sign=1 if m["to"]["x"] >= m["from"]["x"] else -1)
+    last_dolly = -1e9
+    for ln in sorted(lines, key=lambda l: l["at"]):
+        cam = ln.get("cam")
+        if not cam:
+            continue
+        k = covering(ln["at"] + 0.1)
+        if k in chosen and cam.get("auto"):
+            continue
+        name = cam["move"]
+        m, _ = move_of(name)
+        if m.get("dolly"):
+            if shots[k]["type"] in ("establish", "wide") or shots[k].get("walker") or ln["at"] - last_dolly < dolly_gap:
+                if cam.get("auto"):
+                    name = "tension"                # a shock on a wide or too soon after the last: a slow push
+                elif ln["at"] - last_dolly < dolly_gap:
+                    name = "tension"
+            if name != "tension":
+                last_dolly = ln["at"]
+        put(k, name, cam.get("amount"))
+    if 0 not in chosen and not shots[0].get("walker"):
+        put(0, "hook")
+    return shots
 
 
 def cutaways(shots, lines, duration, min_len=1.6):
@@ -523,12 +687,6 @@ def auto_shots(lines, placed, duration, opening=2.5, min_len=1.6, hold=4.5, move
             shots.append({"at": a, "type": "wide", "on": by_path(who_, leg_at.get((who_, None))), "walker": who_})
         shots.sort(key=lambda s: s["at"])
     shots = cutaways(shots, lines, duration, min_len)
-    # alternate the moves' sides so consecutive slides do not all go one way
-    side = 1
-    for s in shots:
-        m = dict(DEFAULT_MOVE[s["type"]])
-        if "truck" in m:
-            m["truck"] = abs(m["truck"]) * side
-            side = -side
-        s["move"] = m
+    for s in shots:                          # static: the story's beats and presets move the camera (build.py)
+        s["move"] = dict(DEFAULT_MOVE[s["type"]])
     return shots

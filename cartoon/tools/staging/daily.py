@@ -102,9 +102,13 @@ def daily(story, canvas=None, fast=False, workers=None, say=print, twos=None):
                     say(f"[{cv}] scene: {type(e).__name__}: {e}")
                     return _end(report, ep_dir, say)
             v["steps"]["scene"] = {"ok": True, "s": round(time.time() - t, 1), "duration": scene["duration"],
-                                   "shots": [[x["at"], x["type"], x["on"]] for x in info["shots"]],
+                                   "shots": [[x["at"], x["type"], x["on"], x.get("why", "")] for x in info["shots"]],
                                    "warnings": info["warnings"], "mood": scene.get("lighting", {}).get("mood")}
             say(f"[{cv}] scene: {scene['duration']} s, {len(info['shots'])} shots ({', '.join(x['type'] for x in info['shots'])})")
+            for x in info["shots"]:
+                say(f"[{cv}]   {x['at']:6.2f} s  {x['type']:<8} {'+'.join(x['on']):<18} {x.get('why', '')}")
+            if info.get("live"):
+                say(f"[{cv}] live ({info['live'].get('level')}): {', '.join(f'{k} {v}' for k, v in info['live'].items() if k != 'level')}")
             for w in info["warnings"]:
                 say(f"[{cv}]   warn {w}")
 
@@ -129,6 +133,9 @@ def daily(story, canvas=None, fast=False, workers=None, say=print, twos=None):
                 cmd += ["--workers", str(workers)]
             if twos:
                 cmd += ["--hold", "2"]
+            whips = [str(x["at"]) for x in info["shots"] if x.get("whip")]
+            if whips:
+                cmd += ["--smear", ",".join(whips)]
             code, out, sec = _run(cmd, ep_dir, log)
             frames = round(scene["duration"] * scene.get("fps", 24))
             v["steps"]["video"] = {"ok": code == 0 and mp4.exists(), "s": sec, "twos": twos,

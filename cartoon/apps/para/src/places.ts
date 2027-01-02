@@ -237,6 +237,7 @@ export function canal(outer: [number, number][], inner: [number, number][], wate
   const wm = new THREE.Mesh(wg, toon(PAL.water, { map: striped("ripples", "#ffffff", "#a8dbe4", 0.3, 0.3), key: "canal" }));
   wm.position.y = -depth * 0.55;
   wm.receiveShadow = true;
+  wm.userData.water = true;
   g.add(wm);
   return g;
 }

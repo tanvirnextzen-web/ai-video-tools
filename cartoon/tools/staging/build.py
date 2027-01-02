@@ -24,12 +24,13 @@ import math
 import os
 from pathlib import Path
 
-from . import camera, para
+from . import camera, live, para
 from .sets import CARTOON, embed_image, load_cast, load_set
 from .weather import Sky
 
 CANVAS = {"16:9": (1280, 720), "9:16": (720, 1280), "1:1": (1080, 1080)}
-STAGING_KEYS = {"set", "canvas", "fps", "duration", "cast", "shots", "lines", "mood", "weather", "see", "about"}
+STAGING_KEYS = {"set", "canvas", "fps", "duration", "cast", "shots", "lines", "mood", "weather", "see", "about",
+                "live", "reveal"}
 CAST_KEYS = {"id", "mark", "z", "shadow", "seed"}
 
 
@@ -223,6 +224,7 @@ def build(staging, out_path, duration=None, lines=None, strict=True, reach=(), w
         shots = snap(shots)
     if shots == "auto":
         shots = snap(camera.auto_shots(lines, placed, dur, moves=moves, holds=falls, aspect=cw / ch))
+        shots = camera.apply_moves(shots, lines, moves)          # static, unless a beat or a preset moves it
         # someone the framing cannot leave out (standing behind, half in the frame) joins the shot instead
         tried = {}
         for _ in range(12):
@@ -393,12 +395,53 @@ def build(staging, out_path, duration=None, lines=None, strict=True, reach=(), w
     rects = [cam.view(*s_[k]) for s_ in planned for k in ("a", "b")]
     mx, my = 60, 40
     seen = (min(r[0] for r in rects) - mx, min(r[1] for r in rects) - my, max(r[2] for r in rects) + mx, max(r[3] for r in rects) + my)
+    live_counts = {}
+    if st.d.get("live") is not None:             # a para plate: its grass, water, birds... move (live.py)
+        lv = live.Live(st, sky, dur, placed, moves, seen, live.level_of(staging), live.reveal_times(staging))
+        l_layers, l_tracks, l_script, live_counts = lv.build(scene["layers"])
+        scene["layers"] = sorted(scene["layers"] + l_layers, key=lambda l: l.get("z", 0))
+        scene["tracks"].update(l_tracks)
+        scene["script"] += l_script
+        live_counts["level"] = lv.level
     scene["layers"] = [embed_image(l, crop=seen) for l in scene["layers"]]
     kept = {l["id"] for l in scene["layers"]}
     scene["tracks"] = {k: v for k, v in scene["tracks"].items()   # and their tracks (a drift on an unseen sky)
                        if not k.startswith("layers.") or k.split(".")[1] in kept}
-    info = {"set": st, "placed": placed, "shots": planned, "warnings": warns, "ambience": sky.sounds(dur), "moves": moves}
+    dolly_zoom(scene, planned, placed, moves)
+    info = {"set": st, "placed": placed, "shots": planned, "warnings": warns, "ambience": sky.sounds(dur), "moves": moves,
+            "live": live_counts}
     return scene, info
+
+
+def dolly_zoom(scene, planned, placed, moves):
+    """A dolly zoom (a shot's move "dolly": the share the world swells by): the camera holds the subject
+    while every set layer scales up about the subject's chest, easing in, and snaps back at the cut. The
+    cast and their shadows keep their size (a para plate is one depth: the engine's camera.dolly works
+    by parallax, which a plate does not have). Layers that already move (clouds, birds) are left alone."""
+    shots = [s for s in planned if s["move"].get("dolly")]
+    if not shots:
+        return
+    moving = {k.split(".")[1] for k in scene["tracks"] if k.startswith("layers.") and k.split(".")[2] in ("x", "y", "scale")}
+    dur = scene["duration"]
+    for l in scene["layers"]:
+        if l["id"].startswith("sh_") or l["id"] in moving or isinstance(l.get("scale", 1), list):
+            continue
+        x0, y0, s0 = l.get("x", 0), l.get("y", 0), l.get("scale", 1)
+        kx, ky, ks = [[0, x0]], [[0, y0]], [[0, s0]]
+        for s in shots:
+            on = camera.placed_at(placed, moves, s["at"])
+            subj = [on[n] for n in s["on"] if n in on] or list(on.values())
+            px = sum(p["x"] for p in subj) / len(subj)
+            py = sum(p["y"] - 0.55 * p["height"] for p in subj) / len(subj)
+            S = 1 + s["move"]["dolly"]
+            t0, t1 = s["at"], min(dur, s["to"] - 0.01)
+            kx += [[t0, x0], [round(t1, 4), round(px + S * (x0 - px), 2), "sineIn"]]
+            ky += [[t0, y0], [round(t1, 4), round(py + S * (y0 - py), 2), "sineIn"]]
+            ks += [[t0, s0], [round(t1, 4), round(s0 * S, 4), "sineIn"]]
+            if t1 < dur - 0.02:
+                kx.append([round(t1 + 0.01, 4), x0]); ky.append([round(t1 + 0.01, 4), y0]); ks.append([round(t1 + 0.01, 4), s0])
+        scene["tracks"][f"layers.{l['id']}.x"], scene["tracks"][f"layers.{l['id']}.y"] = kx, ky
+        scene["tracks"][f"layers.{l['id']}.scale"] = ks
 
 
 def _rel(path, start):
@@ -428,7 +471,8 @@ def speaker_checks(lines, planned, placed, canvas, moves=()):
         if p is None:
             out.append(f"line at {ln['at']}: {ln['actor']} is not in the cast")
             continue
-        v = cam.view(*shot["a"])
+        mv = shot.get("move") or {}
+        v = cam.view(*(shot["b"] if mv.get("pan") or mv.get("tilt") else shot["a"]))   # a pan finds its speaker
         face = (p["x"], p["y"] - 0.8 * p["height"])
         if not (v[0] <= face[0] <= v[2] and v[1] <= face[1] <= v[3]):
             out.append(f"line at {ln['at']}: {ln['actor']} speaks out of the shot ({shot['type']} on {shot['on']})")

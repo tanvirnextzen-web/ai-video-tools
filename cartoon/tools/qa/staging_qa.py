@@ -161,6 +161,25 @@ def inserts(scene_path, fps, n):
     return out
 
 
+def whips(scene_path, fps, n):
+    """Frames where the camera takes the cast past the frame's edge on purpose: a whip pan (a fast swing
+    across a cut) and the first half of a pan or tilt (it swings in to find its subject)."""
+    p = Path(scene_path)
+    st = p.with_name(p.name.replace(".scene.json", ".shots.json"))
+    m = np.zeros(n, bool)
+    if not st.exists() or st == p:
+        return m
+    for s in json.loads(st.read_text(encoding="utf-8")).get("shots") or []:
+        if s.get("whip"):
+            f = int(round(s["at"] * fps))
+            m[max(0, f - 6):min(n, f + 6)] = True
+        mv = s.get("move") or {}
+        if (mv.get("pan") or mv.get("tilt")) and "to" in s:
+            f0, f1 = int(round(s["at"] * fps)), int(round((s["at"] + 0.5 * (s["to"] - s["at"])) * fps))
+            m[max(0, f0):min(n, f1)] = True
+    return m
+
+
 def check(scene_path, work, margin=1, overlap=3):
     scene = json.loads(Path(scene_path).read_text(encoding="utf-8"))
     fps = scene["fps"]
@@ -174,10 +193,11 @@ def check(scene_path, work, margin=1, overlap=3):
     H = scene["height"] // 2
     fails = []
     ins = inserts(scene_path, fps, n)
+    whip = whips(scene_path, fps, n)
     for a in ids:
         bx = B[a]
         on = bx[:, 0] >= 0
-        edge = on & ((bx[:, 0] == 0) | (bx[:, 2] == W - 1) | (bx[:, 1] == 0))
+        edge = on & ((bx[:, 0] == 0) | (bx[:, 2] == W - 1) | (bx[:, 1] == 0)) & ~whip[:len(bx)]
         if a in ins:
             edge &= ~ins[a][:len(edge)]
         for t0, t1 in _ranges(np.flatnonzero(edge).tolist(), fps):
